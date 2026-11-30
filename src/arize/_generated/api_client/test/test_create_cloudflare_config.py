@@ -36,13 +36,13 @@ class TestCreateCloudflareConfig(unittest.TestCase):
         if include_optional:
             return CreateCloudflareConfig(
                 provider = 'CLOUDFLARE',
-                api_key = '',
+                api_key = '              Q0',
                 account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp'
             )
         else:
             return CreateCloudflareConfig(
                 provider = 'CLOUDFLARE',
-                api_key = '',
+                api_key = '              Q0',
                 account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp',
         )
         """

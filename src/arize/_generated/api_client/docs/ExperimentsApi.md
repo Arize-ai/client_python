@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**annotate_experiment_runs**](ExperimentsApi.md#annotate_experiment_runs) | **POST** /v2/experiments/{experiment_id}/runs/annotate | Annotate a batch of experiment runs
 [**create_experiment**](ExperimentsApi.md#create_experiment) | **POST** /v2/experiments | Create an experiment
 [**delete_experiment**](ExperimentsApi.md#delete_experiment) | **DELETE** /v2/experiments/{experiment_id} | Delete an experiment
+[**delete_experiment_runs**](ExperimentsApi.md#delete_experiment_runs) | **DELETE** /v2/experiments/{experiment_id}/runs | Delete experiment runs
 [**get_experiment**](ExperimentsApi.md#get_experiment) | **GET** /v2/experiments/{experiment_id} | Get an experiment
 [**insert_experiment_runs**](ExperimentsApi.md#insert_experiment_runs) | **POST** /v2/experiments/{experiment_id}/runs | Append runs to an experiment
 [**list_experiment_runs**](ExperimentsApi.md#list_experiment_runs) | **GET** /v2/experiments/{experiment_id}/runs | List experiment runs
@@ -449,6 +450,114 @@ void (empty response body)
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **delete_experiment_runs**
+> DeleteExperimentRunsResponse delete_experiment_runs(experiment_id, delete_experiment_runs_request)
+
+Delete experiment runs
+
+Delete between 1 and 1000 runs from an experiment by their IDs.
+IDs must be unique, nonempty strings.
+Only runs belonging to the specified experiment are affected. The experiment,
+dataset examples, and linked trace data are preserved.
+
+This operation is idempotent. IDs that do not exist in this experiment,
+including IDs already deleted, are acknowledged in `deleted_run_ids`.
+Results preserve request order and account for every requested ID exactly once.
+A completed request returns `200` with `completed: true`.
+A deletion failure returns `503` with per-ID progress and `completed: false`.
+Retry the full original request, including IDs already acknowledged, to
+finish processing and reconcile the experiment.
+
+The experiment's run count is reconciled after deletion. If that update
+fails, the request returns `500` even when the runs have already been
+removed. Retrying the full request completes the update.
+
+Requires permission to delete the experiment. A denied action returns `403`
+only if the caller can read both the experiment and its runs; otherwise it
+returns `404`. Authorization precedes validation of the body constraints.
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.delete_experiment_runs_request import DeleteExperimentRunsRequest
+from arize._generated.api_client.models.delete_experiment_runs_response import DeleteExperimentRunsResponse
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.ExperimentsApi(api_client)
+    experiment_id = 'RXhwZXJpbWVudDoxMjM0NQ==' # str | The unique experiment identifier (base64)
+    delete_experiment_runs_request = {"run_ids":["550e8400-e29b-41d4-a716-446655440000","6ba7b810-9dad-11d1-80b4-00c04fd430c8"]} # DeleteExperimentRunsRequest | IDs of runs to remove from the experiment.
+
+    try:
+        # Delete experiment runs
+        api_response = api_instance.delete_experiment_runs(experiment_id, delete_experiment_runs_request)
+        print("The response of ExperimentsApi->delete_experiment_runs:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ExperimentsApi->delete_experiment_runs: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **experiment_id** | **str**| The unique experiment identifier (base64) | 
+ **delete_experiment_runs_request** | [**DeleteExperimentRunsRequest**](DeleteExperimentRunsRequest.md)| IDs of runs to remove from the experiment. | 
+
+### Return type
+
+[**DeleteExperimentRunsResponse**](DeleteExperimentRunsResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | All requested runs are confirmed absent and experiment updates have completed. |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+**503** | Processing incomplete. Retry the full original request to finish processing. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

@@ -50,8 +50,17 @@ from arize._generated.api_client.models.create_aws_bedrock_proxy_with_headers_au
 from arize._generated.api_client.models.create_cloudflare_config import (
     CreateCloudflareConfig,
 )
+from arize._generated.api_client.models.create_custom_auth import (
+    CreateCustomAuth,
+)
 from arize._generated.api_client.models.create_custom_config import (
     CreateCustomConfig,
+)
+from arize._generated.api_client.models.create_custom_default_auth import (
+    CreateCustomDefaultAuth,
+)
+from arize._generated.api_client.models.create_custom_oauth2_client_credentials_auth import (
+    CreateCustomOauth2ClientCredentialsAuth,
 )
 from arize._generated.api_client.models.create_deep_seek_config import (
     CreateDeepSeekConfig,
@@ -92,6 +101,9 @@ from arize._generated.api_client.models.integration import Integration
 from arize._generated.api_client.models.integration_scoping import (
     IntegrationScoping,
 )
+from arize._generated.api_client.models.integration_scoping_request import (
+    IntegrationScopingRequest,
+)
 from arize._generated.api_client.models.integration_type import IntegrationType
 from arize._generated.api_client.models.lite_llm_config import LiteLlmConfig
 from arize._generated.api_client.models.llm_config import LlmConfig
@@ -118,6 +130,10 @@ from arize._generated.api_client.models.update_agent_request_preset_input import
 )
 from arize._generated.api_client.models.update_llm_config import UpdateLlmConfig
 from arize._generated.api_client.models.vertex_ai_config import VertexAiConfig
+
+
+class IntegrationValidationError(ValueError):
+    """Invalid input to an integration operation."""
 
 
 class ListIntegrationsResponse(BaseModel):
@@ -169,7 +185,10 @@ __all__ = [
     "CreateAwsBedrockDefaultAuth",
     "CreateAwsBedrockProxyWithHeadersAuth",
     "CreateCloudflareConfig",
+    "CreateCustomAuth",
     "CreateCustomConfig",
+    "CreateCustomDefaultAuth",
+    "CreateCustomOauth2ClientCredentialsAuth",
     "CreateDeepSeekConfig",
     "CreateFireworksConfig",
     "CreateGeminiConfig",
@@ -186,7 +205,9 @@ __all__ = [
     "FireworksConfig",
     "GeminiConfig",
     "IntegrationScoping",
+    "IntegrationScopingRequest",
     "IntegrationType",
+    "IntegrationValidationError",
     "ListIntegrationsResponse",
     "LiteLlmConfig",
     "LlmConfig",

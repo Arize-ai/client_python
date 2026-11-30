@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class UpdateLlmIntegrationRequest(BaseModel):
     """
-    PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide at least one updatable field (`name`, `scopings`, or `config`) in addition to `type`. `scopings` replaces on provide.
+    PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide `name`, `scopings`, or a mutable field in `config`. An empty `config` or one containing only `provider` does not count as an update. `scopings` replaces on provide.
     """ # noqa: E501
     type: StrictStr = Field(description="Discriminator. Immutable; must match the integration's type.")
     name: Optional[StrictStr] = Field(default=None, description="New integration name.")

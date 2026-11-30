@@ -20,7 +20,7 @@ from typing_extensions import Self
 
 class TaskRunStatus(str, Enum):
     """
-    Status of a task run. - PENDING - The run has been created but not yet started. - RUNNING - The run is currently in progress. - COMPLETED - The run finished successfully. - FAILED - The run encountered an error and stopped. - CANCELLED - The run was cancelled before completion, or it wrote some evaluations but hit errors in part of the run. 
+    Status of a task run. - PENDING - The run has been created but not yet started. - RUNNING - The run is currently in progress. - COMPLETED - The run finished successfully. - FAILED - The run encountered an error and stopped. - CANCELLED - The run was cancelled before completion. - PARTIAL_COMPLETED - The run stopped partway on an error after writing some evaluations.  Responses currently report PARTIAL_COMPLETED runs as CANCELLED. Clients should still handle PARTIAL_COMPLETED, because responses will return it in a future release. 
     """
 
     """
@@ -31,6 +31,7 @@ class TaskRunStatus(str, Enum):
     COMPLETED = 'COMPLETED'
     FAILED = 'FAILED'
     CANCELLED = 'CANCELLED'
+    PARTIAL_COMPLETED = 'PARTIAL_COMPLETED'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

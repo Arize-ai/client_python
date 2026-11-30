@@ -143,27 +143,43 @@ Name | Type | Description  | Notes
 Create a monitor
 
 Create a monitor on a project: `TRACING` on an LLM tracing project, or
-`DATA_QUALITY` on an ML project. The monitor is published and starts
-evaluating immediately, and the response matches
-`GET /v2/monitors/{monitor_id}`.
+`DATA_QUALITY`, `PERFORMANCE`, `CUSTOM_METRIC` or `DRIFT` on an ML
+project. The monitor is published and starts evaluating immediately,
+and the response matches `GET /v2/monitors/{monitor_id}`.
 
 **Payload Requirements**
-- `type`, `project_id`, `name`, `metric`, `dimension` and `threshold`
-  are required. Field-level limits are documented on each field.
+- `type`, `project_id`, `name` and `threshold` are required, with
+  `metric` and `dimension` for `TRACING` and `DATA_QUALITY`, `metric`
+  for `PERFORMANCE`, `custom_metric_id` for `CUSTOM_METRIC`, and
+  `metric`, `dimension` and `baseline_config` for `DRIFT`.
+  Field-level limits are documented on each field, and a number outside
+  its documented range returns `422`.
 - `project_id` must be a project of the kind `type` needs that is not
   an Arize demo project.
 - `dimension.name` and each filter's name must match the project's
-  data exactly: recent tracing data for `TRACING`, the monitored
-  `environment` for `DATA_QUALITY`. A `CUSTOM_BASELINE` reads
-  production data, so its filters and the monitored dimension must
-  also be in production data. Embedding and dictionary fields cannot
-  be monitored or filtered.
+  data exactly: recent tracing data for `TRACING`, production data for
+  `DRIFT`, and the monitored `environment` for the other ML types. A
+  `CUSTOM_BASELINE` reads production data, so its filters and the
+  monitored dimension must also be in production data. Dictionary
+  fields cannot be monitored or filtered. Embedding features can be
+  monitored only by `DRIFT` and cannot be filtered.
 - `metric` must suit the dimension; each request's `metric` field
   lists the metrics each kind of dimension supports.
 - `DATA_QUALITY` monitors require `baseline_config` for `NEW_VALUES`
-  and `MISSING_VALUES` and reject it otherwise. `MODEL_BASELINE`
-  requires a primary baseline, and every `model_versions` entry must
-  be a version of the project.
+  and `MISSING_VALUES` and reject it otherwise, and `DRIFT` monitors
+  always require it. `MODEL_BASELINE` requires the project to have a
+  primary baseline, and every `model_versions` entry, in the request
+  and in `baseline_config`, must be a version of the project.
+- A `PERFORMANCE` metric must be one the project's data supports.
+  `positive_class_value` is required when the metric or custom metric
+  needs a positive class and the project has none configured, and is
+  rejected when it uses none. `metric_at_ranking_k_value` is required
+  for ranking metrics computed at `k` and rejected otherwise.
+- `custom_metric_id` must name an active custom metric that the
+  caller can read, in the project's space, defined for this project or
+  for the whole space. A malformed ID returns `400`. A missing,
+  inactive, deleted or out-of-scope custom metric returns `404`, not
+  `422`.
 - `INTEGRATION` and `WEBHOOK` destinations require a plan with alert
   integrations and must belong to the project's organization.
 - Unknown fields, `null` values and system-managed fields (`id`,
@@ -171,11 +187,11 @@ evaluating immediately, and the response matches
 
 Structural problems return `400`, and values that break a rule above
 return `422`, including a project of the wrong kind for `type`. A
-project that does not exist or that the caller cannot read returns
-`404`. A caller who can read the project but cannot create monitors in
-it gets `403` before the body is validated. A `5xx` does not guarantee
-the monitor was not created, so list the project's monitors by `name`
-before retrying.
+project or custom metric that does not exist or that the caller cannot
+read returns `404`. A caller who can read the project but cannot
+create monitors in it gets `403` before the body is validated. A `5xx`
+does not guarantee the monitor was not created, so list the project's
+monitors by `name` before retrying.
 
 **Valid example**
 ```json
@@ -592,9 +608,8 @@ other combination that simply matches nothing.
 The four name filters do not all match the same way. `name` and
 `space_name` are case-insensitive substring searches, so `name=prod`
 matches "production". `project_name` and `dimension_name` are exact,
-case-sensitive matches, so they need the full name as stored — for
-`dimension_name`, the value copied verbatim from a returned monitor's
-`dimension.name`.
+case-sensitive matches. For `dimension_name`, use the `dimension.name`
+a returned monitor shows.
 
 An identifier that is not a well-formed ID of the expected kind
 returns a `400`. A well-formed `space_id`, `project_id`, or

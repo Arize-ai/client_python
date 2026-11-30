@@ -27,6 +27,8 @@ Supported types: `LLM`, `AGENT`, `EVALUATOR`.
   endpoint integration namespace.
 - Server-set fields (`id`, `created_at`, `updated_at`) are not accepted on input.
 - `scopings` defaults to account-wide visibility when omitted.
+- For `type: LLM`, supplied API keys and endpoint URLs must contain at
+  least one non-whitespace character.
 - For `type: EVALUATOR`, `config.endpoint` and `config.input_schema` are
   required. `config.headers` is optional (omit means no headers; pass `null`
   or `{}` on PATCH to clear them). `config.headers` is encrypted at rest and
@@ -457,7 +459,7 @@ Name | Type | Description  | Notes
 Update an integration
 
 Partially update an integration. `type` is immutable (and, for `LLM`,
-`config.provider`). At least one field must be provided.
+`config.provider`). At least one updatable field must be provided.
 
 **Payload Requirements**
 - `type` is **required** (it selects the per-type PATCH shape) and is
@@ -465,6 +467,9 @@ Partially update an integration. `type` is immutable (and, for `LLM`,
   request is rejected with 422 (change category by delete + recreate).
 - At least one updatable field (`name`, `description`, `scopings`, `config`)
   must be provided in addition to `type`.
+- For `type: LLM`, an empty `config` or one with only `provider` does not
+  count as an update. Supply a mutable config field, `name`, or `scopings`.
+  A patch without any such field returns `422`.
 - Scalar fields deep-merge: omit = keep, explicit `null` = clear (for
   nullable fields).
 - Collection fields (`scopings`, `config.headers`) replace the existing
@@ -483,10 +488,11 @@ Partially update an integration. `type` is immutable (and, for `LLM`,
 }
 ```
 
-**Invalid example** (type mismatch)
+**Invalid example** (no updatable field)
 ```json
 {
-  "type": "AGENT"
+  "type": "LLM",
+  "config": { "provider": "OPEN_AI" }
 }
 ```
 

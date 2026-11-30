@@ -30,7 +30,6 @@ import pytest
 
 from arize.integrations.types import (
     CreateAgentRequestPresetInput,
-    CreateOpenAiConfig,
     IntegrationType,
 )
 from arize.utils.resolve import is_resource_id
@@ -218,11 +217,9 @@ class TestLlmIntegrationCRUD:
         By-ID operations need no ``integration_type``.
         """
         name = _unique("sdk-test-llm")
-        created = integrations_client.create_llm(
+        created = integrations_client.create_openai_llm_integration(
             name=name,
-            config=CreateOpenAiConfig(
-                provider="OPEN_AI", api_key="sk-placeholder-not-validated"
-            ),
+            api_key="sk-placeholder-not-validated",
         )
         try:
             assert created.name == name
@@ -238,11 +235,9 @@ class TestLlmIntegrationCRUD:
     def test_create_get_delete_by_name(self, integrations_client) -> None:
         """Resolve an LLM integration by name (no space) for get and delete."""
         name = _unique("sdk-test-llm")
-        created = integrations_client.create_llm(
+        created = integrations_client.create_openai_llm_integration(
             name=name,
-            config=CreateOpenAiConfig(
-                provider="OPEN_AI", api_key="sk-placeholder-not-validated"
-            ),
+            api_key="sk-placeholder-not-validated",
         )
         try:
             fetched = integrations_client.get(
@@ -259,17 +254,15 @@ class TestLlmIntegrationCRUD:
     def test_update_rename_and_toggle_function_calling(
         self, integrations_client
     ) -> None:
-        """update_llm renames the integration and toggles function calling."""
+        """Rename an OpenAI integration and disable function calling."""
         name = _unique("sdk-test-llm")
         new_name = _unique("sdk-test-llm-renamed")
-        created = integrations_client.create_llm(
+        created = integrations_client.create_openai_llm_integration(
             name=name,
-            config=CreateOpenAiConfig(
-                provider="OPEN_AI", api_key="sk-placeholder-not-validated"
-            ),
+            api_key="sk-placeholder-not-validated",
         )
         try:
-            updated = integrations_client.update_llm(
+            updated = integrations_client.update_openai_llm_integration(
                 integration=created.id,
                 name=new_name,
                 function_calling_enabled=False,
@@ -281,6 +274,10 @@ class TestLlmIntegrationCRUD:
                 integration_type=IntegrationType.LLM,
             )
             assert fetched.name == new_name
+            assert (
+                fetched.config.actual_instance.is_function_calling_enabled
+                is False
+            )
         finally:
             integrations_client.delete(
                 integration=created.id,
@@ -301,11 +298,9 @@ class TestPolymorphicList:
             input_schema=_AGENT_INPUT_SCHEMA,
         )
         try:
-            created_llm = integrations_client.create_llm(
+            created_llm = integrations_client.create_openai_llm_integration(
                 name=llm_name,
-                config=CreateOpenAiConfig(
-                    provider="OPEN_AI", api_key="sk-placeholder-not-validated"
-                ),
+                api_key="sk-placeholder-not-validated",
             )
             try:
                 resp = integrations_client.list(limit=100)

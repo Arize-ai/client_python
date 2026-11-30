@@ -158,6 +158,7 @@ __all__ = [
     "CreateCustomAuth",
     "CreateCustomConfig",
     "CreateCustomDefaultAuth",
+    "CreateCustomMetricMonitorRequest",
     "CreateCustomOauth2ClientCredentialsAuth",
     "CreateDashboardRequest",
     "CreateDashboardWidgetRequest",
@@ -168,6 +169,7 @@ __all__ = [
     "CreateDecisionJudgeEvaluationTaskRequest",
     "CreateDecisionJudgeEvaluatorVersionRequest",
     "CreateDeepSeekConfig",
+    "CreateDriftMonitorRequest",
     "CreateEvaluatorIntegrationConfigInput",
     "CreateEvaluatorIntegrationRequest",
     "CreateEvaluatorRequest",
@@ -187,6 +189,7 @@ __all__ = [
     "CreateNvidiaNimConfig",
     "CreateOpenAiConfig",
     "CreateOrganizationRequest",
+    "CreatePerformanceMonitorRequest",
     "CreatePerplexityConfig",
     "CreatePivotTableWidgetRequest",
     "CreateProjectRequest",
@@ -277,6 +280,9 @@ __all__ = [
     "DeleteDatasetExamplesResponse",
     "DeleteEvaluatorVersionsRequest",
     "DeleteEvaluatorVersionsResponse",
+    "DeleteExperimentRunsProblem",
+    "DeleteExperimentRunsRequest",
+    "DeleteExperimentRunsResponse",
     "DeleteSpansProblem",
     "DeleteSpansRequest",
     "DeleteSpansResponse",
@@ -438,6 +444,7 @@ __all__ = [
     "OrganizationRoleAssignmentType",
     "PaginationMetadata",
     "PerformanceMetric",
+    "PerformanceMetricInput",
     "PerformanceMonitor",
     "Permission",
     "PerplexityConfig",
@@ -559,9 +566,11 @@ __all__ = [
     "UpdateAiIntegrationRequest",
     "UpdateAnnotationConfigRequest",
     "UpdateAnnotationQueueRequest",
+    "UpdateBarChartWidgetRequest",
     "UpdateCategoricalAnnotationConfigRequest",
     "UpdateContinuousAnnotationConfigRequest",
     "UpdateDashboardRequest",
+    "UpdateDashboardWidgetRequest",
     "UpdateDatasetExampleInput",
     "UpdateDatasetExamplesRequest",
     "UpdateDatasetRequest",
@@ -569,12 +578,15 @@ __all__ = [
     "UpdateEvaluatorIntegrationConfigInput",
     "UpdateEvaluatorIntegrationRequest",
     "UpdateEvaluatorRequest",
+    "UpdateExperimentChartWidgetRequest",
     "UpdateFreeformAnnotationConfigRequest",
     "UpdateIntegrationRequest",
+    "UpdateLineChartWidgetRequest",
     "UpdateLlmAuth",
     "UpdateLlmConfig",
     "UpdateLlmIntegrationRequest",
     "UpdateOrganizationRequest",
+    "UpdatePivotTableWidgetRequest",
     "UpdateProjectRequest",
     "UpdatePromptRequest",
     "UpdateRoleBindingRequest",
@@ -583,8 +595,10 @@ __all__ = [
     "UpdateSamlIdentityProviderRequest",
     "UpdateSamlRoleMappingRequest",
     "UpdateSpaceRequest",
+    "UpdateStatisticWidgetRequest",
     "UpdateTagRequest",
     "UpdateTaskRequest",
+    "UpdateTextWidgetRequest",
     "UpdateUserRequest",
     "UpdateWebhookRequest",
     "UpgradePlan",
@@ -765,6 +779,7 @@ from arize._generated.api_client.models.create_continuous_annotation_config_requ
 from arize._generated.api_client.models.create_custom_auth import CreateCustomAuth as CreateCustomAuth
 from arize._generated.api_client.models.create_custom_config import CreateCustomConfig as CreateCustomConfig
 from arize._generated.api_client.models.create_custom_default_auth import CreateCustomDefaultAuth as CreateCustomDefaultAuth
+from arize._generated.api_client.models.create_custom_metric_monitor_request import CreateCustomMetricMonitorRequest as CreateCustomMetricMonitorRequest
 from arize._generated.api_client.models.create_custom_oauth2_client_credentials_auth import CreateCustomOauth2ClientCredentialsAuth as CreateCustomOauth2ClientCredentialsAuth
 from arize._generated.api_client.models.create_dashboard_request import CreateDashboardRequest as CreateDashboardRequest
 from arize._generated.api_client.models.create_dashboard_widget_request import CreateDashboardWidgetRequest as CreateDashboardWidgetRequest
@@ -775,6 +790,7 @@ from arize._generated.api_client.models.create_dataset_source import CreateDatas
 from arize._generated.api_client.models.create_decision_judge_evaluation_task_request import CreateDecisionJudgeEvaluationTaskRequest as CreateDecisionJudgeEvaluationTaskRequest
 from arize._generated.api_client.models.create_decision_judge_evaluator_version_request import CreateDecisionJudgeEvaluatorVersionRequest as CreateDecisionJudgeEvaluatorVersionRequest
 from arize._generated.api_client.models.create_deep_seek_config import CreateDeepSeekConfig as CreateDeepSeekConfig
+from arize._generated.api_client.models.create_drift_monitor_request import CreateDriftMonitorRequest as CreateDriftMonitorRequest
 from arize._generated.api_client.models.create_evaluator_integration_config_input import CreateEvaluatorIntegrationConfigInput as CreateEvaluatorIntegrationConfigInput
 from arize._generated.api_client.models.create_evaluator_integration_request import CreateEvaluatorIntegrationRequest as CreateEvaluatorIntegrationRequest
 from arize._generated.api_client.models.create_evaluator_request import CreateEvaluatorRequest as CreateEvaluatorRequest
@@ -794,6 +810,7 @@ from arize._generated.api_client.models.create_nested_json_field_source_field im
 from arize._generated.api_client.models.create_nvidia_nim_config import CreateNvidiaNimConfig as CreateNvidiaNimConfig
 from arize._generated.api_client.models.create_open_ai_config import CreateOpenAiConfig as CreateOpenAiConfig
 from arize._generated.api_client.models.create_organization_request import CreateOrganizationRequest as CreateOrganizationRequest
+from arize._generated.api_client.models.create_performance_monitor_request import CreatePerformanceMonitorRequest as CreatePerformanceMonitorRequest
 from arize._generated.api_client.models.create_perplexity_config import CreatePerplexityConfig as CreatePerplexityConfig
 from arize._generated.api_client.models.create_pivot_table_widget_request import CreatePivotTableWidgetRequest as CreatePivotTableWidgetRequest
 from arize._generated.api_client.models.create_project_request import CreateProjectRequest as CreateProjectRequest
@@ -884,6 +901,9 @@ from arize._generated.api_client.models.delete_dataset_examples_request import D
 from arize._generated.api_client.models.delete_dataset_examples_response import DeleteDatasetExamplesResponse as DeleteDatasetExamplesResponse
 from arize._generated.api_client.models.delete_evaluator_versions_request import DeleteEvaluatorVersionsRequest as DeleteEvaluatorVersionsRequest
 from arize._generated.api_client.models.delete_evaluator_versions_response import DeleteEvaluatorVersionsResponse as DeleteEvaluatorVersionsResponse
+from arize._generated.api_client.models.delete_experiment_runs_problem import DeleteExperimentRunsProblem as DeleteExperimentRunsProblem
+from arize._generated.api_client.models.delete_experiment_runs_request import DeleteExperimentRunsRequest as DeleteExperimentRunsRequest
+from arize._generated.api_client.models.delete_experiment_runs_response import DeleteExperimentRunsResponse as DeleteExperimentRunsResponse
 from arize._generated.api_client.models.delete_spans_problem import DeleteSpansProblem as DeleteSpansProblem
 from arize._generated.api_client.models.delete_spans_request import DeleteSpansRequest as DeleteSpansRequest
 from arize._generated.api_client.models.delete_spans_response import DeleteSpansResponse as DeleteSpansResponse
@@ -1045,6 +1065,7 @@ from arize._generated.api_client.models.organization_role_assignment_request imp
 from arize._generated.api_client.models.organization_role_assignment_type import OrganizationRoleAssignmentType as OrganizationRoleAssignmentType
 from arize._generated.api_client.models.pagination_metadata import PaginationMetadata as PaginationMetadata
 from arize._generated.api_client.models.performance_metric import PerformanceMetric as PerformanceMetric
+from arize._generated.api_client.models.performance_metric_input import PerformanceMetricInput as PerformanceMetricInput
 from arize._generated.api_client.models.performance_monitor import PerformanceMonitor as PerformanceMonitor
 from arize._generated.api_client.models.permission import Permission as Permission
 from arize._generated.api_client.models.perplexity_config import PerplexityConfig as PerplexityConfig
@@ -1166,9 +1187,11 @@ from arize._generated.api_client.models.update_agent_request_preset_input import
 from arize._generated.api_client.models.update_ai_integration_request import UpdateAiIntegrationRequest as UpdateAiIntegrationRequest
 from arize._generated.api_client.models.update_annotation_config_request import UpdateAnnotationConfigRequest as UpdateAnnotationConfigRequest
 from arize._generated.api_client.models.update_annotation_queue_request import UpdateAnnotationQueueRequest as UpdateAnnotationQueueRequest
+from arize._generated.api_client.models.update_bar_chart_widget_request import UpdateBarChartWidgetRequest as UpdateBarChartWidgetRequest
 from arize._generated.api_client.models.update_categorical_annotation_config_request import UpdateCategoricalAnnotationConfigRequest as UpdateCategoricalAnnotationConfigRequest
 from arize._generated.api_client.models.update_continuous_annotation_config_request import UpdateContinuousAnnotationConfigRequest as UpdateContinuousAnnotationConfigRequest
 from arize._generated.api_client.models.update_dashboard_request import UpdateDashboardRequest as UpdateDashboardRequest
+from arize._generated.api_client.models.update_dashboard_widget_request import UpdateDashboardWidgetRequest as UpdateDashboardWidgetRequest
 from arize._generated.api_client.models.update_dataset_example_input import UpdateDatasetExampleInput as UpdateDatasetExampleInput
 from arize._generated.api_client.models.update_dataset_examples_request import UpdateDatasetExamplesRequest as UpdateDatasetExamplesRequest
 from arize._generated.api_client.models.update_dataset_request import UpdateDatasetRequest as UpdateDatasetRequest
@@ -1176,12 +1199,15 @@ from arize._generated.api_client.models.update_evaluation_task_request import Up
 from arize._generated.api_client.models.update_evaluator_integration_config_input import UpdateEvaluatorIntegrationConfigInput as UpdateEvaluatorIntegrationConfigInput
 from arize._generated.api_client.models.update_evaluator_integration_request import UpdateEvaluatorIntegrationRequest as UpdateEvaluatorIntegrationRequest
 from arize._generated.api_client.models.update_evaluator_request import UpdateEvaluatorRequest as UpdateEvaluatorRequest
+from arize._generated.api_client.models.update_experiment_chart_widget_request import UpdateExperimentChartWidgetRequest as UpdateExperimentChartWidgetRequest
 from arize._generated.api_client.models.update_freeform_annotation_config_request import UpdateFreeformAnnotationConfigRequest as UpdateFreeformAnnotationConfigRequest
 from arize._generated.api_client.models.update_integration_request import UpdateIntegrationRequest as UpdateIntegrationRequest
+from arize._generated.api_client.models.update_line_chart_widget_request import UpdateLineChartWidgetRequest as UpdateLineChartWidgetRequest
 from arize._generated.api_client.models.update_llm_auth import UpdateLlmAuth as UpdateLlmAuth
 from arize._generated.api_client.models.update_llm_config import UpdateLlmConfig as UpdateLlmConfig
 from arize._generated.api_client.models.update_llm_integration_request import UpdateLlmIntegrationRequest as UpdateLlmIntegrationRequest
 from arize._generated.api_client.models.update_organization_request import UpdateOrganizationRequest as UpdateOrganizationRequest
+from arize._generated.api_client.models.update_pivot_table_widget_request import UpdatePivotTableWidgetRequest as UpdatePivotTableWidgetRequest
 from arize._generated.api_client.models.update_project_request import UpdateProjectRequest as UpdateProjectRequest
 from arize._generated.api_client.models.update_prompt_request import UpdatePromptRequest as UpdatePromptRequest
 from arize._generated.api_client.models.update_role_binding_request import UpdateRoleBindingRequest as UpdateRoleBindingRequest
@@ -1190,8 +1216,10 @@ from arize._generated.api_client.models.update_run_experiment_task_request impor
 from arize._generated.api_client.models.update_saml_identity_provider_request import UpdateSamlIdentityProviderRequest as UpdateSamlIdentityProviderRequest
 from arize._generated.api_client.models.update_saml_role_mapping_request import UpdateSamlRoleMappingRequest as UpdateSamlRoleMappingRequest
 from arize._generated.api_client.models.update_space_request import UpdateSpaceRequest as UpdateSpaceRequest
+from arize._generated.api_client.models.update_statistic_widget_request import UpdateStatisticWidgetRequest as UpdateStatisticWidgetRequest
 from arize._generated.api_client.models.update_tag_request import UpdateTagRequest as UpdateTagRequest
 from arize._generated.api_client.models.update_task_request import UpdateTaskRequest as UpdateTaskRequest
+from arize._generated.api_client.models.update_text_widget_request import UpdateTextWidgetRequest as UpdateTextWidgetRequest
 from arize._generated.api_client.models.update_user_request import UpdateUserRequest as UpdateUserRequest
 from arize._generated.api_client.models.update_webhook_request import UpdateWebhookRequest as UpdateWebhookRequest
 from arize._generated.api_client.models.upgrade_plan import UpgradePlan as UpgradePlan

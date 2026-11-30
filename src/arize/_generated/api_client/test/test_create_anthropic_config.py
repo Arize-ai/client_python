@@ -37,13 +37,13 @@ class TestCreateAnthropicConfig(unittest.TestCase):
             return CreateAnthropicConfig(
                 is_function_calling_enabled = True,
                 provider = 'ANTHROPIC',
-                api_key = '',
-                base_url = ''
+                api_key = '              Q0',
+                base_url = '              Q0'
             )
         else:
             return CreateAnthropicConfig(
                 provider = 'ANTHROPIC',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

@@ -1,5 +1,29 @@
 # Changelog
 
+## [8.67.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.66.0...arize-python-sdk/v8.67.0) (2026-11-30)
+
+
+### 🎁 New Features
+
+* **dashboard:** add `client.dashboards` for managing dashboards and their widgets: list, create, get, update, and delete dashboards, plus the same operations on widgets within a dashboard ([#95851](https://github.com/Arize-ai/arize/issues/95851)) ([8129edc](https://github.com/Arize-ai/arize/commit/8129edc63e281e1c7885176cb79ea8286f9925ef))
+* **openapi:** declare PARTIAL_COMPLETED task run status ([#96554](https://github.com/Arize-ai/arize/issues/96554)) ([a141dc8](https://github.com/Arize-ai/arize/commit/a141dc86cd39cff5a1e656f15e2a62daf0e7cd84))
+
+
+### ⚠️ BREAKING CHANGES
+
+**Warning:** `client.integrations.create_llm` and `client.integrations.update_llm` are removed. Existing calls to either method raise `AttributeError` after upgrading.
+
+* **integrations:** replace the generic `create_llm` and `update_llm` with provider-specific methods ([#96455](https://github.com/Arize-ai/arize/issues/96455)) ([c0aebba](https://github.com/Arize-ai/arize/commit/c0aebbaa1077dfe857f321889c6b87c5e1dd18c0))
+
+  **What changed:** each of the 14 supported LLM providers now has its own `create_<provider>_llm_integration` and `update_<provider>_llm_integration` method. Provider fields are passed directly as arguments instead of through a generic config object.
+
+  **Migration:**
+  - Replace `create_llm(...)` with the method for your provider, for example `create_openai_llm_integration(...)` or `create_anthropic_llm_integration(...)`, and pass its fields directly.
+  - Replace `update_llm(...)` the same way. If you don't know an existing integration's provider, call `get` first and use its provider to pick the update method.
+  - Supported providers: OpenAI, Anthropic, Gemini, AWS Bedrock, Custom, Vertex AI, NVIDIA NIM, LiteLLM, Fireworks, Together AI, DeepSeek, TypesafeAI, Perplexity, Cloudflare.
+
+  **Stricter validation:** the integrations endpoints now reject blank credentials and URLs on create and update. They also reject clearing the API key of a provider that requires one. Custom and NVIDIA NIM still allow explicitly clearing the API key.
+
 ## [8.66.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.65.0...arize-python-sdk/v8.66.0) (2026-11-23)
 
 

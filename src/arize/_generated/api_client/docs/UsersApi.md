@@ -30,6 +30,10 @@ Create a new account user with explicit invite control.
 - `TEMPORARY_PASSWORD` — create an `INVITED` invitation with a temporary password
   (returned once in the response). The user must reset it on first login.
 
+Arize SaaS screens the normalized email domain for direct provisioning and new
+or replacement invitations. A disposable domain returns 422. If the check is
+unavailable, the request proceeds. Reusing a valid invitation skips the check.
+
 **Idempotency on `email`**
 
 For `EMAIL_LINK`, an identical pending invitation with a valid link returns
@@ -70,11 +74,16 @@ Existing recipients follow the account-move flow and must satisfy the destinatio
 account's SAML requirements. Invitation links do not bypass SAML authentication.
 For `EMAIL_LINK`, the supplied name does not replace the recipient's profile name.
 
+Some email domains cannot be provisioned directly in an account. These requests
+return `400`; use `EMAIL_LINK` so the recipient can accept from their own mailbox.
+If the email domain cannot be checked because of a temporary service issue, the
+request returns `503` and can be retried.
+While invitations are paused, all invite modes return `403`.
+
 Requires account admin or member role. Admins can assign any role;
 members can only assign `MEMBER` or `ANNOTATOR`.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -153,6 +162,7 @@ Name | Type | Description  | Notes
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+**503** | Service temporarily unavailable |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -449,25 +459,25 @@ Name | Type | Description  | Notes
 
 Resend a user invitation
 
-Resend the invitation email for a pending (unverified) user. Generates a
-new invitation link and sends a fresh email to the user's address.
-Existing valid legacy links remain supported until they expire.
+Resend a pending user's invitation email. If it includes a link, reuse it while
+valid. Arize SaaS checks the domain before replacing an expired link
+(422 if disposable).
 
 The target user must have a pending email invitation (`INVITED` or `EXPIRED`).
 Returns 400 if the user has already verified their account.
 Table invitations support accounts that require SAML. New recipients receive
 a SAML sign-in link; existing recipients follow the account-move flow.
 Legacy email invitations return 400 when SAML/IdP login is enforced.
+Returns 400 if the recipient's email domain can no longer be invited to this
+account.
 
 A 204 response means the email dispatch was accepted. If delivery fails,
-retry the resend request later. An expired legacy
-invitation is replaced with a new invitation.
+retry the resend request later.
 
 Requires account admin or member role, or USER_CREATE permission, subject
 to the requested-role limit.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -538,7 +548,9 @@ void (empty response body)
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+**503** | Service temporarily unavailable |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

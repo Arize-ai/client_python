@@ -36,12 +36,12 @@ class TestCreatePerplexityConfig(unittest.TestCase):
         if include_optional:
             return CreatePerplexityConfig(
                 provider = 'PERPLEXITY',
-                api_key = ''
+                api_key = '              Q0'
             )
         else:
             return CreatePerplexityConfig(
                 provider = 'PERPLEXITY',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

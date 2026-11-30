@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +28,7 @@ class CreateTypeSafeAiConfig(BaseModel):
     Create config for a TypeSafe AI integration, used only by Decision Judge evaluators. `api_key` is required and is write-only (never returned; it surfaces as `has_api_key` on read). There is no endpoint field, no custom request headers, and no model list. Creating one returns `400` when this deployment has not enabled the TypeSafe AI provider. This is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`.
     """ # noqa: E501
     provider: StrictStr = Field(description="Discriminator identifying the TypeSafe AI provider.")
-    api_key: StrictStr = Field(description="TypeSafe AI API key (write-only, never returned).")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="TypeSafe AI API key (write-only, never returned).")
     __properties: ClassVar[List[str]] = ["provider", "api_key"]
 
     @field_validator('provider')
@@ -35,6 +36,13 @@ class CreateTypeSafeAiConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['TYPE_SAFE_AI']):
             raise ValueError("must be one of enum values ('TYPE_SAFE_AI')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

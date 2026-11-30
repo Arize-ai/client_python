@@ -36,12 +36,12 @@ class TestCreateTypeSafeAiConfig(unittest.TestCase):
         if include_optional:
             return CreateTypeSafeAiConfig(
                 provider = 'TYPE_SAFE_AI',
-                api_key = ''
+                api_key = '              Q0'
             )
         else:
             return CreateTypeSafeAiConfig(
                 provider = 'TYPE_SAFE_AI',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

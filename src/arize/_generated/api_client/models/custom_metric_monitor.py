@@ -58,7 +58,8 @@ class CustomMetricMonitor(BaseModel):
     custom_metric_id: Optional[StrictStr] = Field(default=None, description="The custom metric this monitor evaluates (base64 global ID).  ")
     environment: Optional[MlMonitorEnvironment] = None
     model_versions: Optional[List[StrictStr]] = Field(default=None, description="The model versions the metric is scoped to. An empty array means all model versions. ")
-    __properties: ClassVar[List[str]] = ["id", "name", "type", "project_id", "uri", "status", "threshold", "notifications_enabled", "manual_evaluation_enabled", "created_by_user_id", "filters", "notification_configs", "created_at", "updated_at", "downtime", "scheduled_runtime", "evaluation_window_length_seconds", "delay_seconds", "evaluated_at", "latest_computed_value", "notes", "custom_metric_id", "environment", "model_versions"]
+    positive_class_value: Optional[StrictStr] = Field(default=None, description="The positive class the custom metric is computed for. Omitted when unset.")
+    __properties: ClassVar[List[str]] = ["id", "name", "type", "project_id", "uri", "status", "threshold", "notifications_enabled", "manual_evaluation_enabled", "created_by_user_id", "filters", "notification_configs", "created_at", "updated_at", "downtime", "scheduled_runtime", "evaluation_window_length_seconds", "delay_seconds", "evaluated_at", "latest_computed_value", "notes", "custom_metric_id", "environment", "model_versions", "positive_class_value"]
 
     @field_validator('type')
     def type_validate_enum(cls, value):
@@ -177,7 +178,8 @@ class CustomMetricMonitor(BaseModel):
             "notes": obj.get("notes"),
             "custom_metric_id": obj.get("custom_metric_id"),
             "environment": obj.get("environment"),
-            "model_versions": obj.get("model_versions")
+            "model_versions": obj.get("model_versions"),
+            "positive_class_value": obj.get("positive_class_value")
         }.items() if key in obj})
         return _obj
 

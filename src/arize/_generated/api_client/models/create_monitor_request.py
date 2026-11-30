@@ -17,24 +17,33 @@ import json
 import pprint
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Any, List, Optional
+from arize._generated.api_client.models.create_custom_metric_monitor_request import CreateCustomMetricMonitorRequest
 from arize._generated.api_client.models.create_data_quality_monitor_request import CreateDataQualityMonitorRequest
+from arize._generated.api_client.models.create_drift_monitor_request import CreateDriftMonitorRequest
+from arize._generated.api_client.models.create_performance_monitor_request import CreatePerformanceMonitorRequest
 from arize._generated.api_client.models.create_tracing_monitor_request import CreateTracingMonitorRequest
 from pydantic import StrictStr, Field
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-CREATEMONITORREQUEST_ONE_OF_SCHEMAS = ["CreateDataQualityMonitorRequest", "CreateTracingMonitorRequest"]
+CREATEMONITORREQUEST_ONE_OF_SCHEMAS = ["CreateCustomMetricMonitorRequest", "CreateDataQualityMonitorRequest", "CreateDriftMonitorRequest", "CreatePerformanceMonitorRequest", "CreateTracingMonitorRequest"]
 
 class CreateMonitorRequest(BaseModel):
     """
-    The monitor to create. `type` selects the variant: `TRACING` on an LLM tracing project, or `DATA_QUALITY` on an ML project. 
+    The monitor to create. `type` selects the variant: `TRACING` on an LLM tracing project, or `DATA_QUALITY`, `PERFORMANCE`, `CUSTOM_METRIC` or `DRIFT` on an ML project. 
     """
     # data type: CreateTracingMonitorRequest
     oneof_schema_1_validator: Optional[CreateTracingMonitorRequest] = None
     # data type: CreateDataQualityMonitorRequest
     oneof_schema_2_validator: Optional[CreateDataQualityMonitorRequest] = None
-    actual_instance: Optional[Union[CreateDataQualityMonitorRequest, CreateTracingMonitorRequest]] = None
-    one_of_schemas: Set[str] = { "CreateDataQualityMonitorRequest", "CreateTracingMonitorRequest" }
+    # data type: CreatePerformanceMonitorRequest
+    oneof_schema_3_validator: Optional[CreatePerformanceMonitorRequest] = None
+    # data type: CreateCustomMetricMonitorRequest
+    oneof_schema_4_validator: Optional[CreateCustomMetricMonitorRequest] = None
+    # data type: CreateDriftMonitorRequest
+    oneof_schema_5_validator: Optional[CreateDriftMonitorRequest] = None
+    actual_instance: Optional[Union[CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest]] = None
+    one_of_schemas: Set[str] = { "CreateCustomMetricMonitorRequest", "CreateDataQualityMonitorRequest", "CreateDriftMonitorRequest", "CreatePerformanceMonitorRequest", "CreateTracingMonitorRequest" }
 
     model_config = ConfigDict(
         validate_assignment=True,
@@ -70,12 +79,27 @@ class CreateMonitorRequest(BaseModel):
             error_messages.append(f"Error! Input type `{type(v)}` is not `CreateDataQualityMonitorRequest`")
         else:
             match += 1
+        # validate data type: CreatePerformanceMonitorRequest
+        if not isinstance(v, CreatePerformanceMonitorRequest):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `CreatePerformanceMonitorRequest`")
+        else:
+            match += 1
+        # validate data type: CreateCustomMetricMonitorRequest
+        if not isinstance(v, CreateCustomMetricMonitorRequest):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `CreateCustomMetricMonitorRequest`")
+        else:
+            match += 1
+        # validate data type: CreateDriftMonitorRequest
+        if not isinstance(v, CreateDriftMonitorRequest):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `CreateDriftMonitorRequest`")
+        else:
+            match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in CreateMonitorRequest with oneOf schemas: CreateDataQualityMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in CreateMonitorRequest with oneOf schemas: CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in CreateMonitorRequest with oneOf schemas: CreateDataQualityMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in CreateMonitorRequest with oneOf schemas: CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -102,13 +126,31 @@ class CreateMonitorRequest(BaseModel):
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
+        # deserialize data into CreatePerformanceMonitorRequest
+        try:
+            instance.actual_instance = CreatePerformanceMonitorRequest.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
+        # deserialize data into CreateCustomMetricMonitorRequest
+        try:
+            instance.actual_instance = CreateCustomMetricMonitorRequest.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
+        # deserialize data into CreateDriftMonitorRequest
+        try:
+            instance.actual_instance = CreateDriftMonitorRequest.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into CreateMonitorRequest with oneOf schemas: CreateDataQualityMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into CreateMonitorRequest with oneOf schemas: CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into CreateMonitorRequest with oneOf schemas: CreateDataQualityMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into CreateMonitorRequest with oneOf schemas: CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -122,7 +164,7 @@ class CreateMonitorRequest(BaseModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], CreateDataQualityMonitorRequest, CreateTracingMonitorRequest]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], CreateCustomMetricMonitorRequest, CreateDataQualityMonitorRequest, CreateDriftMonitorRequest, CreatePerformanceMonitorRequest, CreateTracingMonitorRequest]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

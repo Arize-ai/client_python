@@ -36,28 +36,28 @@ class TestUpdateLlmAuth(unittest.TestCase):
         if include_optional:
             return UpdateLlmAuth(
                 auth_type = 'OAUTH2_CLIENT_CREDENTIALS',
-                role_arn = '',
+                role_arn = '              Q0',
                 external_id = '',
-                base_url = '',
-                api_key = '',
+                base_url = '              Q0',
+                api_key = '              Q0',
                 headers = {
                     'key' : ''
                     },
-                token_url = '',
-                client_id = '',
-                client_secret = '',
-                scopes = '',
-                audience = ''
+                token_url = '              Q0',
+                client_id = '              Q0',
+                client_secret = '              Q0',
+                scopes = '              Q0',
+                audience = '              Q0'
             )
         else:
             return UpdateLlmAuth(
                 auth_type = 'OAUTH2_CLIENT_CREDENTIALS',
-                role_arn = '',
-                base_url = '',
-                api_key = '',
-                token_url = '',
-                client_id = '',
-                client_secret = '',
+                role_arn = '              Q0',
+                base_url = '              Q0',
+                api_key = '              Q0',
+                token_url = '              Q0',
+                client_id = '              Q0',
+                client_secret = '              Q0',
         )
         """
 

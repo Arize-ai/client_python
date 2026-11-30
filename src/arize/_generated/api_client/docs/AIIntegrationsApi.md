@@ -413,6 +413,7 @@ Omitted fields are left unchanged.
 - At least one of the updatable fields must be provided.
 - `name`, if provided, must be unique within the account.
 - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged.
+- To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`.
 - `scopings`, if provided, replaces all existing scoping rules.
 - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove.
 - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.

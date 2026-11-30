@@ -18,7 +18,9 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
+from arize._generated.api_client.models.ml_filter_input import MlFilterInput
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +29,8 @@ class ModelBaselineConfigInput(BaseModel):
     ModelBaselineConfigInput
     """ # noqa: E501
     type: StrictStr = Field(description="Compare against the project's primary baseline. Rejected when the project has no primary baseline. ")
-    __properties: ClassVar[List[str]] = ["type"]
+    filters: Optional[Annotated[List[MlFilterInput], Field(max_length=25)]] = Field(default=None, description="Filters narrowing the comparison dataset, on fields in the monitored data. At most 25. Defaults to no filters.")
+    __properties: ClassVar[List[str]] = ["type", "filters"]
 
     @field_validator('type')
     def type_validate_enum(cls, value):
@@ -75,6 +78,13 @@ class ModelBaselineConfigInput(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in filters (list)
+        _items = []
+        if self.filters:
+            for _item_filters in self.filters:
+                if _item_filters:
+                    _items.append(_item_filters.to_dict())
+            _dict['filters'] = _items
         return _dict
 
     @classmethod
@@ -92,7 +102,8 @@ class ModelBaselineConfigInput(BaseModel):
                 raise ValueError("Error due to additional fields (not defined in ModelBaselineConfigInput) in the input: " + _key)
 
         _obj = cls.model_validate({
-            "type": obj.get("type")
+            "type": obj.get("type"),
+            "filters": [MlFilterInput.from_dict(_item) for _item in obj["filters"]] if obj.get("filters") is not None else None
         })
         return _obj
 

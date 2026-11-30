@@ -44,10 +44,10 @@ class TestUpdateLlmIntegrationRequest(unittest.TestCase):
                     ],
                 config = arize._generated.api_client.models.update_llm_config.UpdateLlmConfig(
                     provider = 'OPEN_AI', 
-                    api_key = '', 
+                    api_key = '              Q0', 
                     is_function_calling_enabled = True, 
                     auth = null, 
-                    base_url = '', 
+                    base_url = '              Q0', 
                     headers = {
                         'key' : ''
                         }, 
@@ -55,9 +55,9 @@ class TestUpdateLlmIntegrationRequest(unittest.TestCase):
                     model_names = [
                         ''
                         ], 
-                    project_id = '', 
-                    location = '', 
-                    project_access_label = '', 
+                    project_id = '              Q0', 
+                    location = '              Q0', 
+                    project_access_label = '              Q0', 
                     account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp', )
             )
         else:

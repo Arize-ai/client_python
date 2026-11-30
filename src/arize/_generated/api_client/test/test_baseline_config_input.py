@@ -36,10 +36,6 @@ class TestBaselineConfigInput(unittest.TestCase):
         if include_optional:
             return BaselineConfigInput(
                 type = 'MODEL_BASELINE',
-                window = None,
-                model_versions = [
-                    '0'
-                    ],
                 filters = [
                     arize._generated.api_client.models.ml_filter_input.MlFilterInput(
                         dimension = null, 
@@ -47,6 +43,10 @@ class TestBaselineConfigInput(unittest.TestCase):
                         values = [
                             '0'
                             ], )
+                    ],
+                window = None,
+                model_versions = [
+                    '0'
                     ]
             )
         else:

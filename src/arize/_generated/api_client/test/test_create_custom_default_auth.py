@@ -36,7 +36,7 @@ class TestCreateCustomDefaultAuth(unittest.TestCase):
         if include_optional:
             return CreateCustomDefaultAuth(
                 auth_type = 'DEFAULT',
-                api_key = ''
+                api_key = '              Q0'
             )
         else:
             return CreateCustomDefaultAuth(

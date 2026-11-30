@@ -22,6 +22,8 @@ from typing_extensions import Annotated
 from arize._generated.api_client.models.add_tags_request import AddTagsRequest
 from arize._generated.api_client.models.annotate_experiment_runs_request import AnnotateExperimentRunsRequest
 from arize._generated.api_client.models.create_experiment_request import CreateExperimentRequest
+from arize._generated.api_client.models.delete_experiment_runs_request import DeleteExperimentRunsRequest
+from arize._generated.api_client.models.delete_experiment_runs_response import DeleteExperimentRunsResponse
 from arize._generated.api_client.models.experiment import Experiment
 from arize._generated.api_client.models.experiment_with_run_ids import ExperimentWithRunIds
 from arize._generated.api_client.models.insert_experiment_runs_request import InsertExperimentRunsRequest
@@ -1220,6 +1222,317 @@ class ExperimentsApi:
         return self.api_client.param_serialize(
             method='DELETE',
             resource_path='/v2/experiments/{experiment_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def delete_experiment_runs(
+        self,
+        experiment_id: Annotated[StrictStr, Field(description="The unique experiment identifier (base64)")],
+        delete_experiment_runs_request: Annotated[DeleteExperimentRunsRequest, Field(description="IDs of runs to remove from the experiment.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DeleteExperimentRunsResponse:
+        """Delete experiment runs
+
+        Delete between 1 and 1000 runs from an experiment by their IDs. IDs must be unique, nonempty strings. Only runs belonging to the specified experiment are affected. The experiment, dataset examples, and linked trace data are preserved.  This operation is idempotent. IDs that do not exist in this experiment, including IDs already deleted, are acknowledged in `deleted_run_ids`. Results preserve request order and account for every requested ID exactly once. A completed request returns `200` with `completed: true`. A deletion failure returns `503` with per-ID progress and `completed: false`. Retry the full original request, including IDs already acknowledged, to finish processing and reconcile the experiment.  The experiment's run count is reconciled after deletion. If that update fails, the request returns `500` even when the runs have already been removed. Retrying the full request completes the update.  Requires permission to delete the experiment. A denied action returns `403` only if the caller can read both the experiment and its runs; otherwise it returns `404`. Authorization precedes validation of the body constraints. 
+
+        :param experiment_id: The unique experiment identifier (base64) (required)
+        :type experiment_id: str
+        :param delete_experiment_runs_request: IDs of runs to remove from the experiment. (required)
+        :type delete_experiment_runs_request: DeleteExperimentRunsRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_experiment_runs_serialize(
+            experiment_id=experiment_id,
+            delete_experiment_runs_request=delete_experiment_runs_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DeleteExperimentRunsResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '503': "DeleteExperimentRunsProblem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def delete_experiment_runs_with_http_info(
+        self,
+        experiment_id: Annotated[StrictStr, Field(description="The unique experiment identifier (base64)")],
+        delete_experiment_runs_request: Annotated[DeleteExperimentRunsRequest, Field(description="IDs of runs to remove from the experiment.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DeleteExperimentRunsResponse]:
+        """Delete experiment runs
+
+        Delete between 1 and 1000 runs from an experiment by their IDs. IDs must be unique, nonempty strings. Only runs belonging to the specified experiment are affected. The experiment, dataset examples, and linked trace data are preserved.  This operation is idempotent. IDs that do not exist in this experiment, including IDs already deleted, are acknowledged in `deleted_run_ids`. Results preserve request order and account for every requested ID exactly once. A completed request returns `200` with `completed: true`. A deletion failure returns `503` with per-ID progress and `completed: false`. Retry the full original request, including IDs already acknowledged, to finish processing and reconcile the experiment.  The experiment's run count is reconciled after deletion. If that update fails, the request returns `500` even when the runs have already been removed. Retrying the full request completes the update.  Requires permission to delete the experiment. A denied action returns `403` only if the caller can read both the experiment and its runs; otherwise it returns `404`. Authorization precedes validation of the body constraints. 
+
+        :param experiment_id: The unique experiment identifier (base64) (required)
+        :type experiment_id: str
+        :param delete_experiment_runs_request: IDs of runs to remove from the experiment. (required)
+        :type delete_experiment_runs_request: DeleteExperimentRunsRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_experiment_runs_serialize(
+            experiment_id=experiment_id,
+            delete_experiment_runs_request=delete_experiment_runs_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DeleteExperimentRunsResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '503': "DeleteExperimentRunsProblem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def delete_experiment_runs_without_preload_content(
+        self,
+        experiment_id: Annotated[StrictStr, Field(description="The unique experiment identifier (base64)")],
+        delete_experiment_runs_request: Annotated[DeleteExperimentRunsRequest, Field(description="IDs of runs to remove from the experiment.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Delete experiment runs
+
+        Delete between 1 and 1000 runs from an experiment by their IDs. IDs must be unique, nonempty strings. Only runs belonging to the specified experiment are affected. The experiment, dataset examples, and linked trace data are preserved.  This operation is idempotent. IDs that do not exist in this experiment, including IDs already deleted, are acknowledged in `deleted_run_ids`. Results preserve request order and account for every requested ID exactly once. A completed request returns `200` with `completed: true`. A deletion failure returns `503` with per-ID progress and `completed: false`. Retry the full original request, including IDs already acknowledged, to finish processing and reconcile the experiment.  The experiment's run count is reconciled after deletion. If that update fails, the request returns `500` even when the runs have already been removed. Retrying the full request completes the update.  Requires permission to delete the experiment. A denied action returns `403` only if the caller can read both the experiment and its runs; otherwise it returns `404`. Authorization precedes validation of the body constraints. 
+
+        :param experiment_id: The unique experiment identifier (base64) (required)
+        :type experiment_id: str
+        :param delete_experiment_runs_request: IDs of runs to remove from the experiment. (required)
+        :type delete_experiment_runs_request: DeleteExperimentRunsRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_experiment_runs_serialize(
+            experiment_id=experiment_id,
+            delete_experiment_runs_request=delete_experiment_runs_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DeleteExperimentRunsResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+            '503': "DeleteExperimentRunsProblem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _delete_experiment_runs_serialize(
+        self,
+        experiment_id,
+        delete_experiment_runs_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if experiment_id is not None:
+            _path_params['experiment_id'] = experiment_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if delete_experiment_runs_request is not None:
+            _body_params = delete_experiment_runs_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='DELETE',
+            resource_path='/v2/experiments/{experiment_id}/runs',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

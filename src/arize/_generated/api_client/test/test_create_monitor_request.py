@@ -38,12 +38,12 @@ class TestCreateMonitorRequest(unittest.TestCase):
                 type = 'TRACING',
                 project_id = '',
                 name = '0',
-                metric = 'COUNT',
+                metric = 'PSI',
                 dimension = arize._generated.api_client.models.ml_dimension_input.MlDimensionInput(
                     category = 'FEATURE_LABEL', 
                     name = '0', ),
                 threshold = None,
-                evaluation_window_length_seconds = 300,
+                evaluation_window_length_seconds = 3600,
                 delay_seconds = 0,
                 filters = [
                     arize._generated.api_client.models.ml_filter_input.MlFilterInput(
@@ -73,18 +73,23 @@ class TestCreateMonitorRequest(unittest.TestCase):
                 model_versions = [
                     '0'
                     ],
-                baseline_config = None
+                baseline_config = None,
+                positive_class_value = 'o0',
+                metric_at_ranking_k_value = 1,
+                custom_metric_id = ''
             )
         else:
             return CreateMonitorRequest(
                 type = 'TRACING',
                 project_id = '',
                 name = '0',
-                metric = 'COUNT',
+                metric = 'PSI',
                 dimension = arize._generated.api_client.models.ml_dimension_input.MlDimensionInput(
                     category = 'FEATURE_LABEL', 
                     name = '0', ),
                 threshold = None,
+                baseline_config = None,
+                custom_metric_id = '',
         )
         """
 

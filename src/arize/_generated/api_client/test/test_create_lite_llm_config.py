@@ -37,8 +37,8 @@ class TestCreateLiteLlmConfig(unittest.TestCase):
             return CreateLiteLlmConfig(
                 is_function_calling_enabled = True,
                 provider = 'LITELLM',
-                base_url = '',
-                api_key = '',
+                base_url = '              Q0',
+                api_key = '              Q0',
                 headers = {
                     'key' : ''
                     },
@@ -49,8 +49,8 @@ class TestCreateLiteLlmConfig(unittest.TestCase):
         else:
             return CreateLiteLlmConfig(
                 provider = 'LITELLM',
-                base_url = '',
-                api_key = '',
+                base_url = '              Q0',
+                api_key = '              Q0',
         )
         """
 

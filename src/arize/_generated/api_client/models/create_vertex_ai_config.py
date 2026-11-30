@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,9 +28,9 @@ class CreateVertexAiConfig(BaseModel):
     Create config for a Google Vertex AI integration. No credentials are stored: Arize accesses Vertex through the configured GCP project. `project_id`, `location`, and `project_access_label` are all required.
     """ # noqa: E501
     provider: StrictStr = Field(description="Discriminator identifying the Vertex AI provider.")
-    project_id: StrictStr = Field(description="GCP project ID Arize accesses Vertex through.")
-    location: StrictStr = Field(description="GCP region (e.g. us-central1).")
-    project_access_label: StrictStr = Field(description="Label used to verify Arize's access to the GCP project.")
+    project_id: Annotated[str, Field(min_length=1, strict=True)] = Field(description="GCP project ID Arize accesses Vertex through.")
+    location: Annotated[str, Field(min_length=1, strict=True)] = Field(description="GCP region (e.g. us-central1).")
+    project_access_label: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Label used to verify Arize's access to the GCP project.")
     __properties: ClassVar[List[str]] = ["provider", "project_id", "location", "project_access_label"]
 
     @field_validator('provider')
@@ -37,6 +38,27 @@ class CreateVertexAiConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['VERTEX_AI']):
             raise ValueError("must be one of enum values ('VERTEX_AI')")
+        return value
+
+    @field_validator('project_id')
+    def project_id_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('location')
+    def location_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('project_access_label')
+    def project_access_label_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

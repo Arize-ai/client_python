@@ -37,8 +37,8 @@ class TestCreateLlmConfig(unittest.TestCase):
             return CreateLlmConfig(
                 is_function_calling_enabled = True,
                 provider = 'CLOUDFLARE',
-                api_key = '',
-                base_url = '',
+                api_key = '              Q0',
+                base_url = '              Q0',
                 auth = arize._generated.api_client.models.create_custom_auth.CreateCustomAuth(),
                 is_default_models_enabled = True,
                 model_names = [
@@ -47,20 +47,20 @@ class TestCreateLlmConfig(unittest.TestCase):
                 headers = {
                     'key' : ''
                     },
-                project_id = '',
-                location = '',
-                project_access_label = '',
+                project_id = '              Q0',
+                location = '              Q0',
+                project_access_label = '              Q0',
                 account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp'
             )
         else:
             return CreateLlmConfig(
                 provider = 'CLOUDFLARE',
-                api_key = '',
-                base_url = '',
+                api_key = '              Q0',
+                base_url = '              Q0',
                 auth = arize._generated.api_client.models.create_custom_auth.CreateCustomAuth(),
-                project_id = '',
-                location = '',
-                project_access_label = '',
+                project_id = '              Q0',
+                location = '              Q0',
+                project_access_label = '              Q0',
                 account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp',
         )
         """

@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,8 +28,8 @@ class CreateAwsBedrockBearerTokenAuth(BaseModel):
     Create bearer-token auth. `api_key` is required and write-only (never returned; surfaces as `has_api_key` on read).
     """ # noqa: E501
     auth_type: StrictStr = Field(description="Discriminator identifying bearer-token auth.")
-    api_key: StrictStr = Field(description="Bearer token for Bedrock (write-only, never returned).")
-    base_url: Optional[StrictStr] = Field(default=None, description="Custom Bedrock endpoint URL. Defaults to the provider default endpoint.")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Bearer token for Bedrock (write-only, never returned).")
+    base_url: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Custom Bedrock endpoint URL. Defaults to the provider default endpoint.")
     __properties: ClassVar[List[str]] = ["auth_type", "api_key", "base_url"]
 
     @field_validator('auth_type')
@@ -36,6 +37,23 @@ class CreateAwsBedrockBearerTokenAuth(BaseModel):
         """Validates the enum"""
         if value not in set(['BEARER_TOKEN']):
             raise ValueError("must be one of enum values ('BEARER_TOKEN')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('base_url')
+    def base_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

@@ -116,6 +116,7 @@ Class | Method | HTTP request | Description
 *DashboardsApi* | [**list_dashboard_widgets**](arize/_generated/api_client/docs/DashboardsApi.md#list_dashboard_widgets) | **GET** /v2/dashboards/{dashboard_id}/widgets | List dashboard widgets
 *DashboardsApi* | [**list_dashboards**](arize/_generated/api_client/docs/DashboardsApi.md#list_dashboards) | **GET** /v2/dashboards | List dashboards
 *DashboardsApi* | [**update_dashboard**](arize/_generated/api_client/docs/DashboardsApi.md#update_dashboard) | **PATCH** /v2/dashboards/{dashboard_id} | Update a dashboard
+*DashboardsApi* | [**update_dashboard_widget**](arize/_generated/api_client/docs/DashboardsApi.md#update_dashboard_widget) | **PATCH** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Update a dashboard widget
 *DatasetsApi* | [**add_dataset_tags**](arize/_generated/api_client/docs/DatasetsApi.md#add_dataset_tags) | **POST** /v2/datasets/{dataset_id}/tags | Attach tags to a dataset
 *DatasetsApi* | [**annotate_dataset_examples**](arize/_generated/api_client/docs/DatasetsApi.md#annotate_dataset_examples) | **POST** /v2/datasets/{dataset_id}/examples/annotate | Annotate a batch of dataset examples
 *DatasetsApi* | [**create_dataset**](arize/_generated/api_client/docs/DatasetsApi.md#create_dataset) | **POST** /v2/datasets | Create a dataset
@@ -147,6 +148,7 @@ Class | Method | HTTP request | Description
 *ExperimentsApi* | [**annotate_experiment_runs**](arize/_generated/api_client/docs/ExperimentsApi.md#annotate_experiment_runs) | **POST** /v2/experiments/{experiment_id}/runs/annotate | Annotate a batch of experiment runs
 *ExperimentsApi* | [**create_experiment**](arize/_generated/api_client/docs/ExperimentsApi.md#create_experiment) | **POST** /v2/experiments | Create an experiment
 *ExperimentsApi* | [**delete_experiment**](arize/_generated/api_client/docs/ExperimentsApi.md#delete_experiment) | **DELETE** /v2/experiments/{experiment_id} | Delete an experiment
+*ExperimentsApi* | [**delete_experiment_runs**](arize/_generated/api_client/docs/ExperimentsApi.md#delete_experiment_runs) | **DELETE** /v2/experiments/{experiment_id}/runs | Delete experiment runs
 *ExperimentsApi* | [**get_experiment**](arize/_generated/api_client/docs/ExperimentsApi.md#get_experiment) | **GET** /v2/experiments/{experiment_id} | Get an experiment
 *ExperimentsApi* | [**insert_experiment_runs**](arize/_generated/api_client/docs/ExperimentsApi.md#insert_experiment_runs) | **POST** /v2/experiments/{experiment_id}/runs | Append runs to an experiment
 *ExperimentsApi* | [**list_experiment_runs**](arize/_generated/api_client/docs/ExperimentsApi.md#list_experiment_runs) | **GET** /v2/experiments/{experiment_id}/runs | List experiment runs
@@ -366,6 +368,7 @@ Class | Method | HTTP request | Description
  - [CreateCustomAuth](arize/_generated/api_client/docs/CreateCustomAuth.md)
  - [CreateCustomConfig](arize/_generated/api_client/docs/CreateCustomConfig.md)
  - [CreateCustomDefaultAuth](arize/_generated/api_client/docs/CreateCustomDefaultAuth.md)
+ - [CreateCustomMetricMonitorRequest](arize/_generated/api_client/docs/CreateCustomMetricMonitorRequest.md)
  - [CreateCustomOauth2ClientCredentialsAuth](arize/_generated/api_client/docs/CreateCustomOauth2ClientCredentialsAuth.md)
  - [CreateDashboardRequest](arize/_generated/api_client/docs/CreateDashboardRequest.md)
  - [CreateDashboardWidgetRequest](arize/_generated/api_client/docs/CreateDashboardWidgetRequest.md)
@@ -376,6 +379,7 @@ Class | Method | HTTP request | Description
  - [CreateDecisionJudgeEvaluationTaskRequest](arize/_generated/api_client/docs/CreateDecisionJudgeEvaluationTaskRequest.md)
  - [CreateDecisionJudgeEvaluatorVersionRequest](arize/_generated/api_client/docs/CreateDecisionJudgeEvaluatorVersionRequest.md)
  - [CreateDeepSeekConfig](arize/_generated/api_client/docs/CreateDeepSeekConfig.md)
+ - [CreateDriftMonitorRequest](arize/_generated/api_client/docs/CreateDriftMonitorRequest.md)
  - [CreateEvaluatorIntegrationConfigInput](arize/_generated/api_client/docs/CreateEvaluatorIntegrationConfigInput.md)
  - [CreateEvaluatorIntegrationRequest](arize/_generated/api_client/docs/CreateEvaluatorIntegrationRequest.md)
  - [CreateEvaluatorRequest](arize/_generated/api_client/docs/CreateEvaluatorRequest.md)
@@ -395,6 +399,7 @@ Class | Method | HTTP request | Description
  - [CreateNvidiaNimConfig](arize/_generated/api_client/docs/CreateNvidiaNimConfig.md)
  - [CreateOpenAiConfig](arize/_generated/api_client/docs/CreateOpenAiConfig.md)
  - [CreateOrganizationRequest](arize/_generated/api_client/docs/CreateOrganizationRequest.md)
+ - [CreatePerformanceMonitorRequest](arize/_generated/api_client/docs/CreatePerformanceMonitorRequest.md)
  - [CreatePerplexityConfig](arize/_generated/api_client/docs/CreatePerplexityConfig.md)
  - [CreatePivotTableWidgetRequest](arize/_generated/api_client/docs/CreatePivotTableWidgetRequest.md)
  - [CreateProjectRequest](arize/_generated/api_client/docs/CreateProjectRequest.md)
@@ -485,6 +490,9 @@ Class | Method | HTTP request | Description
  - [DeleteDatasetExamplesResponse](arize/_generated/api_client/docs/DeleteDatasetExamplesResponse.md)
  - [DeleteEvaluatorVersionsRequest](arize/_generated/api_client/docs/DeleteEvaluatorVersionsRequest.md)
  - [DeleteEvaluatorVersionsResponse](arize/_generated/api_client/docs/DeleteEvaluatorVersionsResponse.md)
+ - [DeleteExperimentRunsProblem](arize/_generated/api_client/docs/DeleteExperimentRunsProblem.md)
+ - [DeleteExperimentRunsRequest](arize/_generated/api_client/docs/DeleteExperimentRunsRequest.md)
+ - [DeleteExperimentRunsResponse](arize/_generated/api_client/docs/DeleteExperimentRunsResponse.md)
  - [DeleteSpansProblem](arize/_generated/api_client/docs/DeleteSpansProblem.md)
  - [DeleteSpansRequest](arize/_generated/api_client/docs/DeleteSpansRequest.md)
  - [DeleteSpansResponse](arize/_generated/api_client/docs/DeleteSpansResponse.md)
@@ -646,6 +654,7 @@ Class | Method | HTTP request | Description
  - [OrganizationRoleAssignmentType](arize/_generated/api_client/docs/OrganizationRoleAssignmentType.md)
  - [PaginationMetadata](arize/_generated/api_client/docs/PaginationMetadata.md)
  - [PerformanceMetric](arize/_generated/api_client/docs/PerformanceMetric.md)
+ - [PerformanceMetricInput](arize/_generated/api_client/docs/PerformanceMetricInput.md)
  - [PerformanceMonitor](arize/_generated/api_client/docs/PerformanceMonitor.md)
  - [Permission](arize/_generated/api_client/docs/Permission.md)
  - [PerplexityConfig](arize/_generated/api_client/docs/PerplexityConfig.md)
@@ -767,9 +776,11 @@ Class | Method | HTTP request | Description
  - [UpdateAiIntegrationRequest](arize/_generated/api_client/docs/UpdateAiIntegrationRequest.md)
  - [UpdateAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateAnnotationConfigRequest.md)
  - [UpdateAnnotationQueueRequest](arize/_generated/api_client/docs/UpdateAnnotationQueueRequest.md)
+ - [UpdateBarChartWidgetRequest](arize/_generated/api_client/docs/UpdateBarChartWidgetRequest.md)
  - [UpdateCategoricalAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateCategoricalAnnotationConfigRequest.md)
  - [UpdateContinuousAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateContinuousAnnotationConfigRequest.md)
  - [UpdateDashboardRequest](arize/_generated/api_client/docs/UpdateDashboardRequest.md)
+ - [UpdateDashboardWidgetRequest](arize/_generated/api_client/docs/UpdateDashboardWidgetRequest.md)
  - [UpdateDatasetExampleInput](arize/_generated/api_client/docs/UpdateDatasetExampleInput.md)
  - [UpdateDatasetExamplesRequest](arize/_generated/api_client/docs/UpdateDatasetExamplesRequest.md)
  - [UpdateDatasetRequest](arize/_generated/api_client/docs/UpdateDatasetRequest.md)
@@ -777,12 +788,15 @@ Class | Method | HTTP request | Description
  - [UpdateEvaluatorIntegrationConfigInput](arize/_generated/api_client/docs/UpdateEvaluatorIntegrationConfigInput.md)
  - [UpdateEvaluatorIntegrationRequest](arize/_generated/api_client/docs/UpdateEvaluatorIntegrationRequest.md)
  - [UpdateEvaluatorRequest](arize/_generated/api_client/docs/UpdateEvaluatorRequest.md)
+ - [UpdateExperimentChartWidgetRequest](arize/_generated/api_client/docs/UpdateExperimentChartWidgetRequest.md)
  - [UpdateFreeformAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateFreeformAnnotationConfigRequest.md)
  - [UpdateIntegrationRequest](arize/_generated/api_client/docs/UpdateIntegrationRequest.md)
+ - [UpdateLineChartWidgetRequest](arize/_generated/api_client/docs/UpdateLineChartWidgetRequest.md)
  - [UpdateLlmAuth](arize/_generated/api_client/docs/UpdateLlmAuth.md)
  - [UpdateLlmConfig](arize/_generated/api_client/docs/UpdateLlmConfig.md)
  - [UpdateLlmIntegrationRequest](arize/_generated/api_client/docs/UpdateLlmIntegrationRequest.md)
  - [UpdateOrganizationRequest](arize/_generated/api_client/docs/UpdateOrganizationRequest.md)
+ - [UpdatePivotTableWidgetRequest](arize/_generated/api_client/docs/UpdatePivotTableWidgetRequest.md)
  - [UpdateProjectRequest](arize/_generated/api_client/docs/UpdateProjectRequest.md)
  - [UpdatePromptRequest](arize/_generated/api_client/docs/UpdatePromptRequest.md)
  - [UpdateRoleBindingRequest](arize/_generated/api_client/docs/UpdateRoleBindingRequest.md)
@@ -791,8 +805,10 @@ Class | Method | HTTP request | Description
  - [UpdateSamlIdentityProviderRequest](arize/_generated/api_client/docs/UpdateSamlIdentityProviderRequest.md)
  - [UpdateSamlRoleMappingRequest](arize/_generated/api_client/docs/UpdateSamlRoleMappingRequest.md)
  - [UpdateSpaceRequest](arize/_generated/api_client/docs/UpdateSpaceRequest.md)
+ - [UpdateStatisticWidgetRequest](arize/_generated/api_client/docs/UpdateStatisticWidgetRequest.md)
  - [UpdateTagRequest](arize/_generated/api_client/docs/UpdateTagRequest.md)
  - [UpdateTaskRequest](arize/_generated/api_client/docs/UpdateTaskRequest.md)
+ - [UpdateTextWidgetRequest](arize/_generated/api_client/docs/UpdateTextWidgetRequest.md)
  - [UpdateUserRequest](arize/_generated/api_client/docs/UpdateUserRequest.md)
  - [UpdateWebhookRequest](arize/_generated/api_client/docs/UpdateWebhookRequest.md)
  - [UpgradePlan](arize/_generated/api_client/docs/UpgradePlan.md)

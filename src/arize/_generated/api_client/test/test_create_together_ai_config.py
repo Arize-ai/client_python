@@ -37,7 +37,7 @@ class TestCreateTogetherAiConfig(unittest.TestCase):
             return CreateTogetherAiConfig(
                 is_function_calling_enabled = True,
                 provider = 'TOGETHER_AI',
-                api_key = '',
+                api_key = '              Q0',
                 is_default_models_enabled = True,
                 model_names = [
                     ''
@@ -46,7 +46,7 @@ class TestCreateTogetherAiConfig(unittest.TestCase):
         else:
             return CreateTogetherAiConfig(
                 provider = 'TOGETHER_AI',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

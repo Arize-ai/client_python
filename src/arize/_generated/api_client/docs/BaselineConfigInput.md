@@ -7,9 +7,9 @@ The comparison dataset a metric is evaluated against. `type` selects the project
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **type** | **str** | Compare against the project&#39;s primary baseline. Rejected when the project has no primary baseline.  | 
+**filters** | [**List[MlFilterInput]**](MlFilterInput.md) | Filters narrowing the comparison dataset, on fields in the project&#39;s production data. At most 25. Defaults to no filters. | [optional] 
 **window** | [**CustomBaselineWindowInput**](CustomBaselineWindowInput.md) |  | 
 **model_versions** | **List[str]** | External model version IDs the data is limited to, at most 100 with no duplicates, each an existing version of the project. Defaults to all versions.  | [optional] 
-**filters** | [**List[MlFilterInput]**](MlFilterInput.md) | Filters narrowing the comparison dataset, on fields in the project&#39;s production data. At most 25. Defaults to no filters. | [optional] 
 
 ## Example
 

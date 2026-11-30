@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import logging
+from traceback import format_exception
+from typing import Any
 from unittest.mock import Mock, create_autospec, patch
 
 import pytest
+from pydantic import ValidationError
 
 from arize._generated import api_client as gen
 from arize._generated.api_client import IntegrationsApi
 from arize.integrations.client import IntegrationsClient
 from arize.integrations.types import (
     IntegrationType,
+    IntegrationValidationError,
     ListIntegrationsResponse,
+    LlmIntegrationProvider,
 )
 from arize.utils.resolve import NotFoundError
+from arize.utils.unset import _UNSET
 
 # Base64 ID that decodes to "Integration:123" — passes is_resource_id()
 _INTEGRATION_ID = "SW50ZWdyYXRpb246MTIz"
@@ -258,355 +264,6 @@ class TestIntegrationsClientGet:
         )
 
 
-def _created_llm_config(mock_api: Mock) -> object:
-    """Extract the provider config passed through create_integration().
-
-    Returns the ``actual_instance`` of the wrapped ``CreateLlmConfig`` — i.e.
-    the concrete per-provider ``Create*Config`` object the client forwarded.
-    """
-    body = mock_api.create_integration.call_args.kwargs[
-        "create_integration_request"
-    ]
-    inner = body.actual_instance
-    assert isinstance(inner, gen.CreateLlmIntegrationRequest)
-    assert inner.type == "LLM"
-    assert isinstance(inner.config, gen.CreateLlmConfig)
-    return inner.config.actual_instance
-
-
-@pytest.mark.unit
-class TestIntegrationsClientCreateLlm:
-    """Tests for IntegrationsClient.create_llm() across all 7 providers."""
-
-    def test_create_openai_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(OPEN_AI) should wrap and forward the OpenAI config."""
-        config = gen.CreateOpenAiConfig(
-            provider="OPEN_AI",
-            api_key="sk-abc",
-            is_function_calling_enabled=True,
-        )
-        integrations_client.create_llm(name="Prod OpenAI", config=config)
-
-        mock_api.create_integration.assert_called_once()
-        assert _created_llm_config(mock_api) is config
-        body = mock_api.create_integration.call_args.kwargs[
-            "create_integration_request"
-        ]
-        assert body.actual_instance.name == "Prod OpenAI"
-        assert body.actual_instance.scopings is None
-
-    def test_create_type_safe_ai_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(TYPE_SAFE_AI) should send only the provider and key."""
-        config = gen.CreateTypeSafeAiConfig(
-            provider="TYPE_SAFE_AI", api_key="ts-key"
-        )
-        integrations_client.create_llm(name="TypeSafe AI", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateTypeSafeAiConfig)
-        assert forwarded.to_dict() == {
-            "provider": "TYPE_SAFE_AI",
-            "api_key": "ts-key",
-        }
-
-    def test_create_perplexity_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(PERPLEXITY) should send only the provider and key."""
-        config = gen.CreatePerplexityConfig(
-            provider="PERPLEXITY", api_key="pplx-key"
-        )
-        integrations_client.create_llm(name="Perplexity", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreatePerplexityConfig)
-        assert forwarded.to_dict() == {
-            "provider": "PERPLEXITY",
-            "api_key": "pplx-key",
-        }
-
-    def test_create_cloudflare_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(CLOUDFLARE) should forward the account ID."""
-        config = gen.CreateCloudflareConfig(
-            provider="CLOUDFLARE",
-            api_key="cf-token",
-            account_id="0123456789abcdef0123456789abcdef",
-        )
-        integrations_client.create_llm(name="Cloudflare", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateCloudflareConfig)
-        assert forwarded.to_dict() == {
-            "provider": "CLOUDFLARE",
-            "api_key": "cf-token",
-            "account_id": "0123456789abcdef0123456789abcdef",
-        }
-
-    def test_create_cloudflare_rejects_malformed_account_id(self) -> None:
-        """The generated config enforces the 32-character account ID."""
-        with pytest.raises(ValueError, match="account_id"):
-            gen.CreateCloudflareConfig(
-                provider="CLOUDFLARE", api_key="cf-token", account_id="short"
-            )
-
-    def test_create_anthropic_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(ANTHROPIC) should forward the Anthropic config."""
-        config = gen.CreateAnthropicConfig(
-            provider="ANTHROPIC", api_key="sk-ant"
-        )
-        integrations_client.create_llm(name="Prod Anthropic", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateAnthropicConfig)
-        assert forwarded.api_key == "sk-ant"
-
-    def test_create_gemini_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(GEMINI) should forward the Gemini config."""
-        config = gen.CreateGeminiConfig(provider="GEMINI", api_key="sk-gem")
-        integrations_client.create_llm(name="Gemini", config=config)
-
-        assert _created_llm_config(mock_api) is config
-
-    def test_create_vertex_ai_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(VERTEX_AI) should forward the Vertex AI config."""
-        config = gen.CreateVertexAiConfig(
-            provider="VERTEX_AI",
-            project_id="proj-1",
-            location="us-central1",
-            project_access_label="label",
-        )
-        integrations_client.create_llm(name="Vertex", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateVertexAiConfig)
-        assert forwarded.location == "us-central1"
-
-    def test_create_custom_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(CUSTOM) should forward the Custom config."""
-        config = gen.CreateCustomConfig(
-            provider="CUSTOM",
-            base_url="https://custom.example.com",
-            api_key="sk-custom",
-            headers={"x-team": "ml"},
-            model_names=["my-model"],
-        )
-        integrations_client.create_llm(name="Custom", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateCustomConfig)
-        assert forwarded.base_url == "https://custom.example.com"
-
-    def test_create_nvidia_nim_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(NVIDIA_NIM) should forward the NVIDIA NIM config."""
-        config = gen.CreateNvidiaNimConfig(
-            provider="NVIDIA_NIM",
-            base_url="https://nim.example.com",
-            is_default_models_enabled=True,
-        )
-        integrations_client.create_llm(name="NIM", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateNvidiaNimConfig)
-        assert forwarded.is_default_models_enabled is True
-
-    def test_create_litellm_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(LITELLM) should forward the LiteLLM config."""
-        config = gen.CreateLiteLlmConfig(
-            provider="LITELLM",
-            base_url="https://litellm.internal:4000",
-            api_key="sk-litellm-x",
-            model_names=["team-gpt-4o"],
-        )
-        integrations_client.create_llm(name="LiteLLM", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateLiteLlmConfig)
-        assert forwarded.base_url == "https://litellm.internal:4000"
-        assert forwarded.model_names == ["team-gpt-4o"]
-
-    def test_create_fireworks_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(FIREWORKS) should forward the Fireworks config."""
-        config = gen.CreateFireworksConfig(
-            provider="FIREWORKS",
-            api_key="fw-key-x",
-            model_names=["accounts/fireworks/models/llama-v3p1-8b-instruct"],
-            is_default_models_enabled=True,
-        )
-        integrations_client.create_llm(name="Fireworks", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateFireworksConfig)
-        assert forwarded.api_key == "fw-key-x"
-        assert forwarded.model_names == [
-            "accounts/fireworks/models/llama-v3p1-8b-instruct"
-        ]
-        assert forwarded.is_default_models_enabled is True
-
-    def test_create_together_ai_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(TOGETHER_AI) should forward the Together AI config."""
-        config = gen.CreateTogetherAiConfig(
-            provider="TOGETHER_AI",
-            api_key="together-key-x",
-            model_names=["meta-llama/Llama-3.3-70B-Instruct-Turbo"],
-            is_default_models_enabled=True,
-        )
-        integrations_client.create_llm(name="TogetherAI", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateTogetherAiConfig)
-        assert forwarded.api_key == "together-key-x"
-        assert forwarded.model_names == [
-            "meta-llama/Llama-3.3-70B-Instruct-Turbo"
-        ]
-        assert forwarded.is_default_models_enabled is True
-
-    def test_create_deep_seek_builds_request(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(DEEP_SEEK) should forward the DeepSeek config."""
-        config = gen.CreateDeepSeekConfig(
-            provider="DEEP_SEEK",
-            api_key="deepseek-key-x",
-            model_names=["deepseek-flash"],
-            is_default_models_enabled=True,
-        )
-        integrations_client.create_llm(name="DeepSeek", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateDeepSeekConfig)
-        assert forwarded.api_key == "deepseek-key-x"
-        assert forwarded.model_names == ["deepseek-flash"]
-        assert forwarded.is_default_models_enabled is True
-
-    def test_create_bedrock_default_auth(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(AWS_BEDROCK) with DEFAULT auth should forward correctly."""
-        config = gen.CreateAwsBedrockConfig(
-            provider="AWS_BEDROCK",
-            auth=gen.CreateAwsBedrockAuth(
-                actual_instance=gen.CreateAwsBedrockDefaultAuth(
-                    auth_type="DEFAULT",
-                    role_arn="arn:aws:iam::123:role/arize",
-                    external_id="ext-1",
-                )
-            ),
-            is_default_models_enabled=True,
-        )
-        integrations_client.create_llm(name="Bedrock Default", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        assert isinstance(forwarded, gen.CreateAwsBedrockConfig)
-        auth = forwarded.auth.actual_instance
-        assert isinstance(auth, gen.CreateAwsBedrockDefaultAuth)
-        assert auth.role_arn == "arn:aws:iam::123:role/arize"
-
-    def test_create_bedrock_bearer_token_auth(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(AWS_BEDROCK) with BEARER_TOKEN auth should forward it."""
-        config = gen.CreateAwsBedrockConfig(
-            provider="AWS_BEDROCK",
-            auth=gen.CreateAwsBedrockAuth(
-                actual_instance=gen.CreateAwsBedrockBearerTokenAuth(
-                    auth_type="BEARER_TOKEN",
-                    api_key="bearer-xyz",
-                )
-            ),
-            model_names=["anthropic.claude"],
-        )
-        integrations_client.create_llm(name="Bedrock Bearer", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        auth = forwarded.auth.actual_instance
-        assert isinstance(auth, gen.CreateAwsBedrockBearerTokenAuth)
-        assert auth.api_key == "bearer-xyz"
-
-    def test_create_bedrock_proxy_with_headers_auth(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm(AWS_BEDROCK) with PROXY_WITH_HEADERS auth forwards it."""
-        config = gen.CreateAwsBedrockConfig(
-            provider="AWS_BEDROCK",
-            auth=gen.CreateAwsBedrockAuth(
-                actual_instance=gen.CreateAwsBedrockProxyWithHeadersAuth(
-                    auth_type="PROXY_WITH_HEADERS",
-                    base_url="https://proxy.example.com",
-                    headers={"x-api": "v"},
-                )
-            ),
-            model_names=["anthropic.claude"],
-        )
-        integrations_client.create_llm(name="Bedrock Proxy", config=config)
-
-        forwarded = _created_llm_config(mock_api)
-        auth = forwarded.auth.actual_instance
-        assert isinstance(auth, gen.CreateAwsBedrockProxyWithHeadersAuth)
-        assert auth.base_url == "https://proxy.example.com"
-
-    def test_create_llm_accepts_prewrapped_config(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm() should accept a pre-wrapped CreateLlmConfig union."""
-        inner = gen.CreateOpenAiConfig(provider="OPEN_AI", api_key="sk")
-        wrapped = gen.CreateLlmConfig(actual_instance=inner)
-        integrations_client.create_llm(name="n", config=wrapped)
-
-        body = mock_api.create_integration.call_args.kwargs[
-            "create_integration_request"
-        ]
-        assert body.actual_instance.config is wrapped
-
-    def test_create_llm_forwards_scopings(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm() should forward provided scopings to the request."""
-        scopings = [gen.IntegrationScopingRequest(space_id="sp-1")]
-        config = gen.CreateOpenAiConfig(provider="OPEN_AI", api_key="sk")
-        integrations_client.create_llm(
-            name="n", config=config, scopings=scopings
-        )
-
-        body = mock_api.create_integration.call_args.kwargs[
-            "create_integration_request"
-        ]
-        assert body.actual_instance.scopings == scopings
-
-    def test_create_llm_unwraps_response(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """create_llm() should unwrap the oneOf response."""
-        expected = Mock()
-        mock_api.create_integration.return_value.actual_instance = expected
-
-        config = gen.CreateOpenAiConfig(provider="OPEN_AI", api_key="sk")
-        result = integrations_client.create_llm(name="n", config=config)
-
-        assert result is expected
-
-
 @pytest.mark.unit
 class TestIntegrationsClientCreateAgent:
     """Tests for IntegrationsClient.create_agent()."""
@@ -677,231 +334,834 @@ class TestIntegrationsClientCreateAgent:
 
 
 @pytest.mark.unit
-class TestIntegrationsClientUpdateLlm:
-    """Tests for IntegrationsClient.update_llm()."""
+class TestProviderLlmIntegrations:
+    """Verify provider-specific requests at the API boundary."""
 
-    def test_update_only_sends_provided_fields(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
+    @pytest.mark.parametrize(
+        ("provider_name", "provider", "expected_config"),
+        [
+            (
+                "openai",
+                "OPEN_AI",
+                {"api_key": "key", "is_function_calling_enabled": False},
+            ),
+            (
+                "anthropic",
+                "ANTHROPIC",
+                {
+                    "api_key": "key",
+                    "base_url": "https://example.com/v1",
+                    "is_function_calling_enabled": True,
+                },
+            ),
+            (
+                "gemini",
+                "GEMINI",
+                {"api_key": "key", "is_function_calling_enabled": False},
+            ),
+            (
+                "aws_bedrock",
+                "AWS_BEDROCK",
+                {
+                    "auth": {
+                        "auth_type": "DEFAULT",
+                        "role_arn": "arn:aws:iam::123456789012:role/bedrock",
+                        "external_id": "integration-external-id",
+                        "base_url": "https://bedrock.example.com",
+                    },
+                    "is_default_models_enabled": False,
+                    "model_names": ["bedrock-model"],
+                },
+            ),
+            (
+                "custom",
+                "CUSTOM",
+                {
+                    "base_url": "https://example.com/v1",
+                    "auth": {
+                        "auth_type": "OAUTH2_CLIENT_CREDENTIALS",
+                        "token_url": "https://example.com/oauth/token",
+                        "client_id": "example-client",
+                        "client_secret": "example-secret",
+                        "scopes": "read write",
+                        "audience": "https://example.com",
+                    },
+                    "headers": {"X-Custom": "custom-header"},
+                    "is_function_calling_enabled": True,
+                    "is_default_models_enabled": True,
+                    "model_names": ["custom-model"],
+                },
+            ),
+            (
+                "vertex_ai",
+                "VERTEX_AI",
+                {
+                    "project_id": "project",
+                    "location": "us-east1",
+                    "project_access_label": "label",
+                },
+            ),
+            (
+                "nvidia_nim",
+                "NVIDIA_NIM",
+                {
+                    "base_url": "https://example.com/v1",
+                    "api_key": "nim-key",
+                    "headers": {"X-Nim": "nim-header"},
+                    "is_function_calling_enabled": False,
+                    "is_default_models_enabled": False,
+                    "model_names": ["nim-model"],
+                },
+            ),
+            (
+                "litellm",
+                "LITELLM",
+                {
+                    "base_url": "https://example.com/v1",
+                    "api_key": "litellm-key",
+                    "headers": {"X-LiteLLM": "proxy-header"},
+                    "is_function_calling_enabled": True,
+                    "model_names": ["litellm-model"],
+                },
+            ),
+            (
+                "fireworks",
+                "FIREWORKS",
+                {
+                    "api_key": "fireworks-key",
+                    "is_function_calling_enabled": False,
+                    "is_default_models_enabled": True,
+                    "model_names": ["fireworks-model"],
+                },
+            ),
+            (
+                "together_ai",
+                "TOGETHER_AI",
+                {
+                    "api_key": "together-key",
+                    "is_function_calling_enabled": True,
+                    "is_default_models_enabled": False,
+                    "model_names": ["together-model"],
+                },
+            ),
+            (
+                "deepseek",
+                "DEEP_SEEK",
+                {
+                    "api_key": "deepseek-key",
+                    "is_function_calling_enabled": False,
+                    "is_default_models_enabled": True,
+                    "model_names": ["deepseek-model"],
+                },
+            ),
+            ("typesafe_ai", "TYPE_SAFE_AI", {"api_key": "typesafe-key"}),
+            ("perplexity", "PERPLEXITY", {"api_key": "perplexity-key"}),
+            (
+                "cloudflare",
+                "CLOUDFLARE",
+                {"api_key": "cloudflare-key", "account_id": "a" * 32},
+            ),
+        ],
+    )
+    def test_provider_requests(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider_name: str,
+        provider: str,
+        expected_config: dict[str, Any],
     ) -> None:
-        """update_llm() should only send caller-provided envelope fields."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmIntegrationRequest"
-            ) as mock_req_cls,
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                name="Updated",
-            )
-
-        mock_req_cls.assert_called_once_with(type="LLM", name="Updated")
-        mock_api.update_integration.assert_called_once()
-
-    def test_update_builds_config_for_api_key(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should build a config when api_key is provided."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch(
-                "arize._generated.api_client.UpdateLlmIntegrationRequest"
-            ) as mock_req_cls,
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                api_key="sk-new",
-                function_calling_enabled=False,
-            )
-
-        mock_cfg_cls.assert_called_once_with(
-            api_key="sk-new",
-            is_function_calling_enabled=False,
+        """Assert every provider field and the envelope for create and update."""
+        create = getattr(
+            integrations_client, f"create_{provider_name}_llm_integration"
         )
-        mock_req_cls.assert_called_once_with(
-            type="LLM", config=mock_cfg_cls.return_value
+        update = getattr(
+            integrations_client, f"update_{provider_name}_llm_integration"
         )
-
-    def test_update_explicit_none_api_key_clears(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should forward explicit None api_key to clear it."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                api_key=None,
+        options = expected_config.copy()
+        if "is_function_calling_enabled" in options:
+            options["function_calling_enabled"] = options.pop(
+                "is_function_calling_enabled"
             )
-
-        mock_cfg_cls.assert_called_once_with(api_key=None)
-
-    def test_update_bedrock_auth(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should wrap a replacement Bedrock auth in the union."""
-        auth = gen.CreateAwsBedrockAuth(
-            actual_instance=gen.CreateAwsBedrockDefaultAuth(
-                auth_type="DEFAULT", role_arn="arn:aws:iam::123:role/r"
+        if provider == "AWS_BEDROCK":
+            options["auth"] = gen.CreateAwsBedrockDefaultAuth(**options["auth"])
+        if provider == "CUSTOM":
+            options["auth"] = gen.CreateCustomOauth2ClientCredentialsAuth(
+                **options["auth"]
             )
-        )
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                auth=auth,
-                model_names=["anthropic.claude"],
-                is_default_models_enabled=True,
-            )
+        scope = {
+            "organization_id": "T3JnYW5pemF0aW9uOjEyMw==",
+            "space_id": "U3BhY2U6NDU2",
+        }
+        scopings = [gen.IntegrationScopingRequest(**scope)]
 
-        mock_cfg_cls.assert_called_once_with(
-            auth=gen.UpdateLlmAuth(auth),
-            is_default_models_enabled=True,
-            model_names=["anthropic.claude"],
-        )
-
-    def test_update_custom_base_url_and_headers(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should forward base_url and headers for CUSTOM."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                base_url="https://new.example.com",
-                headers={"x-team": "ml"},
-            )
-
-        mock_cfg_cls.assert_called_once_with(
-            base_url="https://new.example.com",
-            headers={"x-team": "ml"},
-        )
-
-    def test_update_nim_base_url_and_headers_clear(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should forward explicit None to clear base_url/headers."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                base_url=None,
-                headers=None,
-            )
-
-        mock_cfg_cls.assert_called_once_with(base_url=None, headers=None)
-
-    def test_update_cloudflare_account_id(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should forward a new Cloudflare account ID."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                api_key="cf-token-2",
-                account_id="fedcba9876543210fedcba9876543210",
-            )
-
-        mock_cfg_cls.assert_called_once_with(
-            api_key="cf-token-2",
-            account_id="fedcba9876543210fedcba9876543210",
-        )
-
-    def test_update_vertex_ai_fields(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should forward Vertex AI project fields."""
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmConfig"
-            ) as mock_cfg_cls,
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                project_id="proj-2",
-                location="us-east1",
-                project_access_label="label-2",
-            )
-
-        mock_cfg_cls.assert_called_once_with(
-            project_id="proj-2",
-            location="us-east1",
-            project_access_label="label-2",
+        create(name="Integration", scopings=scopings, **options)
+        update(
+            integration=_INTEGRATION_ID,
+            name="Renamed",
+            scopings=scopings,
+            **options,
         )
 
-    def test_update_no_fields_raises(
+        created = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        updated = mock_api.update_integration.call_args.kwargs
+        assert created.to_dict() == {
+            "type": "LLM",
+            "name": "Integration",
+            "scopings": [scope],
+            "config": {"provider": provider, **expected_config},
+        }
+        assert updated["integration_id"] == _INTEGRATION_ID
+        assert updated["update_integration_request"].to_dict() == {
+            "type": "LLM",
+            "name": "Renamed",
+            "scopings": [scope],
+            "config": {"provider": provider, **expected_config},
+        }
+
+    @pytest.mark.parametrize(
+        ("auth", "expected_auth"),
+        [
+            (
+                gen.CreateAwsBedrockBearerTokenAuth(
+                    auth_type="BEARER_TOKEN", api_key="oauth-token"
+                ),
+                {"auth_type": "BEARER_TOKEN", "api_key": "oauth-token"},
+            ),
+            (
+                gen.CreateAwsBedrockProxyWithHeadersAuth(
+                    auth_type="PROXY_WITH_HEADERS",
+                    base_url="https://proxy.example.com",
+                    headers={"x-api": "v"},
+                ),
+                {
+                    "auth_type": "PROXY_WITH_HEADERS",
+                    "base_url": "https://proxy.example.com",
+                    "headers": {"x-api": "v"},
+                },
+            ),
+        ],
+    )
+    def test_create_bedrock_additional_auth_modes(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        auth: gen.CreateAwsBedrockBearerTokenAuth
+        | gen.CreateAwsBedrockProxyWithHeadersAuth,
+        expected_auth: dict[str, Any],
+    ) -> None:
+        """Preserve each Bedrock auth variant on the wire."""
+        integrations_client.create_aws_bedrock_llm_integration(
+            name="Bedrock", auth=auth, model_names=["anthropic.claude"]
+        )
+
+        request = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        assert request.to_dict() == {
+            "type": "LLM",
+            "name": "Bedrock",
+            "config": {
+                "provider": "AWS_BEDROCK",
+                "auth": expected_auth,
+                "model_names": ["anthropic.claude"],
+            },
+        }
+
+    def test_create_cloudflare_rejects_malformed_account_id(
         self, integrations_client: IntegrationsClient, mock_api: Mock
     ) -> None:
-        """update_llm() with no updatable fields should raise ValueError."""
-        with pytest.raises(ValueError, match="At least one field"):
-            integrations_client.update_llm(integration=_INTEGRATION_ID)
-
-        mock_api.update_integration.assert_not_called()
-
-    def test_update_replaces_scopings(
-        self, integrations_client: IntegrationsClient, mock_api: Mock
-    ) -> None:
-        """update_llm() should include scopings when provided."""
-        scopings = [Mock()]
-        with (
-            patch(
-                "arize._generated.api_client.UpdateLlmIntegrationRequest"
-            ) as mock_req_cls,
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            integrations_client.update_llm(
-                integration=_INTEGRATION_ID,
-                scopings=scopings,
+        """A malformed account ID is rejected before sending the request."""
+        with pytest.raises(IntegrationValidationError, match="account_id"):
+            integrations_client.create_cloudflare_llm_integration(
+                name="Cloudflare", api_key="cf-token", account_id="short"
             )
 
-        mock_req_cls.assert_called_once_with(type="LLM", scopings=scopings)
+        mock_api.create_integration.assert_not_called()
 
-    def test_update_llm_unwraps_response(
+    def test_create_openai_unwraps_response(
         self, integrations_client: IntegrationsClient, mock_api: Mock
     ) -> None:
-        """update_llm() should unwrap the oneOf response."""
-        expected = Mock()
-        mock_api.update_integration.return_value.actual_instance = expected
+        """Return the concrete integration from the generated response."""
+        expected = gen.LlmIntegration(
+            id=_INTEGRATION_ID, type="LLM", name="OpenAI"
+        )
+        mock_api.create_integration.return_value = gen.Integration(
+            actual_instance=expected
+        )
 
-        with (
-            patch("arize._generated.api_client.UpdateLlmIntegrationRequest"),
-            patch("arize._generated.api_client.UpdateIntegrationRequest"),
-        ):
-            result = integrations_client.update_llm(
-                integration=_INTEGRATION_ID, name="x"
-            )
+        result = integrations_client.create_openai_llm_integration(
+            name="OpenAI", api_key="token"
+        )
 
         assert result is expected
+
+    def test_update_openai_metadata(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """A metadata-only update includes the provider and allows empty scopes."""
+        expected = gen.LlmIntegration(
+            id=_INTEGRATION_ID, type="LLM", name="Renamed", scopings=[]
+        )
+        mock_api.update_integration.return_value = gen.Integration(
+            actual_instance=expected
+        )
+
+        result = integrations_client.update_openai_llm_integration(
+            integration=_INTEGRATION_ID, name="Renamed", scopings=[]
+        )
+
+        request = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert request.to_dict() == {
+            "type": "LLM",
+            "name": "Renamed",
+            "scopings": [],
+            "config": {"provider": "OPEN_AI"},
+        }
+        assert result is expected
+
+    def test_custom_requests_accept_top_level_key(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Custom supports a top-level key as an alternative to auth."""
+        integrations_client.create_custom_llm_integration(
+            name="Custom",
+            base_url="https://example.com/v1",
+            api_key="custom-key",
+            model_names=["custom-model"],
+        )
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID, api_key="rotated-key"
+        )
+        created = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        updated = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert created.to_dict() == {
+            "type": "LLM",
+            "name": "Custom",
+            "config": {
+                "provider": "CUSTOM",
+                "base_url": "https://example.com/v1",
+                "api_key": "custom-key",
+                "model_names": ["custom-model"],
+            },
+        }
+        assert updated.to_dict() == {
+            "type": "LLM",
+            "config": {"provider": "CUSTOM", "api_key": "rotated-key"},
+        }
+
+    @pytest.mark.parametrize(
+        "provider",
+        [
+            "openai",
+            "anthropic",
+            "gemini",
+            "litellm",
+            "fireworks",
+            "together_ai",
+            "deepseek",
+            "typesafe_ai",
+            "perplexity",
+            "cloudflare",
+        ],
+    )
+    @pytest.mark.parametrize("api_key", [None, "", " \t"])
+    def test_rejects_clearing_required_api_key(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider: str,
+        api_key: str | None,
+    ) -> None:
+        """Both operations reject missing or blank credentials before I/O."""
+        create = getattr(
+            integrations_client, f"create_{provider}_llm_integration"
+        )
+        update = getattr(
+            integrations_client, f"update_{provider}_llm_integration"
+        )
+        create_options = {"api_key": api_key}
+        if provider == "litellm":
+            create_options["base_url"] = "https://example.com/v1"
+        if provider == "cloudflare":
+            create_options["account_id"] = "a" * 32
+
+        with pytest.raises(IntegrationValidationError, match="api_key"):
+            create(name="Integration", **create_options)
+        with pytest.raises(IntegrationValidationError, match="api_key"):
+            update(integration=_INTEGRATION_ID, api_key=api_key)
+        mock_api.create_integration.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("provider", "create_options", "field"),
+        [
+            (
+                "custom",
+                {"base_url": "https://example.com", "model_names": ["model"]},
+                "api_key",
+            ),
+            ("nvidia_nim", {"model_names": ["model"]}, "api_key"),
+            ("nvidia_nim", {"model_names": ["model"]}, "base_url"),
+            ("anthropic", {"api_key": "key"}, "base_url"),
+            (
+                "custom",
+                {"model_names": ["model"]},
+                "base_url",
+            ),
+            ("litellm", {"api_key": "key"}, "base_url"),
+            (
+                "vertex_ai",
+                {"location": "us-west1", "project_access_label": "access"},
+                "project_id",
+            ),
+        ],
+    )
+    def test_rejects_blank_strings(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider: str,
+        create_options: dict[str, Any],
+        field: str,
+    ) -> None:
+        """Blank strings cannot act as defaults or explicit clears."""
+        create = getattr(
+            integrations_client, f"create_{provider}_llm_integration"
+        )
+        update = getattr(
+            integrations_client, f"update_{provider}_llm_integration"
+        )
+        blank_field = {field: " \t"}
+        with pytest.raises(IntegrationValidationError, match=field):
+            create(name="Integration", **(create_options | blank_field))
+        with pytest.raises(IntegrationValidationError, match=field):
+            update(integration=_INTEGRATION_ID, **blank_field)
+        mock_api.create_integration.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize("method", ["create", "update"])
+    def test_rejects_empty_auth_wrappers(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        method: str,
+    ) -> None:
+        """A generated auth wrapper must wrap a concrete variant."""
+        call = getattr(
+            integrations_client, f"{method}_aws_bedrock_llm_integration"
+        )
+        request = (
+            {"name": "AWS Bedrock"}
+            if method == "create"
+            else {"integration": _INTEGRATION_ID}
+        )
+        with pytest.raises(IntegrationValidationError, match="auth"):
+            call(
+                **request,
+                model_names=["bedrock-model"],
+                auth=gen.CreateAwsBedrockAuth(),
+            )
+        mock_api.create_integration.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    def test_nested_auth_rejects_blank_credentials(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """The SDK checks auth models constructed without Pydantic validation."""
+        auth = gen.CreateAwsBedrockBearerTokenAuth.model_construct(
+            auth_type="BEARER_TOKEN", api_key=" \t"
+        )
+        with pytest.raises(IntegrationValidationError, match=r"auth\.api_key"):
+            integrations_client.create_aws_bedrock_llm_integration(
+                name="Bedrock", auth=auth, model_names=["bedrock-model"]
+            )
+        with pytest.raises(IntegrationValidationError, match=r"auth\.api_key"):
+            integrations_client.update_aws_bedrock_llm_integration(
+                integration=_INTEGRATION_ID, auth=auth
+            )
+        mock_api.create_integration.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("provider", "auth", "options", "expected_auth"),
+        [
+            (
+                "aws_bedrock",
+                gen.CreateCustomDefaultAuth(auth_type="DEFAULT"),
+                {},
+                "AWS Bedrock",
+            ),
+            (
+                "custom",
+                gen.CreateAwsBedrockDefaultAuth(
+                    auth_type="DEFAULT", role_arn="arn:aws:iam::123:role/test"
+                ),
+                {"base_url": "https://example.com"},
+                "Custom",
+            ),
+        ],
+    )
+    def test_rejects_auth_for_different_provider(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider: str,
+        auth: gen.CreateAwsBedrockDefaultAuth | gen.CreateCustomDefaultAuth,
+        options: dict[str, str],
+        expected_auth: str,
+    ) -> None:
+        """Create and update require auth for the selected provider."""
+        create = getattr(
+            integrations_client, f"create_{provider}_llm_integration"
+        )
+        update = getattr(
+            integrations_client, f"update_{provider}_llm_integration"
+        )
+        with pytest.raises(
+            IntegrationValidationError,
+            match=f"auth must be an? {expected_auth}",
+        ):
+            create(
+                name="Integration", model_names=["model"], auth=auth, **options
+            )
+        with pytest.raises(
+            IntegrationValidationError,
+            match=f"auth must be an? {expected_auth}",
+        ):
+            update(integration="integration-name", auth=auth)
+
+        mock_api.create_integration.assert_not_called()
+        mock_api.list_integrations.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    def test_update_rejects_unknown_provider_config_field(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Provider config validation catches unsupported fields."""
+        options = {"api_key": "key", "account_id": "a" * 32}
+        with pytest.raises(
+            IntegrationValidationError,
+            match="Unknown LLM config field account_id",
+        ):
+            integrations_client._patch_llm(
+                provider=LlmIntegrationProvider.OPEN_AI,
+                integration="integration-name",
+                space=None,
+                name=_UNSET,
+                scopings=_UNSET,
+                config=options,
+            )
+
+        mock_api.list_integrations.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize("operation", ["create", "update"])
+    @pytest.mark.parametrize(
+        ("field", "value", "message"),
+        [
+            (
+                "model_names",
+                [{"api_key": "sensitive-value"}],
+                r"^model_names\.0: Input should be a valid string$",
+            ),
+            (
+                "scopings",
+                [42],
+                r"^scopings\.0: Input should be a valid dictionary",
+            ),
+        ],
+    )
+    def test_wraps_provider_config_validation_error(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        operation: str,
+        field: str,
+        value: object,
+        message: str,
+    ) -> None:
+        """Pydantic failures retain the field path, reason, and cause."""
+        method = getattr(
+            integrations_client, f"{operation}_custom_llm_integration"
+        )
+        options = (
+            {"name": "Custom", "base_url": "https://example.com"}
+            if operation == "create"
+            else {"integration": "integration-name"}
+        )
+        with pytest.raises(IntegrationValidationError, match=message) as caught:
+            method(**options, is_default_models_enabled=True, **{field: value})
+
+        assert isinstance(caught.value.__cause__, ValidationError)
+        mock_api.create_integration.assert_not_called()
+        mock_api.list_integrations.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize("operation", ["create", "update"])
+    def test_llm_validation_traceback_omits_credentials(
+        self,
+        integrations_client: IntegrationsClient,
+        operation: str,
+    ) -> None:
+        """Chained validation details omit the invalid credential input."""
+        method = getattr(
+            integrations_client, f"{operation}_custom_llm_integration"
+        )
+        options = (
+            {"name": "Custom", "base_url": "https://example.com"}
+            if operation == "create"
+            else {"integration": "integration-name"}
+        )
+        credential = "Bearer regression-secret"
+        with pytest.raises(IntegrationValidationError) as caught:
+            method(
+                **options,
+                is_default_models_enabled=True,
+                headers={"Authorization": [credential]},
+            )
+
+        error = caught.value
+        cause = error.__cause__
+        assert isinstance(cause, ValidationError)
+        assert "headers.Authorization" in str(cause)
+        assert "Input should be a valid string" in str(cause)
+        assert credential not in "".join(format_exception(error))
+        assert credential not in str(cause.errors())
+        assert error.__context__ is None
+
+    def test_custom_update_accepts_default_auth_without_key(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Custom can replace its auth with an API-key-free default."""
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID,
+            auth=gen.CreateCustomDefaultAuth(auth_type="DEFAULT"),
+        )
+        body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert body.to_dict() == {
+            "type": "LLM",
+            "config": {"provider": "CUSTOM", "auth": {"auth_type": "DEFAULT"}},
+        }
+
+    def test_custom_accepts_null_key_with_oauth(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """An explicit null key can accompany replacement credentials."""
+        auth_options = {
+            "auth_type": "OAUTH2_CLIENT_CREDENTIALS",
+            "token_url": "https://example.com/token",
+            "client_id": "client-id",
+            "client_secret": "client-secret",
+        }
+        auth = gen.CreateCustomOauth2ClientCredentialsAuth(**auth_options)
+        integrations_client.create_custom_llm_integration(
+            name="Custom",
+            base_url="https://example.com",
+            model_names=["model"],
+            api_key=None,
+            auth=auth,
+        )
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID, api_key=None, auth=auth
+        )
+
+        create_body = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        assert create_body.to_dict()["config"] == {
+            "provider": "CUSTOM",
+            "base_url": "https://example.com",
+            "model_names": ["model"],
+            "auth": auth.to_dict(),
+        }
+        update_body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert update_body.to_dict()["config"] == {
+            "provider": "CUSTOM",
+            "auth": auth.to_dict(),
+        }
+
+    @pytest.mark.parametrize(
+        ("provider", "name", "options", "expected_config"),
+        [
+            ("anthropic", "ANTHROPIC", {"base_url": None}, {"base_url": None}),
+            (
+                "custom",
+                "CUSTOM",
+                {"api_key": None, "headers": None},
+                {"api_key": None, "headers": None},
+            ),
+            ("litellm", "LITELLM", {"headers": None}, {"headers": None}),
+            (
+                "nvidia_nim",
+                "NVIDIA_NIM",
+                {
+                    "api_key": None,
+                    "base_url": None,
+                    "headers": None,
+                    "function_calling_enabled": False,
+                },
+                {
+                    "api_key": None,
+                    "base_url": None,
+                    "headers": None,
+                    "is_function_calling_enabled": False,
+                },
+            ),
+        ],
+    )
+    def test_partial_update_preserves_explicit_clears(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider: str,
+        name: str,
+        options: dict[str, Any],
+        expected_config: dict[str, Any],
+    ) -> None:
+        """The PATCH includes nulls, false and empty scopings supplied by callers."""
+        update = getattr(
+            integrations_client, f"update_{provider}_llm_integration"
+        )
+        update(integration=_INTEGRATION_ID, scopings=[], **options)
+
+        body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert body.to_dict() == {
+            "type": "LLM",
+            "scopings": [],
+            "config": {"provider": name, **expected_config},
+        }
+
+    def test_partial_update_replaces_custom_auth(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Custom auth retains its provider-specific wire shape."""
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID,
+            auth=gen.CreateCustomAuth(
+                gen.CreateCustomDefaultAuth(auth_type="DEFAULT", api_key="key")
+            ),
+        )
+
+        body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert body.to_dict() == {
+            "type": "LLM",
+            "config": {
+                "provider": "CUSTOM",
+                "auth": {"auth_type": "DEFAULT", "api_key": "key"},
+            },
+        }
+
+    def test_update_requires_changed_field(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """A provider discriminator alone is not a change."""
+        with pytest.raises(
+            IntegrationValidationError, match="At least one field"
+        ):
+            integrations_client.update_openai_llm_integration(
+                integration="integration-name"
+            )
+
+        mock_api.list_integrations.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("provider", "field", "invalid_value"),
+        [
+            ("openai", "name", None),
+            ("openai", "scopings", None),
+            ("openai", "function_calling_enabled", None),
+            ("cloudflare", "account_id", None),
+            ("custom", "base_url", None),
+            ("custom", "base_url", "\t "),
+            ("litellm", "base_url", " "),
+        ],
+    )
+    def test_update_rejects_invalid_non_nullable_fields(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        provider: str,
+        field: str,
+        invalid_value: object,
+    ) -> None:
+        """Required fields stay populated and local errors precede name lookup."""
+        update = getattr(
+            integrations_client, f"update_{provider}_llm_integration"
+        )
+        mock_api.list_integrations.side_effect = AssertionError(
+            "Invalid update reached name lookup"
+        )
+
+        with pytest.raises(IntegrationValidationError, match=rf"^{field} "):
+            update(integration="integration-name", **{field: invalid_value})
+
+        mock_api.list_integrations.assert_not_called()
+        mock_api.update_integration.assert_not_called()
+
+    def test_create_requires_model_source(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Whitespace-only model names do not satisfy the create requirement."""
+        with pytest.raises(
+            IntegrationValidationError, match="at least one model"
+        ):
+            integrations_client.create_nvidia_nim_llm_integration(
+                name="no models", model_names=[" "]
+            )
+
+        mock_api.create_integration.assert_not_called()
+
+    @pytest.mark.parametrize("operation", ["create", "update"])
+    def test_custom_rejects_two_auth_sources(
+        self,
+        integrations_client: IntegrationsClient,
+        mock_api: Mock,
+        operation: str,
+    ) -> None:
+        """A Custom request can use either top-level key or typed auth."""
+        sdk_method = getattr(
+            integrations_client, f"{operation}_custom_llm_integration"
+        )
+        target = (
+            {"name": "Custom"}
+            if operation == "create"
+            else {"integration": _INTEGRATION_ID}
+        )
+        with pytest.raises(
+            IntegrationValidationError, match="either api_key or auth"
+        ):
+            sdk_method(
+                **target,
+                base_url="https://example.com",
+                is_default_models_enabled=True,
+                api_key="key",
+                auth=gen.CreateCustomAuth(
+                    gen.CreateCustomDefaultAuth(
+                        auth_type="DEFAULT", api_key="second-key"
+                    )
+                ),
+            )
+
+        mock_api.create_integration.assert_not_called()
+        mock_api.update_integration.assert_not_called()
 
 
 @pytest.mark.unit
@@ -968,8 +1228,10 @@ class TestIntegrationsClientUpdateAgent:
     def test_update_no_fields_raises(
         self, integrations_client: IntegrationsClient, mock_api: Mock
     ) -> None:
-        """update_agent() with no updatable fields should raise ValueError."""
-        with pytest.raises(ValueError, match="At least one field"):
+        """An empty agent update raises the public validation error."""
+        with pytest.raises(
+            IntegrationValidationError, match="At least one field"
+        ):
             integrations_client.update_agent(integration=_INTEGRATION_ID)
 
         mock_api.update_integration.assert_not_called()

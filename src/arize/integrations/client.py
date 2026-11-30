@@ -3,20 +3,38 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from dataclasses import dataclass
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    ParamSpec,
+    TypedDict,
+    TypeVar,
+    overload,
+)
+
+from pydantic import ValidationError
+from pydantic_core import PydanticCustomError
 
 from arize._utils import unwrap_oneof
 from arize.constants.config import DEFAULT_LIST_LIMIT
 from arize.integrations.types import (
     CreateAnthropicConfig,
+    CreateAwsBedrockAuth,
+    CreateAwsBedrockBearerTokenAuth,
     CreateAwsBedrockConfig,
+    CreateAwsBedrockDefaultAuth,
+    CreateAwsBedrockProxyWithHeadersAuth,
     CreateCloudflareConfig,
+    CreateCustomAuth,
     CreateCustomConfig,
+    CreateCustomDefaultAuth,
+    CreateCustomOauth2ClientCredentialsAuth,
     CreateDeepSeekConfig,
     CreateFireworksConfig,
     CreateGeminiConfig,
     CreateLiteLlmConfig,
-    CreateLlmConfig,
     CreateNvidiaNimConfig,
     CreateOpenAiConfig,
     CreatePerplexityConfig,
@@ -24,6 +42,7 @@ from arize.integrations.types import (
     CreateTypeSafeAiConfig,
     CreateVertexAiConfig,
     IntegrationType,
+    IntegrationValidationError,
     ListIntegrationsResponse,
     LlmIntegrationProvider,
 )
@@ -38,26 +57,22 @@ if TYPE_CHECKING:
     # builtins is needed to use builtins.list in type annotations because
     # the class has a list() method that shadows the built-in list type
     import builtins
+    from collections.abc import Callable
 
     from arize._generated.api_client.api_client import ApiClient
-    from arize._generated.api_client.models.integration_scoping_request import (
-        IntegrationScopingRequest,
+    from arize._generated.api_client.models.update_integration_request import (
+        UpdateIntegrationRequest,
     )
     from arize.config import SDKConfiguration
     from arize.integrations.types import (
         AgentIntegration,
         CreateAgentRequestPresetInput,
-        CreateAwsBedrockAuth,
+        IntegrationScopingRequest,
         LlmIntegration,
         UpdateAgentRequestPresetInput,
     )
 
-# The provider-discriminated config accepted by ``create_llm``. Callers
-# construct the generated per-provider config for the provider they want
-# (all 14 are supported); a pre-wrapped ``CreateLlmConfig`` is also accepted.
-# Declared at runtime (not under TYPE_CHECKING) so downstream consumers such as
-# the ax CLI can import and reference it.
-CreateLlmConfigInput = (
+_CreateLlmProviderConfig = (
     CreateOpenAiConfig
     | CreateAnthropicConfig
     | CreateGeminiConfig
@@ -72,10 +87,236 @@ CreateLlmConfigInput = (
     | CreateTypeSafeAiConfig
     | CreatePerplexityConfig
     | CreateCloudflareConfig
-    | CreateLlmConfig
 )
 
 logger = logging.getLogger(__name__)
+
+_BedrockAuthInput = (
+    CreateAwsBedrockAuth
+    | CreateAwsBedrockDefaultAuth
+    | CreateAwsBedrockBearerTokenAuth
+    | CreateAwsBedrockProxyWithHeadersAuth
+)
+_CustomAuthInput = (
+    CreateCustomAuth
+    | CreateCustomDefaultAuth
+    | CreateCustomOauth2ClientCredentialsAuth
+)
+
+
+@dataclass(frozen=True)
+class _LlmProviderSpec:
+    create_config: type[_CreateLlmProviderConfig]
+    clearable_on_update: tuple[str, ...] = ()
+
+
+_LLM_PROVIDER_SPECS = {
+    LlmIntegrationProvider.OPEN_AI: _LlmProviderSpec(CreateOpenAiConfig),
+    LlmIntegrationProvider.ANTHROPIC: _LlmProviderSpec(
+        CreateAnthropicConfig, ("base_url",)
+    ),
+    LlmIntegrationProvider.GEMINI: _LlmProviderSpec(CreateGeminiConfig),
+    LlmIntegrationProvider.AWS_BEDROCK: _LlmProviderSpec(
+        CreateAwsBedrockConfig
+    ),
+    LlmIntegrationProvider.CUSTOM: _LlmProviderSpec(
+        CreateCustomConfig, ("api_key", "headers")
+    ),
+    LlmIntegrationProvider.VERTEX_AI: _LlmProviderSpec(CreateVertexAiConfig),
+    LlmIntegrationProvider.NVIDIA_NIM: _LlmProviderSpec(
+        CreateNvidiaNimConfig, ("api_key", "base_url", "headers")
+    ),
+    LlmIntegrationProvider.LITELLM: _LlmProviderSpec(
+        CreateLiteLlmConfig, ("headers",)
+    ),
+    LlmIntegrationProvider.FIREWORKS: _LlmProviderSpec(CreateFireworksConfig),
+    LlmIntegrationProvider.TOGETHER_AI: _LlmProviderSpec(
+        CreateTogetherAiConfig
+    ),
+    LlmIntegrationProvider.DEEP_SEEK: _LlmProviderSpec(CreateDeepSeekConfig),
+    LlmIntegrationProvider.TYPE_SAFE_AI: _LlmProviderSpec(
+        CreateTypeSafeAiConfig
+    ),
+    LlmIntegrationProvider.PERPLEXITY: _LlmProviderSpec(CreatePerplexityConfig),
+    LlmIntegrationProvider.CLOUDFLARE: _LlmProviderSpec(CreateCloudflareConfig),
+}
+
+
+class _LlmConfigPatch(TypedDict, total=False):
+    api_key: str | None | UNSET
+    is_function_calling_enabled: bool | UNSET
+    auth: _BedrockAuthInput | _CustomAuthInput | UNSET
+    base_url: str | None | UNSET
+    headers: dict[str, str] | None | UNSET
+    is_default_models_enabled: bool | UNSET
+    model_names: list[str] | UNSET
+    project_id: str | UNSET
+    location: str | UNSET
+    project_access_label: str | UNSET
+    account_id: str | UNSET
+
+
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
+
+
+def _llm_argument_name(field: str) -> str:
+    return (
+        "function_calling_enabled"
+        if field == "is_function_calling_enabled"
+        else field
+    )
+
+
+def _validate_llm_update_fields(
+    spec: _LlmProviderSpec, fields: dict[str, object]
+) -> None:
+    unexpected = (
+        fields.keys() - spec.create_config.model_fields - {"name", "scopings"}
+    )
+    if unexpected:
+        raise IntegrationValidationError(
+            f"Unknown LLM config field {min(unexpected)}."
+        )
+    for field, value in fields.items():
+        argument = _llm_argument_name(field)
+        if isinstance(value, str) and not value.strip():
+            raise IntegrationValidationError(f"{argument} must not be blank.")
+        if value is None and field not in spec.clearable_on_update:
+            raise IntegrationValidationError(f"{argument} cannot be null.")
+
+
+def _validate_llm_input(
+    build: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
+) -> _T:
+    try:
+        return build(*args, **kwargs)
+    except ValidationError as exc:
+        errors = exc.errors(
+            include_input=False, include_context=False, include_url=False
+        )
+        cause = ValidationError.from_exception_data(
+            exc.title,
+            [
+                {
+                    "type": PydanticCustomError(error["type"], error["msg"]),
+                    "loc": error["loc"],
+                    "input": None,
+                }
+                for error in errors
+            ],
+            hide_input=True,
+        )
+
+    first_error = errors[0]
+    path = [str(part) for part in first_error["loc"]] or ["config"]
+    path[0] = _llm_argument_name(path[0])
+    # Raising outside the handler keeps the sensitive original out of __context__.
+    raise IntegrationValidationError(
+        f"{'.'.join(path)}: {first_error['msg']}"
+    ) from cause
+
+
+@overload
+def _normalize_llm_auth(
+    auth: object, provider: Literal[LlmIntegrationProvider.AWS_BEDROCK]
+) -> CreateAwsBedrockAuth: ...
+
+
+@overload
+def _normalize_llm_auth(
+    auth: object, provider: Literal[LlmIntegrationProvider.CUSTOM]
+) -> CreateCustomAuth: ...
+
+
+@overload
+def _normalize_llm_auth(
+    auth: object, provider: LlmIntegrationProvider
+) -> CreateAwsBedrockAuth | CreateCustomAuth: ...
+
+
+def _normalize_llm_auth(
+    auth: object, provider: LlmIntegrationProvider
+) -> CreateAwsBedrockAuth | CreateCustomAuth:
+    if isinstance(
+        auth,
+        (
+            CreateAwsBedrockDefaultAuth,
+            CreateAwsBedrockBearerTokenAuth,
+            CreateAwsBedrockProxyWithHeadersAuth,
+        ),
+    ):
+        auth = _validate_llm_input(CreateAwsBedrockAuth, actual_instance=auth)
+    elif isinstance(
+        auth, (CreateCustomDefaultAuth, CreateCustomOauth2ClientCredentialsAuth)
+    ):
+        auth = _validate_llm_input(CreateCustomAuth, actual_instance=auth)
+    if not isinstance(auth, (CreateAwsBedrockAuth, CreateCustomAuth)):
+        raise IntegrationValidationError(
+            "auth must be an AWS Bedrock or Custom authentication model."
+        )
+    credentials = auth.actual_instance
+    if credentials is None:
+        raise IntegrationValidationError(
+            "auth must contain an authentication model."
+        )
+    if provider is LlmIntegrationProvider.AWS_BEDROCK and not isinstance(
+        auth, CreateAwsBedrockAuth
+    ):
+        raise IntegrationValidationError(
+            "auth must be an AWS Bedrock authentication model."
+        )
+    if provider is LlmIntegrationProvider.CUSTOM and not isinstance(
+        auth, CreateCustomAuth
+    ):
+        raise IntegrationValidationError(
+            "auth must be a Custom authentication model."
+        )
+    for field in (
+        "api_key",
+        "base_url",
+        "role_arn",
+        "token_url",
+        "client_id",
+        "client_secret",
+        "scopes",
+        "audience",
+    ):
+        value = getattr(credentials, field, None)
+        if isinstance(value, str) and not value.strip():
+            raise IntegrationValidationError(f"auth.{field} must not be blank.")
+    return auth
+
+
+def _normalize_llm_auth_fields(
+    fields: dict[str, object], provider: LlmIntegrationProvider
+) -> None:
+    auth = fields.get("auth")
+    if auth is None:
+        return
+    if fields.get("api_key") is not None:
+        raise IntegrationValidationError("Provide either api_key or auth.")
+    fields["auth"] = _normalize_llm_auth(auth, provider)
+    # Replacing auth also sets or clears the stored API key.
+    fields.pop("api_key", None)
+
+
+def _build_llm_update_request(
+    provider: LlmIntegrationProvider,
+    config: dict[str, Any],
+    envelope: dict[str, Any],
+) -> UpdateIntegrationRequest:
+    from arize._generated import api_client as gen
+
+    if "auth" in config:
+        config = config | {"auth": gen.UpdateLlmAuth(config["auth"])}
+    return gen.UpdateIntegrationRequest(
+        actual_instance=gen.UpdateLlmIntegrationRequest(
+            type=IntegrationType.LLM.value,
+            config=gen.UpdateLlmConfig(provider=provider, **config),
+            **envelope,
+        )
+    )
 
 
 class IntegrationsClient:
@@ -219,78 +460,557 @@ class IntegrationsClient:
         return unwrap_oneof(result)  # type: ignore[return-value]
 
     @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.ALPHA)
-    def create_llm(
+    def _create_llm(
         self,
         *,
         name: str,
-        config: CreateLlmConfigInput,
+        config: _CreateLlmProviderConfig,
+        scopings: builtins.list[IntegrationScopingRequest] | None,
+    ) -> LlmIntegration:
+        from arize._generated import api_client as gen
+
+        if isinstance(name, str) and not name.strip():
+            raise IntegrationValidationError("name must not be blank.")
+        if (
+            isinstance(
+                config,
+                (
+                    CreateAwsBedrockConfig,
+                    CreateCustomConfig,
+                    CreateNvidiaNimConfig,
+                ),
+            )
+            and not config.is_default_models_enabled
+            and not any(
+                model_name.strip() for model_name in config.model_names or ()
+            )
+        ):
+            raise IntegrationValidationError(
+                "Provide at least one model name or enable default models."
+            )
+
+        body = _validate_llm_input(
+            lambda: gen.CreateIntegrationRequest(
+                actual_instance=gen.CreateLlmIntegrationRequest(
+                    type=IntegrationType.LLM.value,
+                    name=name,
+                    scopings=scopings,
+                    config=gen.CreateLlmConfig(actual_instance=config),
+                )
+            )
+        )
+        result = self._api.create_integration(create_integration_request=body)
+        return unwrap_oneof(result)  # type: ignore[return-value]
+
+    def create_openai_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        function_calling_enabled: bool | None = None,
         scopings: builtins.list[IntegrationScopingRequest] | None = None,
     ) -> LlmIntegration:
-        """Create an LLM integration.
-
-        LLM integrations configure access to a model provider for use within
-        the Arize platform. All 14 providers are supported; construct the
-        matching generated config for the ``config`` argument:
-
-        - ``OPEN_AI`` — :class:`~arize.integrations.types.CreateOpenAiConfig`
-        - ``ANTHROPIC`` — :class:`~arize.integrations.types.CreateAnthropicConfig`
-        - ``GEMINI`` — :class:`~arize.integrations.types.CreateGeminiConfig`
-        - ``AWS_BEDROCK`` — :class:`~arize.integrations.types.CreateAwsBedrockConfig`
-          (nests a :class:`~arize.integrations.types.CreateAwsBedrockAuth`:
-          DEFAULT, BEARER_TOKEN, or PROXY_WITH_HEADERS)
-        - ``CUSTOM`` — :class:`~arize.integrations.types.CreateCustomConfig`
-        - ``VERTEX_AI`` — :class:`~arize.integrations.types.CreateVertexAiConfig`
-        - ``NVIDIA_NIM`` — :class:`~arize.integrations.types.CreateNvidiaNimConfig`
-        - ``LITELLM`` — :class:`~arize.integrations.types.CreateLiteLlmConfig`
-        - ``FIREWORKS`` — :class:`~arize.integrations.types.CreateFireworksConfig`
-        - ``TOGETHER_AI`` — :class:`~arize.integrations.types.CreateTogetherAiConfig`
-        - ``DEEP_SEEK`` — :class:`~arize.integrations.types.CreateDeepSeekConfig`
-        - ``TYPE_SAFE_AI`` — :class:`~arize.integrations.types.CreateTypeSafeAiConfig`
-        - ``PERPLEXITY`` — :class:`~arize.integrations.types.CreatePerplexityConfig`
-        - ``CLOUDFLARE`` — :class:`~arize.integrations.types.CreateCloudflareConfig`
-          (needs the 32-character Cloudflare ``account_id``)
-
-        ``TYPE_SAFE_AI``, ``PERPLEXITY``, and ``CLOUDFLARE`` integrations are
-        used only by Decision Judge evaluators. They take only an API key (and
-        ``account_id`` for Cloudflare): no base URL, headers, or model list.
-        Creating one returns a 400 when this deployment has not enabled that
-        provider. That is a deployment setting, separate from the account's
-        Decision Judge access, which the evaluator and task calls report as
-        a 403.
-
-        Integration names must be unique within the account for the ``LLM`` type.
+        """Create an OpenAI LLM integration.
 
         Args:
-            name: Integration name (must be unique within the account per type).
-            config: The provider-specific config. Accepts any of the 14 generated
-                per-provider ``Create*Config`` objects, or a pre-wrapped
-                :class:`~arize.integrations.types.CreateLlmConfig` union.
-            scopings: Visibility scoping rules. Defaults to account-wide if omitted.
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Visibility rules. Defaults to account-wide access.
 
         Returns:
             The created LLM integration.
 
         Raises:
-            ApiException: If the REST API
-                returns an error response (e.g. 400/401/403/409/422/429).
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
         """
-        from arize._generated import api_client as gen
+        config = _validate_llm_input(
+            CreateOpenAiConfig,
+            provider=LlmIntegrationProvider.OPEN_AI.value,
+            api_key=api_key,
+            is_function_calling_enabled=function_calling_enabled,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
 
-        llm_config = (
-            config
-            if isinstance(config, gen.CreateLlmConfig)
-            else gen.CreateLlmConfig(actual_instance=config)
+    def create_anthropic_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        base_url: str | None = None,
+        function_calling_enabled: bool | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create an Anthropic LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            base_url: Optional endpoint URL.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateAnthropicConfig,
+            provider=LlmIntegrationProvider.ANTHROPIC.value,
+            api_key=api_key,
+            base_url=base_url,
+            is_function_calling_enabled=function_calling_enabled,
         )
-        body = gen.CreateIntegrationRequest(
-            actual_instance=gen.CreateLlmIntegrationRequest(
-                type=IntegrationType.LLM.value,
-                name=name,
-                scopings=scopings,
-                config=llm_config,
-            )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_gemini_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        function_calling_enabled: bool | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Gemini LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateGeminiConfig,
+            provider=LlmIntegrationProvider.GEMINI.value,
+            api_key=api_key,
+            is_function_calling_enabled=function_calling_enabled,
         )
-        result = self._api.create_integration(create_integration_request=body)
-        return unwrap_oneof(result)  # type: ignore[return-value]
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_aws_bedrock_llm_integration(
+        self,
+        *,
+        name: str,
+        auth: _BedrockAuthInput,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create an AWS Bedrock LLM integration.
+
+        Enable the default model catalog or supply at least one model name.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            auth: Bedrock authentication variant or its generated wrapper.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateAwsBedrockConfig,
+            provider=LlmIntegrationProvider.AWS_BEDROCK.value,
+            auth=_normalize_llm_auth(auth, LlmIntegrationProvider.AWS_BEDROCK),
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_custom_llm_integration(
+        self,
+        *,
+        name: str,
+        base_url: str,
+        api_key: str | None = None,
+        auth: _CustomAuthInput | None = None,
+        headers: dict[str, str] | None = None,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a custom LLM integration.
+
+        Enable the default model catalog or supply at least one model name.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            base_url: Endpoint URL.
+            api_key: Optional API key.
+            auth: Custom authentication variant or wrapper. Use auth or api_key.
+            headers: Custom request headers.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        if api_key is not None and auth is not None:
+            raise IntegrationValidationError("Provide either api_key or auth.")
+        normalized_auth = (
+            _normalize_llm_auth(auth, LlmIntegrationProvider.CUSTOM)
+            if auth is not None
+            else None
+        )
+        config = _validate_llm_input(
+            CreateCustomConfig,
+            provider=LlmIntegrationProvider.CUSTOM.value,
+            base_url=base_url,
+            api_key=api_key,
+            auth=normalized_auth,
+            headers=headers,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_vertex_ai_llm_integration(
+        self,
+        *,
+        name: str,
+        project_id: str,
+        location: str,
+        project_access_label: str,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Vertex AI LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            project_id: GCP project ID.
+            location: GCP region.
+            project_access_label: Label used to verify project access.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateVertexAiConfig,
+            provider=LlmIntegrationProvider.VERTEX_AI.value,
+            project_id=project_id,
+            location=location,
+            project_access_label=project_access_label,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_nvidia_nim_llm_integration(
+        self,
+        *,
+        name: str,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        headers: dict[str, str] | None = None,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create an NVIDIA NIM LLM integration.
+
+        Enable the default model catalog or supply at least one model name.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            base_url: Optional endpoint URL.
+            api_key: Optional API key.
+            headers: Custom request headers.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateNvidiaNimConfig,
+            provider=LlmIntegrationProvider.NVIDIA_NIM.value,
+            base_url=base_url,
+            api_key=api_key,
+            headers=headers,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_litellm_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        base_url: str,
+        headers: dict[str, str] | None = None,
+        function_calling_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a LiteLLM LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            base_url: Endpoint URL.
+            headers: Custom request headers.
+            function_calling_enabled: Whether to enable function calling.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateLiteLlmConfig,
+            provider=LlmIntegrationProvider.LITELLM.value,
+            api_key=api_key,
+            base_url=base_url,
+            headers=headers,
+            is_function_calling_enabled=function_calling_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_fireworks_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Fireworks LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateFireworksConfig,
+            provider=LlmIntegrationProvider.FIREWORKS.value,
+            api_key=api_key,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_together_ai_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Together AI LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateTogetherAiConfig,
+            provider=LlmIntegrationProvider.TOGETHER_AI.value,
+            api_key=api_key,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_deepseek_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a DeepSeek LLM integration.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Custom model names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateDeepSeekConfig,
+            provider=LlmIntegrationProvider.DEEP_SEEK.value,
+            api_key=api_key,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_typesafe_ai_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a TypeSafe AI LLM integration.
+
+        This provider is available for Decision Judge evaluators when enabled.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateTypeSafeAiConfig,
+            provider=LlmIntegrationProvider.TYPE_SAFE_AI.value,
+            api_key=api_key,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_perplexity_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Perplexity LLM integration.
+
+        This provider is available for Decision Judge evaluators when enabled.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreatePerplexityConfig,
+            provider=LlmIntegrationProvider.PERPLEXITY.value,
+            api_key=api_key,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_cloudflare_llm_integration(
+        self,
+        *,
+        name: str,
+        api_key: str,
+        account_id: str,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create a Cloudflare LLM integration.
+
+        This provider is available for Decision Judge evaluators when enabled.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            api_key: Provider API key.
+            account_id: 32-character Cloudflare account ID.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateCloudflareConfig,
+            provider=LlmIntegrationProvider.CLOUDFLARE.value,
+            api_key=api_key,
+            account_id=account_id,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
 
     @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.ALPHA)
     def create_agent(
@@ -350,128 +1070,37 @@ class IntegrationsClient:
         return unwrap_oneof(result)  # type: ignore[return-value]
 
     @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.ALPHA)
-    def update_llm(
+    def _patch_llm(
         self,
         *,
         integration: str,
-        space: str | None = None,
-        name: str | UNSET = _UNSET,
-        api_key: str | None | UNSET = _UNSET,
-        function_calling_enabled: bool | UNSET = _UNSET,
-        auth: CreateAwsBedrockAuth | UNSET = _UNSET,
-        base_url: str | None | UNSET = _UNSET,
-        headers: dict[str, str] | None | UNSET = _UNSET,
-        is_default_models_enabled: bool | UNSET = _UNSET,
-        model_names: builtins.list[str] | UNSET = _UNSET,
-        project_id: str | UNSET = _UNSET,
-        location: str | UNSET = _UNSET,
-        project_access_label: str | UNSET = _UNSET,
-        account_id: str | UNSET = _UNSET,
-        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+        space: str | None,
+        name: str | UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET,
+        config: _LlmConfigPatch,
+        provider: LlmIntegrationProvider,
     ) -> LlmIntegration:
-        """Update an LLM integration by ID or name.
-
-        At least one updatable field must be provided; otherwise a
-        ``ValueError`` is raised (the server rejects type-only PATCHes).
-        Only the fields you pass are sent to the server; omitted fields are
-        left unchanged. The provider is immutable. The config fields map to the
-        flat ``UpdateLlmConfig`` and are provider-conditional; the server
-        rejects fields that do not apply to the stored provider with a 422, so
-        pass only the fields valid for that provider:
-
-        - ``api_key`` — all providers except ``AWS_BEDROCK`` and
-          ``VERTEX_AI``. ``TYPE_SAFE_AI``, ``PERPLEXITY``, and ``CLOUDFLARE``
-          keys can be rotated but not cleared.
-        - ``function_calling_enabled`` — all providers except
-          ``AWS_BEDROCK``, ``VERTEX_AI``, ``TYPE_SAFE_AI``, ``PERPLEXITY``,
-          and ``CLOUDFLARE``.
-        - ``auth`` — ``AWS_BEDROCK`` only; replaces the stored auth wholesale.
-        - ``base_url``, ``headers`` — ``CUSTOM``, ``NVIDIA_NIM``, and
-          ``LITELLM`` only.
-        - ``is_default_models_enabled`` — ``AWS_BEDROCK``, ``CUSTOM``,
-          ``NVIDIA_NIM``, ``FIREWORKS``, ``TOGETHER_AI``, and ``DEEP_SEEK``
-          only.
-        - ``model_names`` — ``AWS_BEDROCK``, ``CUSTOM``, ``NVIDIA_NIM``,
-          ``LITELLM``, ``FIREWORKS``, ``TOGETHER_AI``, and ``DEEP_SEEK`` only.
-        - ``project_id``, ``location``, ``project_access_label`` —
-          ``VERTEX_AI`` only.
-        - ``account_id`` — ``CLOUDFLARE`` only.
-
-        Nullable fields (``api_key``, ``base_url``, ``headers``) accept an
-        explicit ``None`` to clear them (omit to keep unchanged).
-
-        Args:
-            integration: Integration ID or name. If a name is provided, it is
-                resolved using the ``LLM`` type (and *space* if given).
-            space: Optional space ID or name. Integration names are unique per
-                ``(account, type)``, so this is only a visibility filter, not
-                required to resolve a name.
-            name: New integration name. Must be unique within the account per type.
-            api_key: New API key. Pass ``None`` to clear the existing key.
-            function_calling_enabled: Updated function calling flag.
-            auth: Replacement AWS Bedrock auth
-                (:class:`~arize.integrations.types.CreateAwsBedrockAuth`).
-            base_url: New endpoint URL. Pass ``None`` to clear (``NVIDIA_NIM``;
-                ``CUSTOM`` and ``LITELLM`` reject ``None`` with a 422).
-            headers: Replacement custom request headers as a name-to-value map.
-                Pass ``None`` to clear all headers.
-            is_default_models_enabled: Toggle Arize's default model catalog.
-            model_names: Replacement custom model list.
-            project_id: New Vertex AI GCP project ID.
-            location: New Vertex AI GCP region.
-            project_access_label: New Vertex AI project-access label.
-            account_id: New 32-character Cloudflare account ID.
-            scopings: Replacement visibility scoping rules (replaces all existing).
-
-        Returns:
-            The updated LLM integration.
-
-        Raises:
-            ValueError: If no updatable field is provided.
-            ApiException: If the REST API
-                returns an error response (e.g. 400/401/403/404/409/422/429).
-        """
-        from arize._generated import api_client as gen
-
-        config_kwargs: dict[str, Any] = {
-            k: v
-            for k, v in (
-                ("api_key", api_key),
-                ("is_function_calling_enabled", function_calling_enabled),
-                (
-                    "auth",
-                    gen.UpdateLlmAuth(auth) if is_provided(auth) else auth,
-                ),
-                ("base_url", base_url),
-                ("headers", headers),
-                ("is_default_models_enabled", is_default_models_enabled),
-                ("model_names", model_names),
-                ("project_id", project_id),
-                ("location", location),
-                ("project_access_label", project_access_label),
-                ("account_id", account_id),
-            )
-            if is_provided(v)
-        }
-        envelope_kwargs: dict[str, Any] = {"type": IntegrationType.LLM.value}
+        config_kwargs = {k: v for k, v in config.items() if is_provided(v)}
+        envelope_kwargs: dict[str, Any] = {}
         if is_provided(name):
             envelope_kwargs["name"] = name
         if is_provided(scopings):
             envelope_kwargs["scopings"] = scopings
-        if config_kwargs:
-            envelope_kwargs["config"] = gen.UpdateLlmConfig(**config_kwargs)
 
-        # The API rejects type-only PATCHes; reject empty updates locally so
-        # callers get a clear error instead of an opaque 422.
-        if (
-            not is_provided(name)
-            and not is_provided(scopings)
-            and not config_kwargs
-        ):
-            raise ValueError(
-                "At least one field must be provided to update the "
-                "integration (name, scopings, or a config field)."
+        if not envelope_kwargs and not config_kwargs:
+            raise IntegrationValidationError(
+                "At least one field must be provided to update the integration "
+                "(name, scopings, or a config field)."
             )
+
+        _validate_llm_update_fields(
+            _LLM_PROVIDER_SPECS[provider],
+            envelope_kwargs | config_kwargs,
+        )
+        _normalize_llm_auth_fields(config_kwargs, provider)
+        body = _validate_llm_input(
+            _build_llm_update_request, provider, config_kwargs, envelope_kwargs
+        )
 
         integration_id = _find_integration_id(
             api=self._api,
@@ -479,14 +1108,644 @@ class IntegrationsClient:
             integration_type=IntegrationType.LLM,
             space=space,
         )
-        body = gen.UpdateIntegrationRequest(
-            actual_instance=gen.UpdateLlmIntegrationRequest(**envelope_kwargs)
-        )
         result = self._api.update_integration(
             integration_id=integration_id,
             update_integration_request=body,
         )
         return unwrap_oneof(result)  # type: ignore[return-value]
+
+    def update_openai_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update an OpenAI LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the OpenAI integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "is_function_calling_enabled": function_calling_enabled,
+            },
+            provider=LlmIntegrationProvider.OPEN_AI,
+        )
+
+    def update_anthropic_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        base_url: str | None | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update an Anthropic LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Anthropic integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            base_url: Endpoint URL. Pass None to use the provider default.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "base_url": base_url,
+                "is_function_calling_enabled": function_calling_enabled,
+            },
+            provider=LlmIntegrationProvider.ANTHROPIC,
+        )
+
+    def update_gemini_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Gemini LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Gemini integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            function_calling_enabled: Whether to enable function calling.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "is_function_calling_enabled": function_calling_enabled,
+            },
+            provider=LlmIntegrationProvider.GEMINI,
+        )
+
+    def update_aws_bedrock_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        auth: _BedrockAuthInput | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update an AWS Bedrock LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the AWS Bedrock integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            auth: Bedrock authentication variant or wrapper. Replaces all stored auth.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "auth": auth,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.AWS_BEDROCK,
+        )
+
+    def update_custom_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        base_url: str | UNSET = _UNSET,
+        api_key: str | None | UNSET = _UNSET,
+        auth: _CustomAuthInput | UNSET = _UNSET,
+        headers: dict[str, str] | None | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a custom LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the custom integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            base_url: Endpoint URL.
+            api_key: Replacement API key. Pass None to clear.
+            auth: Custom authentication variant or wrapper. Replaces all stored auth.
+                You can pass api_key=None with auth when replacing an API key.
+                For default auth with an API key, set the key on the auth model.
+            headers: Replacement request headers. Pass None to clear.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "base_url": base_url,
+                "api_key": api_key,
+                "auth": auth,
+                "headers": headers,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.CUSTOM,
+        )
+
+    def update_vertex_ai_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        project_id: str | UNSET = _UNSET,
+        location: str | UNSET = _UNSET,
+        project_access_label: str | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Vertex AI LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Vertex AI integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            project_id: GCP project ID.
+            location: GCP region.
+            project_access_label: Label used to verify project access.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "project_id": project_id,
+                "location": location,
+                "project_access_label": project_access_label,
+            },
+            provider=LlmIntegrationProvider.VERTEX_AI,
+        )
+
+    def update_nvidia_nim_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        base_url: str | None | UNSET = _UNSET,
+        api_key: str | None | UNSET = _UNSET,
+        headers: dict[str, str] | None | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update an NVIDIA NIM LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the NVIDIA NIM integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            base_url: Endpoint URL. Pass None to use the provider default.
+            api_key: Replacement API key. Pass None to clear.
+            headers: Replacement request headers. Pass None to clear.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "base_url": base_url,
+                "api_key": api_key,
+                "headers": headers,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.NVIDIA_NIM,
+        )
+
+    def update_litellm_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        base_url: str | UNSET = _UNSET,
+        headers: dict[str, str] | None | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a LiteLLM LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the LiteLLM integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            base_url: Endpoint URL.
+            headers: Replacement request headers. Pass None to clear.
+            function_calling_enabled: Whether to enable function calling.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "base_url": base_url,
+                "headers": headers,
+                "is_function_calling_enabled": function_calling_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.LITELLM,
+        )
+
+    def update_fireworks_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Fireworks LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Fireworks integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.FIREWORKS,
+        )
+
+    def update_together_ai_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Together AI LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Together AI integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.TOGETHER_AI,
+        )
+
+    def update_deepseek_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a DeepSeek LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the DeepSeek integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of custom model names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.DEEP_SEEK,
+        )
+
+    def update_typesafe_ai_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a TypeSafe AI LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the TypeSafe AI integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+            },
+            provider=LlmIntegrationProvider.TYPE_SAFE_AI,
+        )
+
+    def update_perplexity_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Perplexity LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Perplexity integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+            },
+            provider=LlmIntegrationProvider.PERPLEXITY,
+        )
+
+    def update_cloudflare_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        api_key: str | UNSET = _UNSET,
+        account_id: str | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update a Cloudflare LLM integration.
+
+        Omitted fields retain their stored values.
+
+        Args:
+            integration: ID or name of the Cloudflare integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            api_key: Replacement API key.
+            account_id: 32-character Cloudflare account ID.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "api_key": api_key,
+                "account_id": account_id,
+            },
+            provider=LlmIntegrationProvider.CLOUDFLARE,
+        )
 
     @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.ALPHA)
     def update_agent(
@@ -505,8 +1764,7 @@ class IntegrationsClient:
     ) -> AgentIntegration:
         """Update an agent integration by ID or name.
 
-        At least one updatable field must be provided; otherwise a
-        ``ValueError`` is raised (the server rejects type-only PATCHes).
+        At least one updatable field must be provided.
         Only the fields you pass are sent to the server; omitted fields are
         left unchanged. Collection fields (``headers``, ``request_presets``,
         ``scopings``) replace the existing values when provided. To clear
@@ -531,7 +1789,7 @@ class IntegrationsClient:
             The updated agent integration.
 
         Raises:
-            ValueError: If no updatable field is provided.
+            IntegrationValidationError: If no updatable field is provided.
             ApiException: If the REST API
                 returns an error response (e.g. 400/401/403/404/409/422/429).
         """
@@ -565,7 +1823,7 @@ class IntegrationsClient:
             and not is_provided(scopings)
             and not config_kwargs
         ):
-            raise ValueError(
+            raise IntegrationValidationError(
                 "At least one field must be provided to update the "
                 "integration (name, description, scopings, or a config field)."
             )

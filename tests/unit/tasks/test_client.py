@@ -1808,7 +1808,7 @@ class TestTasksClientWaitForRun:
         self, tasks_client: TasksClient, mock_api: Mock
     ) -> None:
         """wait_for_run() should return at once when the run is already terminal."""
-        for status in ("COMPLETED", "FAILED", "CANCELLED"):
+        for status in ("COMPLETED", "FAILED", "CANCELLED", "PARTIAL_COMPLETED"):
             mock_api.get_task_run.return_value = self._make_run(status)
             result = tasks_client.wait_for_run(run_id="run-456")
             assert result.status == status
@@ -1833,6 +1833,24 @@ class TestTasksClientWaitForRun:
         assert mock_api.get_task_run.call_count == 3
         assert mock_sleep.call_count == 2
         mock_sleep.assert_called_with(2.0)
+
+    def test_returns_on_partial_completed(
+        self, tasks_client: TasksClient, mock_api: Mock
+    ) -> None:
+        """wait_for_run() should stop polling once a run is PARTIAL_COMPLETED."""
+        mock_api.get_task_run.side_effect = [
+            self._make_run("RUNNING"),
+            self._make_run("PARTIAL_COMPLETED"),
+        ]
+
+        with patch("time.sleep") as mock_sleep:
+            result = tasks_client.wait_for_run(
+                run_id="run-456", poll_interval=2.0, timeout=60.0
+            )
+
+        assert result.status == "PARTIAL_COMPLETED"
+        assert mock_api.get_task_run.call_count == 2
+        assert mock_sleep.call_count == 1
 
     def test_raises_timeout_error(
         self, tasks_client: TasksClient, mock_api: Mock

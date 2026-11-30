@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +28,7 @@ class CreateAwsBedrockProxyWithHeadersAuth(BaseModel):
     Create proxy auth. `base_url` is required. `headers` is write-only; names are returned as `header_names` on read.
     """ # noqa: E501
     auth_type: StrictStr = Field(description="Discriminator identifying proxy auth.")
-    base_url: StrictStr = Field(description="Proxy URL requests are forwarded to (HTTPS).")
+    base_url: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Proxy URL requests are forwarded to (HTTPS).")
     headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="Custom request headers sent to the proxy, as a name-to-value map. Write-only: values are never returned; names are exposed as `header_names` on read. Defaults to no headers. The serialized header map must not exceed 8,175 bytes.")
     __properties: ClassVar[List[str]] = ["auth_type", "base_url", "headers"]
 
@@ -36,6 +37,13 @@ class CreateAwsBedrockProxyWithHeadersAuth(BaseModel):
         """Validates the enum"""
         if value not in set(['PROXY_WITH_HEADERS']):
             raise ValueError("must be one of enum values ('PROXY_WITH_HEADERS')")
+        return value
+
+    @field_validator('base_url')
+    def base_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from arize.annotation_queues.client import AnnotationQueuesClient
     from arize.api_keys.client import ApiKeysClient
     from arize.audit_logs.client import AuditLogsClient
+    from arize.dashboards.client import DashboardsClient
     from arize.datasets.client import DatasetsClient
     from arize.evaluators.client import EvaluatorsClient
     from arize.experiments.client import ExperimentsClient
@@ -143,6 +144,10 @@ class ArizeClient(LazySubclientsMixin):
         "api_keys": (
             "arize.api_keys.client",
             "ApiKeysClient",
+        ),
+        "dashboards": (
+            "arize.dashboards.client",
+            "DashboardsClient",
         ),
         "evaluators": (
             "arize.evaluators.client",
@@ -483,6 +488,11 @@ class ArizeClient(LazySubclientsMixin):
     def audit_logs(self) -> AuditLogsClient:
         """Access the audit logs client for audit log retrieval operations (lazy-loaded)."""
         return cast("AuditLogsClient", self.__getattr__("audit_logs"))
+
+    @property
+    def dashboards(self) -> DashboardsClient:
+        """Access the dashboards client for dashboard and widget operations (lazy-loaded)."""
+        return cast("DashboardsClient", self.__getattr__("dashboards"))
 
     @property
     def evaluators(self) -> EvaluatorsClient:

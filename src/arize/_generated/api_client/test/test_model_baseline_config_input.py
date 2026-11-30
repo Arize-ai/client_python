@@ -35,7 +35,15 @@ class TestModelBaselineConfigInput(unittest.TestCase):
         model = ModelBaselineConfigInput()
         if include_optional:
             return ModelBaselineConfigInput(
-                type = 'MODEL_BASELINE'
+                type = 'MODEL_BASELINE',
+                filters = [
+                    arize._generated.api_client.models.ml_filter_input.MlFilterInput(
+                        dimension = null, 
+                        operator = null, 
+                        values = [
+                            '0'
+                            ], )
+                    ]
             )
         else:
             return ModelBaselineConfigInput(

@@ -37,7 +37,7 @@ class TestCreateDeepSeekConfig(unittest.TestCase):
             return CreateDeepSeekConfig(
                 is_function_calling_enabled = True,
                 provider = 'DEEP_SEEK',
-                api_key = '',
+                api_key = '              Q0',
                 is_default_models_enabled = True,
                 model_names = [
                     ''
@@ -46,7 +46,7 @@ class TestCreateDeepSeekConfig(unittest.TestCase):
         else:
             return CreateDeepSeekConfig(
                 provider = 'DEEP_SEEK',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

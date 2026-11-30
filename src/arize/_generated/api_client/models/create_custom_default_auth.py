@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +28,7 @@ class CreateCustomDefaultAuth(BaseModel):
     API-key auth. `api_key` is optional — a custom endpoint may require no credential at all. On PATCH this block replaces the stored auth wholesale, so omitting `api_key` clears any stored key rather than leaving it unchanged; send the key again to keep it.
     """ # noqa: E501
     auth_type: StrictStr = Field(description="Discriminator identifying API-key auth.")
-    api_key: Optional[StrictStr] = Field(default=None, description="API key for the endpoint (write-only, never returned).")
+    api_key: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="API key for the endpoint (write-only, never returned).")
     __properties: ClassVar[List[str]] = ["auth_type", "api_key"]
 
     @field_validator('auth_type')
@@ -35,6 +36,16 @@ class CreateCustomDefaultAuth(BaseModel):
         """Validates the enum"""
         if value not in set(['DEFAULT']):
             raise ValueError("must be one of enum values ('DEFAULT')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

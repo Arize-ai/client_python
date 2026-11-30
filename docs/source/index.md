@@ -18,6 +18,7 @@ ai_integrations
 annotation_configs
 annotation_queues
 api_keys
+dashboards
 datasets
 evaluators
 experiments

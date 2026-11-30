@@ -28,7 +28,7 @@ class CreateCloudflareConfig(BaseModel):
     Create config for a Cloudflare integration, used only by Decision Judge evaluators. `api_key` (a Cloudflare API token) and `account_id` are required. The token is write-only (never returned; it surfaces as `has_api_key` on read). There is no endpoint field, no custom request headers, and no model list. Creating one returns `400` when this deployment has not enabled the Cloudflare provider. This is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`.
     """ # noqa: E501
     provider: StrictStr = Field(description="Discriminator identifying the Cloudflare provider.")
-    api_key: StrictStr = Field(description="Cloudflare API token (write-only, never returned).")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Cloudflare API token (write-only, never returned).")
     account_id: Annotated[str, Field(strict=True)] = Field(description="The 32-character Cloudflare account ID.")
     __properties: ClassVar[List[str]] = ["provider", "api_key", "account_id"]
 
@@ -37,6 +37,13 @@ class CreateCloudflareConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['CLOUDFLARE']):
             raise ValueError("must be one of enum values ('CLOUDFLARE')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     @field_validator('account_id')

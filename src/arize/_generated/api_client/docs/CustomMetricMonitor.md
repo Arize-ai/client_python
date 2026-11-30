@@ -29,6 +29,7 @@ Name | Type | Description | Notes
 **custom_metric_id** | **str** | The custom metric this monitor evaluates (base64 global ID).   | 
 **environment** | [**MlMonitorEnvironment**](MlMonitorEnvironment.md) |  | [optional] 
 **model_versions** | **List[str]** | The model versions the metric is scoped to. An empty array means all model versions.  | 
+**positive_class_value** | **str** | The positive class the custom metric is computed for. Omitted when unset. | [optional] 
 
 ## Example
 

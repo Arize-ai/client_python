@@ -258,6 +258,8 @@ models.ListSpansResponse.to_df = make_to_df(  # type: ignore[attr-defined]
 )
 models.ListTracesResponse.to_df = make_to_df("traces")  # type: ignore[attr-defined]
 models.ListSpacesResponse.to_df = make_to_df("spaces")  # type: ignore[attr-defined]
+models.ListDashboardsResponse.to_df = make_to_df("dashboards")  # type: ignore[attr-defined]
+models.ListDashboardWidgetsResponse.to_df = make_to_df("widgets")  # type: ignore[attr-defined]
 models.ListApiKeysResponse.to_df = make_oneof_list_to_df("api_keys")  # type: ignore[attr-defined]
 models.ListAnnotationQueueRecordsResponse.to_df = make_to_df("records")  # type: ignore[attr-defined]
 models.ListAnnotationQueuesResponse.to_df = make_to_df("annotation_queues")  # type: ignore[attr-defined]

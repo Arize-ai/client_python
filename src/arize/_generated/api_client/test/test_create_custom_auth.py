@@ -36,19 +36,19 @@ class TestCreateCustomAuth(unittest.TestCase):
         if include_optional:
             return CreateCustomAuth(
                 auth_type = 'OAUTH2_CLIENT_CREDENTIALS',
-                api_key = '',
-                token_url = '',
-                client_id = '',
-                client_secret = '',
-                scopes = '',
-                audience = ''
+                api_key = '              Q0',
+                token_url = '              Q0',
+                client_id = '              Q0',
+                client_secret = '              Q0',
+                scopes = '              Q0',
+                audience = '              Q0'
             )
         else:
             return CreateCustomAuth(
                 auth_type = 'OAUTH2_CLIENT_CREDENTIALS',
-                token_url = '',
-                client_id = '',
-                client_secret = '',
+                token_url = '              Q0',
+                client_id = '              Q0',
+                client_secret = '              Q0',
         )
         """
 

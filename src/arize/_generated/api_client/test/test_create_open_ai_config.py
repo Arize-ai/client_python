@@ -37,12 +37,12 @@ class TestCreateOpenAiConfig(unittest.TestCase):
             return CreateOpenAiConfig(
                 is_function_calling_enabled = True,
                 provider = 'OPEN_AI',
-                api_key = ''
+                api_key = '              Q0'
             )
         else:
             return CreateOpenAiConfig(
                 provider = 'OPEN_AI',
-                api_key = '',
+                api_key = '              Q0',
         )
         """
 

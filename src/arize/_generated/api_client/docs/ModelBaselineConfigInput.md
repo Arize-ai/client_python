@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **type** | **str** | Compare against the project&#39;s primary baseline. Rejected when the project has no primary baseline.  | 
+**filters** | [**List[MlFilterInput]**](MlFilterInput.md) | Filters narrowing the comparison dataset, on fields in the monitored data. At most 25. Defaults to no filters. | [optional] 
 
 ## Example
 

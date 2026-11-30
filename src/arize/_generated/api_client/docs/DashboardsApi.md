@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**list_dashboard_widgets**](DashboardsApi.md#list_dashboard_widgets) | **GET** /v2/dashboards/{dashboard_id}/widgets | List dashboard widgets
 [**list_dashboards**](DashboardsApi.md#list_dashboards) | **GET** /v2/dashboards | List dashboards
 [**update_dashboard**](DashboardsApi.md#update_dashboard) | **PATCH** /v2/dashboards/{dashboard_id} | Update a dashboard
+[**update_dashboard_widget**](DashboardsApi.md#update_dashboard_widget) | **PATCH** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Update a dashboard widget
 
 
 # **create_dashboard**
@@ -854,6 +855,108 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Returns a dashboard with its tags and published widgets. |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **update_dashboard_widget**
+> Widget update_dashboard_widget(dashboard_id, widget_id, update_dashboard_widget_request)
+
+Update a dashboard widget
+
+Update a draft or published widget on its dashboard and return the complete
+saved widget. The caller must have permission to update that dashboard.
+
+Omitted fields keep their current values. Pass null to clear a nullable
+field, or an empty array to clear an array. Supplied arrays and nested
+configurations replace the existing values in full. Plot and column
+replacements use the corresponding request shapes and receive new IDs.
+
+The widget's saved type determines which fields are accepted. Sending
+`type`, `id`, `dashboard_id`, `created_at`, `creator_user_id`, or a field
+belonging to another widget type returns a 400 response.
+
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.update_dashboard_widget_request import UpdateDashboardWidgetRequest
+from arize._generated.api_client.models.widget import Widget
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.DashboardsApi(api_client)
+    dashboard_id = 'RGFzaGJvYXJkOjEyMzQ1' # str | The Relay global ID of the dashboard.
+    widget_id = 'TGluZUNoYXJ0V2lkZ2V0OjEyMzQ1' # str | The Relay global ID of the widget.
+    update_dashboard_widget_request = {"title":"Evaluation summary","grid_position":[1,1,5,7]} # UpdateDashboardWidgetRequest | Settings to change on the widget.
+
+    try:
+        # Update a dashboard widget
+        api_response = api_instance.update_dashboard_widget(dashboard_id, widget_id, update_dashboard_widget_request)
+        print("The response of DashboardsApi->update_dashboard_widget:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling DashboardsApi->update_dashboard_widget: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **dashboard_id** | **str**| The Relay global ID of the dashboard. | 
+ **widget_id** | **str**| The Relay global ID of the widget. | 
+ **update_dashboard_widget_request** | [**UpdateDashboardWidgetRequest**](UpdateDashboardWidgetRequest.md)| Settings to change on the widget. | 
+
+### Return type
+
+[**Widget**](Widget.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Returns one dashboard widget with its type-specific configuration. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |

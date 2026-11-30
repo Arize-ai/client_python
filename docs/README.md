@@ -12,6 +12,7 @@ docs/
  ┃ ┣ client.md              # ArizeClient
  ┃ ┣ config.md              # SDKConfiguration
  ┃ ┣ api_keys.md            # ApiKeysClient
+ ┃ ┣ dashboards.md          # DashboardsClient
  ┃ ┣ datasets.md            # DatasetsClient
  ┃ ┣ experiments.md         # ExperimentsClient, Evaluator, EvaluationResult
  ┃ ┣ ml.md                  # MLModelsClient

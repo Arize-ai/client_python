@@ -122,7 +122,12 @@ def _to_span_evaluator_input(
 
 
 _TERMINAL_STATUSES: Final = frozenset(
-    {RunStatus.COMPLETED, RunStatus.FAILED, RunStatus.CANCELLED}
+    {
+        RunStatus.COMPLETED,
+        RunStatus.FAILED,
+        RunStatus.CANCELLED,
+        RunStatus.PARTIAL_COMPLETED,
+    }
 )
 _DEFAULT_POLL_INTERVAL = 5.0  # seconds
 _DEFAULT_TIMEOUT = 600.0  # seconds
@@ -1249,8 +1254,8 @@ class TasksClient:
         """Poll a task run until it reaches a terminal state.
 
         Repeatedly calls :meth:`get_run` at ``poll_interval``-second intervals
-        until the run's status is one of ``"COMPLETED"``, ``"FAILED"``, or
-        ``"CANCELLED"``, or until ``timeout`` seconds have elapsed.
+        until the run's status is one of ``"COMPLETED"``, ``"FAILED"``,
+        ``"CANCELLED"``, or ``"PARTIAL_COMPLETED"``, or until ``timeout`` seconds have elapsed.
 
         Args:
             run_id: Task run identifier (base64) to wait for.

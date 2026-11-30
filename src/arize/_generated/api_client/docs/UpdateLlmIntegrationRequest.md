@@ -1,6 +1,6 @@
 # UpdateLlmIntegrationRequest
 
-PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide at least one updatable field (`name`, `scopings`, or `config`) in addition to `type`. `scopings` replaces on provide.
+PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide `name`, `scopings`, or a mutable field in `config`. An empty `config` or one containing only `provider` does not count as an update. `scopings` replaces on provide.
 
 ## Properties
 

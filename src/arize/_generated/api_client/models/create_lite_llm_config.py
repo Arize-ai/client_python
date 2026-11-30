@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,8 +29,8 @@ class CreateLiteLlmConfig(BaseModel):
     """ # noqa: E501
     is_function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Enable function/tool calling. Defaults to true.")
     provider: StrictStr = Field(description="Discriminator identifying the LiteLLM provider.")
-    base_url: StrictStr = Field(description="LiteLLM endpoint URL requests are sent to (HTTPS).")
-    api_key: StrictStr = Field(description="LiteLLM virtual key (write-only, never returned).")
+    base_url: Annotated[str, Field(min_length=1, strict=True)] = Field(description="LiteLLM endpoint URL requests are sent to (HTTPS).")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="LiteLLM virtual key (write-only, never returned).")
     headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="Custom request headers sent to the endpoint, as a name-to-value map. Write-only: values are never returned; names are exposed as `header_names` on read. Defaults to no headers. The serialized header map must not exceed 8,175 bytes.")
     model_names: Optional[List[StrictStr]] = Field(default=None, description="Custom model names to make available. Defaults to an empty list.")
     __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "base_url", "api_key", "headers", "model_names"]
@@ -39,6 +40,20 @@ class CreateLiteLlmConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['LITELLM']):
             raise ValueError("must be one of enum values ('LITELLM')")
+        return value
+
+    @field_validator('base_url')
+    def base_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,8 +29,8 @@ class CreateAnthropicConfig(BaseModel):
     """ # noqa: E501
     is_function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Enable function/tool calling. Defaults to true.")
     provider: StrictStr = Field(description="Discriminator identifying the Anthropic provider.")
-    api_key: StrictStr = Field(description="API key for the provider (write-only, never returned).")
-    base_url: Optional[StrictStr] = Field(default=None, description="Endpoint URL (HTTPS) serving the Anthropic Messages API, including the version path (e.g. `https://api.anthropic.com/v1`). Do not include `/messages`, which is appended automatically. Defaults to the public Anthropic API.")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="API key for the provider (write-only, never returned).")
+    base_url: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Endpoint URL (HTTPS) serving the Anthropic Messages API, including the version path (e.g. `https://api.anthropic.com/v1`). Do not include `/messages`, which is appended automatically. Defaults to the public Anthropic API.")
     __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "api_key", "base_url"]
 
     @field_validator('provider')
@@ -37,6 +38,23 @@ class CreateAnthropicConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['ANTHROPIC']):
             raise ValueError("must be one of enum values ('ANTHROPIC')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('base_url')
+    def base_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

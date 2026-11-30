@@ -125,6 +125,17 @@
     - [Create a Service Key](#create-a-service-key)
     - [Revoke an API Key](#revoke-an-api-key)
     - [Refresh an API Key](#refresh-an-api-key)
+  - [Operations on Dashboards](#operations-on-dashboards)
+    - [List Dashboards](#list-dashboards)
+    - [Create a Dashboard](#create-a-dashboard)
+    - [Get a Dashboard](#get-a-dashboard)
+    - [Update a Dashboard](#update-a-dashboard)
+    - [Delete a Dashboard](#delete-a-dashboard)
+    - [List Dashboard Widgets](#list-dashboard-widgets)
+    - [Create a Dashboard Widget](#create-a-dashboard-widget)
+    - [Get a Dashboard Widget](#get-a-dashboard-widget)
+    - [Update a Dashboard Widget](#update-a-dashboard-widget)
+    - [Delete a Dashboard Widget](#delete-a-dashboard-widget)
   - [Operations on Annotation Configs](#operations-on-annotation-configs)
     - [List Annotation Configs](#list-annotation-configs)
     - [Create an Annotation Config](#create-an-annotation-config)
@@ -1549,7 +1560,7 @@ run = client.tasks.get_run(run_id="<run-id>")
 # Cancel a pending or running run
 cancelled_run = client.tasks.cancel_run(run_id="<run-id>")
 
-# Wait for a run to reach a terminal state (completed, failed, or cancelled)
+# Wait for a run to reach a terminal state (completed, failed, cancelled, or partial_completed)
 finished_run = client.tasks.wait_for_run(
     run_id="<run-id>",
     poll_interval=5.0, # Optional, seconds between polls. Defaults to 5.0
@@ -2021,6 +2032,174 @@ Notes:
 - `grace_period_seconds` applies to the old key.
 - Refreshing a deleted or already expired key returns an error.
 
+## Operations on Dashboards
+
+Use `client.dashboards` to manage dashboards and the widgets on them. Dashboards and widgets are addressed by ID.
+
+> **Note:** `update` and `update_widget` are alpha endpoints and may change without notice.
+
+### List Dashboards
+
+```python
+resp = client.dashboards.list(
+    name=...,         # Optional, case-insensitive substring filter
+    space=...,        # Optional, space ID or name
+    status=...,       # Optional, DashboardStatus.ACTIVE (default) or DashboardStatus.INACTIVE
+    sort_column=...,  # Optional, "NAME" or "CREATED_AT"
+    sort_dir=...,     # Optional, "ASC" or "DESC"
+    limit=...,        # Optional, defaults to 50 (max 100)
+    cursor=...,       # Optional, pagination cursor from a previous response
+)
+dashboard_list = resp.dashboards
+```
+
+### Create a Dashboard
+
+Creates an empty, active dashboard. Add widgets with `create_widget()`.
+
+```python
+dashboard = client.dashboards.create(
+    name="Production Overview",
+    space="<space-id-or-name>",
+    timezone=...,                      # Optional, e.g. "America/Los_Angeles"
+    start_time=...,                    # Optional, required when time_range_key="custom"
+    end_time=...,                      # Optional, required when time_range_key="custom"
+    time_series_data_granularity=...,  # Optional, e.g. "hour"
+    time_range_key=...,                # Optional, "15m" | "1h" | "12h" | "1d" | "7d" | "14d" | "1mo" | "3mo" | "6mo" | "custom"
+)
+```
+
+### Get a Dashboard
+
+```python
+dashboard = client.dashboards.get(dashboard_id="<dashboard-id>")
+widgets = dashboard.widgets  # Published widget summaries
+```
+
+### Update a Dashboard
+
+Only the fields you pass are changed. Pass `None` for `timezone`, `start_time`, `end_time`, or `time_series_data_granularity` to clear it. `time_range_key` cannot be cleared; it can only be set to a new value, and a `None` value is not sent.
+
+```python
+dashboard = client.dashboards.update(
+    dashboard_id="<dashboard-id>",
+    name=...,             # Optional
+    timezone=...,         # Optional, None clears it
+    start_time=...,       # Optional, None clears it
+    end_time=...,         # Optional, None clears it
+    time_series_data_granularity=...,  # Optional, None clears it
+    time_range_key=...,   # Optional, cannot be cleared (None is not sent)
+)
+```
+
+### Delete a Dashboard
+
+Returns `None` on success.
+
+```python
+client.dashboards.delete(dashboard_id="<dashboard-id>")
+```
+
+### List Dashboard Widgets
+
+Returns widget summaries. Use `get_widget()` for a widget's full configuration.
+
+```python
+resp = client.dashboards.list_widgets(
+    dashboard_id="<dashboard-id>",
+    widget_type=...,      # Optional, WidgetType, e.g. WidgetType.LINE_CHART
+    creation_status=...,  # Optional, WidgetCreationStatus.PUBLISHED (default) or WidgetCreationStatus.DRAFT
+    limit=...,            # Optional, defaults to 50 (max 100)
+    cursor=...,           # Optional, pagination cursor from a previous response
+)
+widget_list = resp.widgets
+```
+
+### Create a Dashboard Widget
+
+Pass the request model that matches the widget type: `CreateLineChartWidgetRequest`, `CreateBarChartWidgetRequest`, `CreateStatisticWidgetRequest`, `CreateTextWidgetRequest`, `CreatePivotTableWidgetRequest`, or `CreateExperimentChartWidgetRequest`. These are importable from `arize.dashboards.types`, along with the nested types used to build them (`LineChartPlotCreateRequest`, `BarChartPlotCreateRequest`, `PivotTableColumnCreateRequest`, `CreateWidgetFilter`, `CreateDatasetSource`, and the experiment chart plot types).
+
+The create, update, and nested request models reject unknown fields at construction with a `pydantic.ValidationError`. Nested models passed to a request as plain dictionaries are not checked, so build them with the exported classes. Union-typed fields, such as experiment chart `plots` and dataset `source_fields`, must hold a wrapper (`ExperimentChartPlotCreateRequest`, `CreateWidgetSourceField`) around one concrete variant, passed positionally. A plain dictionary or keyword arguments given to the wrapper serialize as `null`.
+
+```python
+from arize.dashboards.types import (
+    CreateExperimentChartWidgetRequest,
+    ExperimentChartPlotCreateRequest,
+    ExperimentChartPlotCreateRequestOneOf,
+    UpdateExperimentChartWidgetRequest,
+)
+
+plot = ExperimentChartPlotCreateRequest(
+    ExperimentChartPlotCreateRequestOneOf(
+        dataset_id="<dataset-id>",
+        evaluation_metric="accuracy",
+        title="Accuracy",
+        position=0,
+    )
+)
+
+widget = client.dashboards.create_widget(
+    dashboard_id="<dashboard-id>",
+    widget=CreateExperimentChartWidgetRequest(
+        type="EXPERIMENT_CHART", title="Experiment accuracy", plots=[plot]
+    ),
+)
+
+# Supplied plots replace the existing plots in full.
+client.dashboards.update_widget(
+    dashboard_id="<dashboard-id>",
+    widget_id=widget.id,
+    widget=UpdateExperimentChartWidgetRequest(plots=[plot]),
+)
+```
+
+```python
+from arize.dashboards.types import CreateTextWidgetRequest
+
+widget = client.dashboards.create_widget(
+    dashboard_id="<dashboard-id>",
+    widget=CreateTextWidgetRequest(
+        type="TEXT",
+        title="Investigation notes",
+        content="## Findings\nReview the latest evaluation results.",
+    ),
+)
+```
+
+### Get a Dashboard Widget
+
+```python
+widget = client.dashboards.get_widget(
+    dashboard_id="<dashboard-id>",
+    widget_id="<widget-id>",
+)
+```
+
+### Update a Dashboard Widget
+
+Pass the `Update*WidgetRequest` model that matches the widget's saved type. Omitted fields keep their current values; supplied arrays and nested configurations replace the existing values in full. A misspelled field such as `UpdateTextWidgetRequest(tytle=...)` raises a `pydantic.ValidationError` instead of sending an empty update.
+
+```python
+from arize.dashboards.types import UpdateTextWidgetRequest
+
+widget = client.dashboards.update_widget(
+    dashboard_id="<dashboard-id>",
+    widget_id="<widget-id>",
+    widget=UpdateTextWidgetRequest(title="Evaluation summary"),
+)
+```
+
+### Delete a Dashboard Widget
+
+Returns `None` on success.
+
+```python
+client.dashboards.delete_widget(
+    dashboard_id="<dashboard-id>",
+    widget_id="<widget-id>",
+)
+```
+
 ## Operations on Annotation Configs
 
 Use `client.annotation_configs` to manage annotation configurations that define scoring schemas for human feedback.
@@ -2247,6 +2426,8 @@ Use `client.integrations` to manage **agent** and **LLM** integrations. Integrat
 
 > **Note:** Integrations are an **alpha** endpoint. Enable it via the pre-release opt-in; the surface may change without notice.
 
+If you use the alpha `create_llm` or `update_llm` methods, switch to the provider-specific methods before upgrading. For example, use `create_openai_llm_integration` and `update_openai_llm_integration` for OpenAI. The provider-specific method takes that provider's options directly.
+
 ### List Integrations
 
 When `integration_type` is omitted, integrations of every type are returned in one merged list; each item carries its `type`.
@@ -2282,20 +2463,47 @@ integration = client.integrations.get(
 
 ### Create an LLM Integration
 
-LLM integrations configure access to a model provider. Construct the generated config that matches the provider you want — all 14 are supported: `CreateOpenAiConfig`, `CreateAnthropicConfig`, `CreateGeminiConfig`, `CreateAwsBedrockConfig`, `CreateCustomConfig`, `CreateVertexAiConfig`, `CreateNvidiaNimConfig`, `CreateLiteLlmConfig`, `CreateFireworksConfig`, `CreateTogetherAiConfig`, `CreateDeepSeekConfig`, `CreateTypeSafeAiConfig`, `CreatePerplexityConfig`, and `CreateCloudflareConfig`.
+LLM integrations configure access to a model provider. Use the
+`create_<provider>_llm_integration` method for the provider you want. Each
+method takes the required and optional parameters for that provider.
 
 ```python
-from arize.integrations.types import CreateOpenAiConfig
-
-integration = client.integrations.create_llm(
-    name="my-openai-integration", # Must be unique within the account per type
-    config=CreateOpenAiConfig(
-        provider="OPEN_AI",
-        api_key="<your-provider-api-key>",
-    ),
-    scopings=..., # Optional, visibility scoping rules (defaults to account-wide)
+integration = client.integrations.create_openai_llm_integration(
+    name="my-openai-integration",
+    api_key="<your-provider-api-key>",
 )
 ```
+
+| Provider | Create | Update |
+| --- | --- | --- |
+| OpenAI | `create_openai_llm_integration` | `update_openai_llm_integration` |
+| Anthropic | `create_anthropic_llm_integration` | `update_anthropic_llm_integration` |
+| Gemini | `create_gemini_llm_integration` | `update_gemini_llm_integration` |
+| AWS Bedrock | `create_aws_bedrock_llm_integration` | `update_aws_bedrock_llm_integration` |
+| Custom | `create_custom_llm_integration` | `update_custom_llm_integration` |
+| Vertex AI | `create_vertex_ai_llm_integration` | `update_vertex_ai_llm_integration` |
+| NVIDIA NIM | `create_nvidia_nim_llm_integration` | `update_nvidia_nim_llm_integration` |
+| LiteLLM | `create_litellm_llm_integration` | `update_litellm_llm_integration` |
+| Fireworks | `create_fireworks_llm_integration` | `update_fireworks_llm_integration` |
+| Together AI | `create_together_ai_llm_integration` | `update_together_ai_llm_integration` |
+| DeepSeek | `create_deepseek_llm_integration` | `update_deepseek_llm_integration` |
+| TypeSafe AI | `create_typesafe_ai_llm_integration` | `update_typesafe_ai_llm_integration` |
+| Perplexity | `create_perplexity_llm_integration` | `update_perplexity_llm_integration` |
+| Cloudflare | `create_cloudflare_llm_integration` | `update_cloudflare_llm_integration` |
+
+To migrate a `create_llm` call, choose `create_<provider>_llm_integration` and
+pass the provider's config fields as keyword arguments.
+
+The SDK raises `arize.integrations.types.IntegrationValidationError`, a subclass
+of `ValueError`, for invalid provider inputs or empty updates before making a
+request. The message identifies the validation failure.
+
+For Bedrock and Custom, the helpers accept concrete auth models from
+`arize.integrations.types`, such as `CreateAwsBedrockDefaultAuth` and
+`CreateCustomOauth2ClientCredentialsAuth`. They also accept the generated
+`CreateAwsBedrockAuth` and `CreateCustomAuth` wrappers.
+For Custom, setting `auth` replaces the stored authentication. You can pass
+`api_key=None` alongside `auth` when switching from an API key to OAuth.
 
 ### Create a Decision Judge Integration
 
@@ -2306,31 +2514,22 @@ headers, or model list. Creating one returns `400` when that provider is not
 enabled for the account.
 
 ```python
-from arize.integrations.types import (
-    CreateCloudflareConfig,
-    CreatePerplexityConfig,
-    CreateTypeSafeAiConfig,
-)
-
-type_safe_ai = client.integrations.create_llm(
+type_safe_ai = client.integrations.create_typesafe_ai_llm_integration(
     name="my-type-safe-ai",
-    config=CreateTypeSafeAiConfig(provider="TYPE_SAFE_AI", api_key="<api-key>"),
+    api_key="<api-key>",
 )
-perplexity = client.integrations.create_llm(
+perplexity = client.integrations.create_perplexity_llm_integration(
     name="my-perplexity",
-    config=CreatePerplexityConfig(provider="PERPLEXITY", api_key="<api-key>"),
+    api_key="<api-key>",
 )
-cloudflare = client.integrations.create_llm(
+cloudflare = client.integrations.create_cloudflare_llm_integration(
     name="my-cloudflare",
-    config=CreateCloudflareConfig(
-        provider="CLOUDFLARE",
-        api_key="<cloudflare-api-token>",
-        account_id="<32-character-account-id>",
-    ),
+    api_key="<cloudflare-api-token>",
+    account_id="<32-character-account-id>",
 )
 
 # Rotate the key or move to another Cloudflare account. These keys cannot be cleared.
-client.integrations.update_llm(
+client.integrations.update_cloudflare_llm_integration(
     integration=cloudflare.id,
     api_key="<new-api-token>",
     account_id="<new-32-character-account-id>",
@@ -2363,20 +2562,23 @@ integration = client.integrations.create_agent(
 
 ### Update an Integration
 
-Only the fields you pass are sent; omitted fields are left unchanged. Use the method matching the integration's type (the provider/type is immutable). Nullable fields accept an explicit `None` to clear them.
+Use `update_<provider>_llm_integration` for an LLM integration and
+`update_agent` for an agent integration. Supply at least one field to change.
+Omitted fields retain their values. Pass `None` to clear an optional key for
+Custom or NVIDIA NIM, revert Anthropic or NVIDIA NIM to the default endpoint,
+or remove request headers from Custom, NVIDIA NIM, or LiteLLM. Supply a
+nonblank value when replacing a credential or a URL. An `auth` update for
+Bedrock or Custom replaces the stored authentication settings. To migrate an
+`update_llm` call, choose the helper that matches the stored provider. If you
+only have the integration ID or name, call `get` first and read
+`integration.config.actual_instance.provider` from the result. When resolving
+by name, pass `integration_type=IntegrationType.LLM` to `get`.
 
 ```python
-# Update an LLM integration (e.g. rotate the API key)
-integration = client.integrations.update_llm(
+# Rotate the key for an OpenAI integration.
+integration = client.integrations.update_openai_llm_integration(
     integration="<integration-id-or-name>",
-    space=..., # Optional, visibility filter
-    name=..., # Optional
-    api_key=..., # Optional, pass None to clear
-    function_calling_enabled=..., # Optional
-    # Provider-conditional fields are also accepted: base_url, headers,
-    # model_names, is_default_models_enabled, auth (AWS Bedrock),
-    # project_id, location, project_access_label (Vertex AI),
-    # account_id (Cloudflare).
+    api_key="<new-api-key>",
 )
 
 # Update an agent integration

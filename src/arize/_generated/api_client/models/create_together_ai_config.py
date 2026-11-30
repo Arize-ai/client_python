@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,7 @@ class CreateTogetherAiConfig(BaseModel):
     """ # noqa: E501
     is_function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Enable function/tool calling. Defaults to true.")
     provider: StrictStr = Field(description="Discriminator identifying the Together AI provider.")
-    api_key: StrictStr = Field(description="Together AI API key (write-only, never returned).")
+    api_key: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Together AI API key (write-only, never returned).")
     is_default_models_enabled: Optional[StrictBool] = Field(default=None, description="Enable Arize's default model catalog. Defaults to false.")
     model_names: Optional[List[StrictStr]] = Field(default=None, description="Custom model names to make available. Defaults to an empty list.")
     __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "api_key", "is_default_models_enabled", "model_names"]
@@ -38,6 +39,13 @@ class CreateTogetherAiConfig(BaseModel):
         """Validates the enum"""
         if value not in set(['TOGETHER_AI']):
             raise ValueError("must be one of enum values ('TOGETHER_AI')")
+        return value
+
+    @field_validator('api_key')
+    def api_key_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

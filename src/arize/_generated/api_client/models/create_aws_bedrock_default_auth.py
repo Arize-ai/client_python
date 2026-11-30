@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,9 +28,9 @@ class CreateAwsBedrockDefaultAuth(BaseModel):
     Create role-assumption auth. `role_arn` is required.
     """ # noqa: E501
     auth_type: StrictStr = Field(description="Discriminator identifying role-assumption auth.")
-    role_arn: StrictStr = Field(description="AWS IAM role ARN Arize assumes for cross-account access.")
+    role_arn: Annotated[str, Field(min_length=1, strict=True)] = Field(description="AWS IAM role ARN Arize assumes for cross-account access.")
     external_id: Optional[StrictStr] = Field(default=None, description="External ID on the assume-role policy. Defaults to not set.")
-    base_url: Optional[StrictStr] = Field(default=None, description="Custom Bedrock endpoint URL. Defaults to the provider default endpoint.")
+    base_url: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Custom Bedrock endpoint URL. Defaults to the provider default endpoint.")
     __properties: ClassVar[List[str]] = ["auth_type", "role_arn", "external_id", "base_url"]
 
     @field_validator('auth_type')
@@ -37,6 +38,23 @@ class CreateAwsBedrockDefaultAuth(BaseModel):
         """Validates the enum"""
         if value not in set(['DEFAULT']):
             raise ValueError("must be one of enum values ('DEFAULT')")
+        return value
+
+    @field_validator('role_arn')
+    def role_arn_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('base_url')
+    def base_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(

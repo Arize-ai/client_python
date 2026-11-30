@@ -204,8 +204,10 @@ Malformed IDs, incorrect field types, and a body that is not an object
 return `400`. Missing required values, unsupported comparison functions,
 unknown fields, and values outside the length limits return `422`.
 A dataset that does not exist or that the caller cannot read returns
-`404`. A dataset the caller can read but lacks permission to update
-returns `403`.
+`404`. To create or reuse a task, the caller needs permission to update
+the dataset and to read and create experiment evaluation tasks on that
+dataset. If any of these permissions is missing, the request returns
+`403`.
 
 **Valid example**
 ```json

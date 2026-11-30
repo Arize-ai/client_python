@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,11 +28,11 @@ class CreateCustomOauth2ClientCredentialsAuth(BaseModel):
     Create OAuth 2.0 client-credentials auth (RFC 6749 section 4.4). Arize exchanges these credentials at `token_url` for a short-lived bearer token on each request to the endpoint. Mutually exclusive with a static `api_key`: supplying this auth block clears any stored API key.
     """ # noqa: E501
     auth_type: StrictStr = Field(description="Discriminator identifying OAuth 2.0 client-credentials auth.")
-    token_url: StrictStr = Field(description="Token endpoint Arize exchanges the client credentials at (HTTPS; validated server-side and must resolve to a public address).")
-    client_id: StrictStr = Field(description="OAuth client ID. Not a secret, so it is returned on read. Must not contain a colon, which is ambiguous in HTTP Basic authentication.")
-    client_secret: StrictStr = Field(description="OAuth client secret (write-only, never returned).")
-    scopes: Optional[StrictStr] = Field(default=None, description="Space-separated scopes to request at the token endpoint. Defaults to not set.")
-    audience: Optional[StrictStr] = Field(default=None, description="Audience to request at the token endpoint, required by some authorization servers. Defaults to not set.")
+    token_url: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Token endpoint Arize exchanges the client credentials at (HTTPS; validated server-side and must resolve to a public address).")
+    client_id: Annotated[str, Field(min_length=1, strict=True)] = Field(description="OAuth client ID. Not a secret, so it is returned on read. Must not contain a colon, which is ambiguous in HTTP Basic authentication.")
+    client_secret: Annotated[str, Field(min_length=1, strict=True)] = Field(description="OAuth client secret (write-only, never returned).")
+    scopes: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Space-separated scopes to request at the token endpoint. Defaults to not set.")
+    audience: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Audience to request at the token endpoint, required by some authorization servers. Defaults to not set.")
     __properties: ClassVar[List[str]] = ["auth_type", "token_url", "client_id", "client_secret", "scopes", "audience"]
 
     @field_validator('auth_type')
@@ -39,6 +40,47 @@ class CreateCustomOauth2ClientCredentialsAuth(BaseModel):
         """Validates the enum"""
         if value not in set(['OAUTH2_CLIENT_CREDENTIALS']):
             raise ValueError("must be one of enum values ('OAUTH2_CLIENT_CREDENTIALS')")
+        return value
+
+    @field_validator('token_url')
+    def token_url_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('client_id')
+    def client_id_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('client_secret')
+    def client_secret_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('scopes')
+    def scopes_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
+        return value
+
+    @field_validator('audience')
+    def audience_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^\s*\S", value):
+            raise ValueError(r"must validate the regular expression /^\s*\S/")
         return value
 
     model_config = ConfigDict(
