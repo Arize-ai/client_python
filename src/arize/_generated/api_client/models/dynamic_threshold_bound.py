@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +29,7 @@ class DynamicThresholdBound(BaseModel):
     """
     DynamicThresholdBound
     """ # noqa: E501
-    operator: Optional[ThresholdOperator] = None
+    operator: Optional[Annotated[ThresholdOperator | StrictStr, Field(union_mode="left_to_right")]] = None
     multiplier: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The multiplier applied to the calculation (e.g. number of standard deviations) to derive this bound. ")
     __properties: ClassVar[List[str]] = ["operator", "multiplier"]
 

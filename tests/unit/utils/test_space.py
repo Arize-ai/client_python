@@ -924,6 +924,25 @@ class TestFindIntegrationId:
         ]
         assert providers == [None, "TYPE_SAFE_AI", "PERPLEXITY"]
 
+    def test_llm_resolves_azure_by_name(self) -> None:
+        empty = _make_paginated([])
+        empty.integrations = []
+        found = _make_paginated([])
+        found.integrations = [_wrapped_item("my-azure", "azure-id")]
+        mock_api = MagicMock()
+        mock_api.list_integrations.side_effect = (
+            lambda **query: found
+            if query.get("provider") == "AZURE_OPEN_AI"
+            and query.get("name") == "my-azure"
+            and query.get("space_id") == B64_ID
+            else empty
+        )
+
+        assert (
+            _find_integration_id(mock_api, "my-azure", "LLM", B64_ID)
+            == "azure-id"
+        )
+
     @pytest.mark.parametrize("status", [400, 422])
     def test_llm_fallback_rejected_by_older_server_raises_not_found(
         self, status: int
@@ -933,13 +952,13 @@ class TestFindIntegrationId:
         mock_api = MagicMock()
         mock_api.list_integrations.side_effect = [
             empty,
-            *(ApiException(status=status) for _ in range(3)),
+            *(ApiException(status=status) for _ in range(4)),
         ]
 
         with pytest.raises(NotFoundError, match="integration"):
             _find_integration_id(mock_api, "missing", "LLM", B64_ID)
 
-        assert mock_api.list_integrations.call_count == 4
+        assert mock_api.list_integrations.call_count == 5
 
     def test_agent_name_not_found_does_not_retry(self) -> None:
         resp = _make_paginated([])

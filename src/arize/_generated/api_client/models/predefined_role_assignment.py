@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -28,8 +30,8 @@ class PredefinedRoleAssignment(BaseModel):
     """
     A predefined space role assignment.
     """ # noqa: E501
-    type: Optional[SpaceRoleAssignmentType] = Field(default=None, description="Discriminator identifying this as a predefined role assignment. Must be `PREDEFINED`.")
-    name: Optional[UserSpaceRole] = None
+    type: Optional[Annotated[SpaceRoleAssignmentType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Discriminator identifying this as a predefined role assignment. Must be `PREDEFINED`.")
+    name: Optional[Annotated[UserSpaceRole | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["type", "name"]
 
     model_config = ConfigDict(

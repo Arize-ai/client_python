@@ -36,7 +36,7 @@ class TestLlmConfig(unittest.TestCase):
         if include_optional:
             return LlmConfig(
                 is_function_calling_enabled = True,
-                provider = 'CLOUDFLARE',
+                provider = 'AZURE_OPEN_AI',
                 has_api_key = True,
                 base_url = '',
                 is_default_models_enabled = True,
@@ -47,6 +47,16 @@ class TestLlmConfig(unittest.TestCase):
                 header_names = [
                     ''
                     ],
+                client_certificate = arize._generated.api_client.models.client_certificate.ClientCertificate(
+                    subject = '', 
+                    issuer = '', 
+                    serial_number = '', 
+                    fingerprint_sha256 = '', 
+                    valid_from = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'), 
+                    expires_at = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'), 
+                    apply_to_token_endpoint = True, 
+                    apply_to_model_endpoint = True, 
+                    has_private_key = True, ),
                 project_id = '',
                 location = '',
                 project_access_label = '',
@@ -55,7 +65,7 @@ class TestLlmConfig(unittest.TestCase):
         else:
             return LlmConfig(
                 is_function_calling_enabled = True,
-                provider = 'CLOUDFLARE',
+                provider = 'AZURE_OPEN_AI',
                 has_api_key = True,
                 base_url = '',
                 is_default_models_enabled = True,
@@ -66,6 +76,16 @@ class TestLlmConfig(unittest.TestCase):
                 header_names = [
                     ''
                     ],
+                client_certificate = arize._generated.api_client.models.client_certificate.ClientCertificate(
+                    subject = '', 
+                    issuer = '', 
+                    serial_number = '', 
+                    fingerprint_sha256 = '', 
+                    valid_from = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'), 
+                    expires_at = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'), 
+                    apply_to_token_endpoint = True, 
+                    apply_to_model_endpoint = True, 
+                    has_private_key = True, ),
                 project_id = '',
                 location = '',
                 project_access_label = '',

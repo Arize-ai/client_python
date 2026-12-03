@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -33,8 +34,8 @@ class AnnotationQueueRecord(BaseModel):
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the record")
     annotation_queue_id: Optional[StrictStr] = Field(default=None, description="The annotation queue this record belongs to")
-    source_type: Optional[AnnotationQueueSourceType] = None
-    granularity: Optional[RecordGranularity] = Field(default=None, description="The granularity of the record, if applicable.")
+    source_type: Optional[Annotated[AnnotationQueueSourceType | StrictStr, Field(union_mode="left_to_right")]] = None
+    granularity: Optional[Annotated[RecordGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The granularity of the record, if applicable.")
     data: Optional[Dict[str, Any]] = Field(default=None, description="Record data as flat key-value pairs containing span or dataset fields. Does not include annotation or evaluation columns.")
     annotations: Optional[List[Annotation]] = Field(default=None, description="Annotations on this record.")
     trace_annotations: Optional[List[Annotation]] = Field(default=None, description="Trace annotations on this record.")

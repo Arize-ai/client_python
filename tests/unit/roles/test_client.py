@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from unittest.mock import Mock, create_autospec, patch
 
 import pytest
@@ -105,24 +104,6 @@ class TestRolesClientList:
 
         assert result is expected
 
-    def test_list_emits_beta_prerelease_warning(
-        self,
-        roles_client: RolesClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        roles_client.list()
-
-        assert any(
-            "BETA" in record.message and "roles.list" in record.message
-            for record in caplog.records
-        )
-
 
 @pytest.mark.unit
 class TestRolesClientGet:
@@ -178,24 +159,6 @@ class TestRolesClientGet:
         result = roles_client.get(role=_ROLE_ID)
 
         assert result is expected
-
-    def test_get_emits_beta_prerelease_warning(
-        self,
-        roles_client: RolesClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        roles_client.get(role=_ROLE_ID)
-
-        assert any(
-            "BETA" in record.message and "roles.get" in record.message
-            for record in caplog.records
-        )
 
 
 @pytest.mark.unit

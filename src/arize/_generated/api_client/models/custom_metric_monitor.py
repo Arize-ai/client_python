@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -39,7 +40,7 @@ class CustomMetricMonitor(BaseModel):
     type: Optional[StrictStr] = Field(default=None, description="Identifies this monitor as a custom metric monitor.")
     project_id: Optional[StrictStr] = Field(default=None, description="The project that the monitor belongs to (base64 global ID). ")
     uri: Optional[StrictStr] = Field(default=None, description="The UI deep link to the monitor.")
-    status: Optional[MonitorStatus] = Field(default=None, description="Current evaluation state. Read-only.")
+    status: Optional[Annotated[MonitorStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Current evaluation state. Read-only.")
     threshold: Optional[ThresholdConfig] = None
     notifications_enabled: Optional[StrictBool] = Field(default=None, description="Whether notifications fire on a triggered transition.")
     manual_evaluation_enabled: Optional[StrictBool] = Field(default=None, description="Whether the monitor is evaluated manually rather than on the automatic cadence.")
@@ -56,7 +57,7 @@ class CustomMetricMonitor(BaseModel):
     latest_computed_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The most recently computed metric value. Omitted if it has never been evaluated.")
     notes: Optional[StrictStr] = Field(default=None, description="Free-form notes attached to the monitor. Omitted when unset.")
     custom_metric_id: Optional[StrictStr] = Field(default=None, description="The custom metric this monitor evaluates (base64 global ID).  ")
-    environment: Optional[MlMonitorEnvironment] = None
+    environment: Optional[Annotated[MlMonitorEnvironment | StrictStr, Field(union_mode="left_to_right")]] = None
     model_versions: Optional[List[StrictStr]] = Field(default=None, description="The model versions the metric is scoped to. An empty array means all model versions. ")
     positive_class_value: Optional[StrictStr] = Field(default=None, description="The positive class the custom metric is computed for. Omitted when unset.")
     __properties: ClassVar[List[str]] = ["id", "name", "type", "project_id", "uri", "status", "threshold", "notifications_enabled", "manual_evaluation_enabled", "created_by_user_id", "filters", "notification_configs", "created_at", "updated_at", "downtime", "scheduled_runtime", "evaluation_window_length_seconds", "delay_seconds", "evaluated_at", "latest_computed_value", "notes", "custom_metric_id", "environment", "model_versions", "positive_class_value"]

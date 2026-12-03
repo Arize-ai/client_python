@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -32,8 +33,8 @@ class RefreshApiKeyResponse(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the API key.")
     name: Optional[StrictStr] = Field(default=None, description="User-defined name for the API key.")
     description: Optional[StrictStr] = Field(default=None, description="Optional user-defined description for the API key.")
-    key_type: Optional[ApiKeyType] = None
-    status: Optional[ApiKeyStatus] = None
+    key_type: Optional[Annotated[ApiKeyType | StrictStr, Field(union_mode="left_to_right")]] = None
+    status: Optional[Annotated[ApiKeyStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     redacted_key: Optional[StrictStr] = Field(default=None, description="Redacted version of the key suitable for display (e.g., \"ak-abc...xyz\").")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp when the key was created.")
     expires_at: Optional[datetime] = Field(default=None, description="Optional timestamp when the key will expire.")

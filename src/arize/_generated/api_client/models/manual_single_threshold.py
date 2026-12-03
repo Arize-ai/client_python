@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -28,7 +29,7 @@ class ManualSingleThreshold(BaseModel):
     ManualSingleThreshold
     """ # noqa: E501
     type: Optional[StrictStr] = Field(default=None, description="Identifies this threshold as a single, manually-set value.")
-    operator: Optional[ThresholdOperator] = None
+    operator: Optional[Annotated[ThresholdOperator | StrictStr, Field(union_mode="left_to_right")]] = None
     value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The threshold value the computed metric is compared against.")
     __properties: ClassVar[List[str]] = ["type", "operator", "value"]
 

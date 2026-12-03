@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +28,7 @@ class CloudflareProviderMetadata(BaseModel):
     """
     Cloudflare provider metadata
     """ # noqa: E501
-    kind: Optional[CloudflareProviderMetadataKind] = None
+    kind: Optional[Annotated[CloudflareProviderMetadataKind | StrictStr, Field(union_mode="left_to_right")]] = None
     account_id: Optional[StrictStr] = Field(default=None, description="The 32-character Cloudflare account ID")
     __properties: ClassVar[List[str]] = ["kind", "account_id"]
 

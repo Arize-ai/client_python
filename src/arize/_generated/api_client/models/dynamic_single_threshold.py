@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -29,8 +30,8 @@ class DynamicSingleThreshold(BaseModel):
     DynamicSingleThreshold
     """ # noqa: E501
     type: Optional[StrictStr] = Field(default=None, description="Identifies this threshold as a single value derived from a statistical calculation.")
-    calculation: Optional[ThresholdCalculation] = None
-    operator: Optional[ThresholdOperator] = None
+    calculation: Optional[Annotated[ThresholdCalculation | StrictStr, Field(union_mode="left_to_right")]] = None
+    operator: Optional[Annotated[ThresholdOperator | StrictStr, Field(union_mode="left_to_right")]] = None
     multiplier: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The multiplier applied to the calculation (e.g. number of standard deviations) to derive the threshold. ")
     __properties: ClassVar[List[str]] = ["type", "calculation", "operator", "multiplier"]
 

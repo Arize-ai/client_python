@@ -1,14 +1,14 @@
 # DeleteSpansResponse
 
-Result of a DELETE /v2/spans request.  `deleted_span_ids` lists every span ID confirmed deleted. `not_deleted_span_ids` lists every requested span ID that was **not** deleted.  `completed` indicates whether the server fully processed all data for the request — **not** whether all spans were found and deleted. A span may appear in `not_deleted_span_ids` even when `completed` is `true` if it was not found in the system (never ingested or already deleted).  When `completed` is `true`, every requested ID appears in exactly one of `deleted_span_ids` or `not_deleted_span_ids`. No retry is needed.  When `completed` is `false`, the server could not fully process all data. Some IDs in `not_deleted_span_ids` may still be deletable — retry the original full request to resolve them. The delete is idempotent. 
+Result of a DELETE /v2/spans request.  `deleted_span_ids` lists every span ID confirmed deleted. `not_deleted_span_ids` lists every requested span ID without a confirmed deletion.  `completed` indicates whether the server fully processed all data for the request — **not** whether all spans were found and deleted. A span may appear in `not_deleted_span_ids` even when `completed` is `true` if it was not found in the system (never ingested or already deleted).  When `completed` is `true`, every requested ID appears in exactly one of `deleted_span_ids` or `not_deleted_span_ids`. No retry is needed.  When `completed` is `false`, the server could not fully process all data. Some spans may already have been deleted. The delete is idempotent. If you know when the spans started, retry with narrower time ranges. You can also try fewer IDs per request. To finish the original delete, cover all original IDs and the original time range across the smaller requests. 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**completed** | **bool** | &#x60;true&#x60; when the server fully processed all data for the request — both lists are complete and no retry is needed. &#x60;false&#x60; when processing could not fully complete; retry the original request. Note: &#x60;completed&#x60; reflects whether all data was processed, not whether all requested spans existed.  | 
+**completed** | **bool** | &#x60;true&#x60; when the server fully processed all data for the request — both lists are complete and no retry is needed. &#x60;false&#x60; when processing could not fully complete and you need to retry. Note: &#x60;completed&#x60; reflects whether all data was processed, not whether all requested spans existed.  | 
 **deleted_span_ids** | **List[str]** | Span IDs confirmed deleted in this request. | 
-**not_deleted_span_ids** | **List[str]** | Requested span IDs that were not deleted. When &#x60;completed&#x60; is &#x60;true&#x60;, these were not found in the system (never ingested or already deleted). When &#x60;completed&#x60; is &#x60;false&#x60;, some IDs may not have been reached — retry to resolve them.  | 
+**not_deleted_span_ids** | **List[str]** | Requested span IDs without a confirmed deletion. If &#x60;completed&#x60; is &#x60;true&#x60;, these IDs were not found. If &#x60;completed&#x60; is &#x60;false&#x60;, some of these spans may already have been deleted.  | 
 
 ## Example
 

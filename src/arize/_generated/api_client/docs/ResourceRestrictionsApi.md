@@ -17,6 +17,10 @@ Restrict a resource
 Mark a resource as restricted. Only space admins or users with the
 the correct permissions can perform this action. Idempotent.
 
+Returns `201` when the resource is newly restricted, or `200` with the
+existing restriction when the resource is already restricted. Restricting
+again does not change `created_at`.
+
 **Payload Requirements**
 - `resource_id`: The global ID for the resource.
 
@@ -32,7 +36,7 @@ the correct permissions can perform this action. Idempotent.
 ```json
 { "resource_id": "Not a valid global ID" }
 ```
-Returns 400 — only resources with the correct type are accepted
+Returns 400 — `resource_id` is not a valid ID
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
@@ -106,11 +110,11 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | A resource restriction record |  -  |
+**201** | A resource restriction record |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
-**422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -207,11 +211,12 @@ List active resource restrictions the authenticated user is permitted to manage.
 A restriction is returned only if the caller can manage it — i.e. an account/org admin
 (via admin escalation), a holder of the correct permissions in the parent resource
 or a holder of the correct permissions granted directly on the resource.
+Restrictions the caller cannot manage are left out of the list, not reported as `403`.
+A `403` means the caller cannot use the API at all: developer access is disabled for the
+account, or the caller lacks developer permission and is not an account admin.
 
-Results are paginated; use `limit` and `cursor` for subsequent pages. Because entries
-are authorization-filtered after a page is read, a page may contain fewer items than
-`limit` (or be empty) while `has_more` is still `true`. Clients MUST keep paging until
-`has_more` is `false` — do not stop on an empty page.
+Results are paginated; use `limit` and `cursor` for subsequent pages until `has_more`
+is `false`.
 
 Use the optional `resource_type` query param to filter to a single resource type.
 When omitted, restrictions of all supported types are returned in one merged list.
@@ -294,6 +299,7 @@ Name | Type | Description  | Notes
 **200** | A list of resource restriction records. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

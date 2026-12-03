@@ -21,7 +21,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing_extensions import Annotated
-from arize._generated.api_client.models.alignment_predicted_entity import AlignmentPredictedEntity
+from arize._generated.api_client.models.alignment_predicted_entity_sdk_response import AlignmentPredictedEntitySdkResponse
 from arize._generated.api_client.models.task_run_status import TaskRunStatus
 from typing import Optional, Set
 from typing_extensions import Self
@@ -36,8 +36,8 @@ class AlignmentRun(BaseModel):
     alignment_task_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the alignment task that defined what this run compared")
     evaluator_version_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the evaluator version whose labels were scored")
     dataset_version_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the dataset version the comparison ran over")
-    predicted_entity: Optional[AlignmentPredictedEntity] = Field(default=None, description="The experiment or dataset version that supplied the evaluator labels. Recorded when the run starts and retained if scoring fails. Null for older runs whose prediction source was not recorded. ")
-    status: Optional[TaskRunStatus] = Field(default=None, description="Status of the run. A run that could not be scored is returned with `FAILED` and a `failed_reason`; it is still a successfully created run, not a request error. ")
+    predicted_entity: Optional[AlignmentPredictedEntitySdkResponse] = Field(default=None, description="The experiment or dataset version that supplied the evaluator labels. Recorded when the run starts and retained if scoring fails. Null for older runs whose prediction source was not recorded. ")
+    status: Optional[Annotated[TaskRunStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Status of the run. A run that could not be scored is returned with `FAILED` and a `failed_reason`; it is still a successfully created run, not a request error. ")
     score: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, description="The fraction of comparable rows on which the evaluator's label and the human annotation agreed, from 0 to 1.  `null` means no row had both a judge label and a human annotation, so there was nothing to compare. `null` is not the same as `0`: `0` means rows were compared and none of them agreed. Treating `null` as `0` reports total disagreement where nothing was measured at all.  Always `null` when `status` is `FAILED`. ")
     comparable_row_count: Optional[Annotated[int, Field(strict=True, ge=0)]] = Field(default=None, description="How many rows had both a judge label and a human annotation. This is the denominator `score` was computed over, so a high `score` over a small `comparable_row_count` is not meaningful -- read the two together.  `null` when the count is unknown, which includes every `FAILED` run. A value of `0` pairs with a `null` `score`. ")
     failed_reason: Optional[StrictStr] = Field(default=None, description="Why the run failed, when `status` is `FAILED`. `null` otherwise.")
@@ -124,7 +124,7 @@ class AlignmentRun(BaseModel):
             "alignment_task_id": obj.get("alignment_task_id"),
             "evaluator_version_id": obj.get("evaluator_version_id"),
             "dataset_version_id": obj.get("dataset_version_id"),
-            "predicted_entity": AlignmentPredictedEntity.from_dict(obj["predicted_entity"]) if obj.get("predicted_entity") is not None else None,
+            "predicted_entity": AlignmentPredictedEntitySdkResponse.from_dict(obj["predicted_entity"]) if obj.get("predicted_entity") is not None else None,
             "status": obj.get("status"),
             "score": obj.get("score"),
             "comparable_row_count": obj.get("comparable_row_count"),

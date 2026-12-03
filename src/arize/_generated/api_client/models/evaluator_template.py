@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -33,8 +34,8 @@ class EvaluatorTemplate(BaseModel):
     template: Optional[StrictStr] = Field(default=None, description="The judge prompt. Variables are single-brace, f-string style (e.g. `{input}`, `{output}`, `{context}`) and are bound to real data by a task's column mappings when the evaluator runs.  This is the only prompt you need. To have the judge explain its label, set `include_explanations` on `POST /v2/evaluators`. The explanation request is added at run time, not by editing this prompt. ")
     rails: Optional[List[StrictStr]] = Field(default=None, description="The labels the judge is allowed to return, in the order the product displays them. ")
     classification_choices: Optional[Dict[str, Union[StrictFloat, StrictInt]]] = Field(default=None, description="Maps each label to its numeric score. Pass this through unchanged when creating an evaluator, since the labels must match those named in the template. ")
-    direction: Optional[OptimizationDirection] = Field(default=None, description="Whether a higher score is better (`MAXIMIZE`), worse (`MINIMIZE`), or neither (`NONE`). Controls how trends are rendered. Pass it through unchanged, since it must agree with `classification_choices`. If the two disagree, the product renders the trend backwards. ")
-    data_granularity: Optional[DataGranularity] = Field(default=None, description="The unit this template evaluates. `null` means span level, which is the default for most response-quality, RAG, and security templates. `SESSION` templates score a whole conversation and require spans that carry a session identifier. ")
+    direction: Optional[Annotated[OptimizationDirection | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Whether a higher score is better (`MAXIMIZE`), worse (`MINIMIZE`), or neither (`NONE`). Controls how trends are rendered. Pass it through unchanged, since it must agree with `classification_choices`. If the two disagree, the product renders the trend backwards. ")
+    data_granularity: Optional[Annotated[DataGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The unit this template evaluates. `null` means span level, which is the default for most response-quality, RAG, and security templates. `SESSION` templates score a whole conversation and require spans that carry a session identifier. ")
     __properties: ClassVar[List[str]] = ["column_name", "display_name", "template", "rails", "classification_choices", "direction", "data_granularity"]
 
     model_config = ConfigDict(

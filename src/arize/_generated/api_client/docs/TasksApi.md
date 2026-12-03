@@ -114,7 +114,7 @@ Creates a new task. Supported task types:
 | `TEMPLATE_EVALUATION` | `project_id` or `dataset_id` | Requires `evaluators`. Supports continuous operation. |
 | `CODE_EVALUATION` | `project_id` or `dataset_id` | Requires `evaluators`. Supports continuous operation. |
 | `RUN_EXPERIMENT` | `dataset_id` only | Requires `run_configuration`. Never continuous. |
-| `DECISION_JUDGE_EVALUATION` | `project_id` only | Requires Decision Judge `evaluators`. Span shape only. Supports continuous operation. |
+| `DECISION_JUDGE_EVALUATION` | `project_id` or `dataset_id` | Requires Decision Judge `evaluators`. Span shape only. Supports continuous operation on projects. |
 
 For `RUN_EXPERIMENT` tasks the run configuration is stored on the task.
 Each trigger (`POST /v2/tasks/{task_id}/trigger`) supplies per-run fields
@@ -124,7 +124,8 @@ Poll `GET /v2/task-runs/{run_id}` until `status` reaches a terminal state.
 **Payload Requirements (template_evaluation / code_evaluation)**
 - At least one evaluator is required.
 - Duplicate evaluator IDs are not allowed.
-- When `dataset_id` is provided, `experiment_ids` must contain at least one entry.
+- When `dataset_id` is provided, `experiment_ids` must contain at least one entry,
+  and each experiment must belong to that dataset. Otherwise the request returns 422.
 - `sampling_rate` and `is_continuous` are only supported on project-based tasks.
 - System-managed fields (`id`, `created_at`, `updated_at`) are rejected on input.
 - `evaluator_version_id` pins an evaluator to one version. Omit it (or send null)
@@ -139,7 +140,10 @@ Poll `GET /v2/task-runs/{run_id}` until `status` reaches a terminal state.
   evaluator kinds returns 400.
 
 **Payload Requirements (decision_judge_evaluation)**
-- `project_id` is required; `dataset_id` and `experiment_ids` return 422.
+- Exactly one of `project_id` or `dataset_id` is required. Dataset tasks
+  require at least one `experiment_id`, and each experiment must belong
+  to that dataset.
+- `sampling_rate` and `is_continuous` are only supported on project-based tasks.
 - Every evaluator must be a `DECISION_JUDGE` evaluator. A list that mixes
   Decision Judge and other evaluator kinds returns 400. A list with only
   other evaluator kinds returns 422, and a Decision Judge evaluator on any
@@ -244,7 +248,7 @@ configuration = arize._generated.api_client.Configuration(
 with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.TasksApi(api_client)
-    create_task_request = {"name":"Production Hallucination Check","type":"TEMPLATE_EVALUATION","project_id":"TW9kZWw6MTIzOmFCY0Q=","sampling_rate":1,"is_continuous":true,"query_filter":"metadata.environment = 'production'","evaluators":[{"evaluator_id":"RXZhbHVhdG9yOjEyOmFCY0Q=","column_mappings":{"input":"attributes.input.value","output":"attributes.output.value"}}]} # CreateTaskRequest | Body containing task creation parameters. The `type` field is the discriminator.  | `type` | Schema | |---|---| | `TEMPLATE_EVALUATION` | `CreateTemplateEvaluationTaskRequest` | | `CODE_EVALUATION` | `CreateCodeEvaluationTaskRequest` | | `RUN_EXPERIMENT` | `CreateRunExperimentTaskRequest` | | `DECISION_JUDGE_EVALUATION` | `CreateDecisionJudgeEvaluationTaskRequest` |  `RUN_EXPERIMENT` tasks do not run continuously — they must be triggered explicitly via `POST /v2/tasks/{task_id}/trigger` each time.  For `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks, exactly one of `project_id` or `dataset_id` must be provided. When `dataset_id` is provided, `experiment_ids` must contain at least one entry. `is_continuous` and `sampling_rate` are only supported for project-based tasks.  `DECISION_JUDGE_EVALUATION` tasks require `project_id` and accept only Decision Judge evaluators with the span shape. 
+    create_task_request = {"name":"Production Hallucination Check","type":"TEMPLATE_EVALUATION","project_id":"TW9kZWw6MTIzOmFCY0Q=","sampling_rate":1,"is_continuous":true,"query_filter":"metadata.environment = 'production'","evaluators":[{"evaluator_id":"RXZhbHVhdG9yOjEyOmFCY0Q=","column_mappings":{"input":"attributes.input.value","output":"attributes.output.value"}}]} # CreateTaskRequest | Body containing task creation parameters. The `type` field is the discriminator.  | `type` | Schema | |---|---| | `TEMPLATE_EVALUATION` | `CreateTemplateEvaluationTaskRequest` | | `CODE_EVALUATION` | `CreateCodeEvaluationTaskRequest` | | `RUN_EXPERIMENT` | `CreateRunExperimentTaskRequest` | | `DECISION_JUDGE_EVALUATION` | `CreateDecisionJudgeEvaluationTaskRequest` |  `RUN_EXPERIMENT` tasks do not run continuously — they must be triggered explicitly via `POST /v2/tasks/{task_id}/trigger` each time.  For `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks, exactly one of `project_id` or `dataset_id` must be provided. When `dataset_id` is provided, `experiment_ids` must contain at least one entry. `is_continuous` and `sampling_rate` are only supported for project-based tasks.  `DECISION_JUDGE_EVALUATION` tasks accept `project_id` or `dataset_id` with `experiment_ids`, and accept only Decision Judge evaluators with the span shape. 
 
     try:
         # Create task
@@ -262,7 +266,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **create_task_request** | [**CreateTaskRequest**](CreateTaskRequest.md)| Body containing task creation parameters. The &#x60;type&#x60; field is the discriminator.  | &#x60;type&#x60; | Schema | |---|---| | &#x60;TEMPLATE_EVALUATION&#x60; | &#x60;CreateTemplateEvaluationTaskRequest&#x60; | | &#x60;CODE_EVALUATION&#x60; | &#x60;CreateCodeEvaluationTaskRequest&#x60; | | &#x60;RUN_EXPERIMENT&#x60; | &#x60;CreateRunExperimentTaskRequest&#x60; | | &#x60;DECISION_JUDGE_EVALUATION&#x60; | &#x60;CreateDecisionJudgeEvaluationTaskRequest&#x60; |  &#x60;RUN_EXPERIMENT&#x60; tasks do not run continuously — they must be triggered explicitly via &#x60;POST /v2/tasks/{task_id}/trigger&#x60; each time.  For &#x60;TEMPLATE_EVALUATION&#x60; / &#x60;CODE_EVALUATION&#x60; tasks, exactly one of &#x60;project_id&#x60; or &#x60;dataset_id&#x60; must be provided. When &#x60;dataset_id&#x60; is provided, &#x60;experiment_ids&#x60; must contain at least one entry. &#x60;is_continuous&#x60; and &#x60;sampling_rate&#x60; are only supported for project-based tasks.  &#x60;DECISION_JUDGE_EVALUATION&#x60; tasks require &#x60;project_id&#x60; and accept only Decision Judge evaluators with the span shape.  | 
+ **create_task_request** | [**CreateTaskRequest**](CreateTaskRequest.md)| Body containing task creation parameters. The &#x60;type&#x60; field is the discriminator.  | &#x60;type&#x60; | Schema | |---|---| | &#x60;TEMPLATE_EVALUATION&#x60; | &#x60;CreateTemplateEvaluationTaskRequest&#x60; | | &#x60;CODE_EVALUATION&#x60; | &#x60;CreateCodeEvaluationTaskRequest&#x60; | | &#x60;RUN_EXPERIMENT&#x60; | &#x60;CreateRunExperimentTaskRequest&#x60; | | &#x60;DECISION_JUDGE_EVALUATION&#x60; | &#x60;CreateDecisionJudgeEvaluationTaskRequest&#x60; |  &#x60;RUN_EXPERIMENT&#x60; tasks do not run continuously — they must be triggered explicitly via &#x60;POST /v2/tasks/{task_id}/trigger&#x60; each time.  For &#x60;TEMPLATE_EVALUATION&#x60; / &#x60;CODE_EVALUATION&#x60; tasks, exactly one of &#x60;project_id&#x60; or &#x60;dataset_id&#x60; must be provided. When &#x60;dataset_id&#x60; is provided, &#x60;experiment_ids&#x60; must contain at least one entry. &#x60;is_continuous&#x60; and &#x60;sampling_rate&#x60; are only supported for project-based tasks.  &#x60;DECISION_JUDGE_EVALUATION&#x60; tasks accept &#x60;project_id&#x60; or &#x60;dataset_id&#x60; with &#x60;experiment_ids&#x60;, and accept only Decision Judge evaluators with the span shape.  | 
 
 ### Return type
 
@@ -757,8 +761,8 @@ terminal status (`completed`, `failed`, or `cancelled`).
 - Fields must match the task's type; sending inapplicable fields returns 400.
 - For `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks, all trigger fields are optional — an empty body uses server defaults.
 - For `RUN_EXPERIMENT` tasks, `experiment_name` is required.
-- For `DECISION_JUDGE_EVALUATION` tasks, `experiment_ids` returns 422, and the
-  request returns 403 when Decision Judge evaluators are not enabled for the account.
+- For `DECISION_JUDGE_EVALUATION` tasks, the request returns 403 when
+  Decision Judge evaluators are not enabled for the account.
 
 **For `RUN_EXPERIMENT` tasks**
 
@@ -774,11 +778,13 @@ return 400 if supplied.
 
 The response includes `experiment_id` once the experiment is provisioned.
 
-**For `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks**
+**For `TEMPLATE_EVALUATION` / `CODE_EVALUATION` / `DECISION_JUDGE_EVALUATION` tasks**
 
 Supply `data_start_time`, `data_end_time`, `max_spans`,
 `override_evaluations`, and/or `experiment_ids` as needed.
 `RUN_EXPERIMENT`-specific fields are not applicable for these task types.
+`experiment_ids` applies only to dataset-based tasks, and each experiment
+must belong to the task's dataset. Otherwise the request returns 422.
 
 **Valid example** (trigger a run_experiment run)
 ```json
@@ -891,6 +897,7 @@ Omitted fields are left unchanged.
 - At least one mutable field must be provided.
 - When `evaluators` is provided, the entire evaluator list is replaced.
 - `sampling_rate` and `is_continuous` are only applicable for project-based tasks.
+  Sending `sampling_rate` or `is_continuous: true` on a dataset-based task returns 422.
 - Fields not valid for the task's type return 400 (e.g. `run_configuration` on an evaluation task).
 - System-managed fields (`id`, `type`, `created_at`, `updated_at`) cannot be modified.
 - `evaluator_version_id` pins an evaluator to one version. Because `evaluators`

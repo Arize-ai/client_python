@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -32,7 +33,7 @@ class EvaluatorWithVersion(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the evaluator")
     name: Optional[StrictStr] = Field(default=None, description="The name of the evaluator")
     description: Optional[StrictStr] = Field(default=None, description="The description of the evaluator")
-    type: Optional[EvaluatorType] = None
+    type: Optional[Annotated[EvaluatorType | StrictStr, Field(union_mode="left_to_right")]] = None
     space_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the space the evaluator belongs to")
     created_at: Optional[datetime] = Field(default=None, description="When the evaluator was created")
     updated_at: Optional[datetime] = Field(default=None, description="When the evaluator was last updated")

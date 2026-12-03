@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -32,7 +33,7 @@ class Project(BaseModel):
     name: Optional[StrictStr] = Field(default=None, description="The project name")
     space_id: Optional[StrictStr] = Field(default=None, description="The space ID the project belongs to")
     created_at: Optional[datetime] = Field(default=None, description="When the project was created")
-    project_type: Optional[ProjectType] = Field(default=None, description="The project type for generative LLM projects. Null for projects that have not been assigned a type. ")
+    project_type: Optional[Annotated[ProjectType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The project type for generative LLM projects. Null for projects that have not been assigned a type. ")
     __properties: ClassVar[List[str]] = ["id", "name", "space_id", "created_at", "project_type"]
 
     model_config = ConfigDict(

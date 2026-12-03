@@ -40,7 +40,11 @@ from arize._generated.api_client.models.space_role_assignment import (
     SpaceRoleAssignment,
 )
 from arize._generated.api_client.models.user_space_role import UserSpaceRole
-from arize.utils.response import coerce_response_role
+from arize.utils.response import (
+    ResponseRole,
+    UnfamiliarPredefinedRole,
+    coerce_response_role,
+)
 
 
 class PredefinedSpaceRole(PredefinedRoleAssignmentRequest):
@@ -93,7 +97,7 @@ class SpaceMembership(BaseModel):
     id: str | None = None
     user_id: str | None = None
     space_id: str | None = None
-    role: _SpaceRoleField | None = None
+    role: ResponseRole[_SpaceRoleField] | None = None
 
     @field_validator("role", mode="before")
     @classmethod
@@ -118,5 +122,6 @@ __all__ = [
     "Space",
     "SpaceMembership",
     "SpaceRoleAssignment",
+    "UnfamiliarPredefinedRole",
     "UserSpaceRole",
 ]

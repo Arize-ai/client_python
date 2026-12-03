@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -32,7 +33,7 @@ class DecisionJudgeScoreQuestion(BaseModel):
     type: Optional[StrictStr] = Field(default=None, description="Discriminator identifying this as a score question. Always `SCORE` for this variant.")
     instructions: Optional[StrictStr] = Field(default=None, description="The full instruction the model answers. The question name is not sent to the model.")
     criteria: Optional[DecisionJudgeScoreCriteria] = None
-    direction: Optional[OptimizationDirection] = Field(default=None, description="Whether higher or lower levels are better.")
+    direction: Optional[Annotated[OptimizationDirection | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Whether higher or lower levels are better.")
     __properties: ClassVar[List[str]] = ["name", "type", "instructions", "criteria", "direction"]
 
     @field_validator('type')

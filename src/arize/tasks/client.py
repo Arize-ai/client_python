@@ -497,44 +497,23 @@ class TasksClient:
                 f"'evaluators' is required for '{task_type}' tasks."
             )
         if task_type == TaskType.DECISION_JUDGE_EVALUATION:
-            unsupported = [
-                k
-                for k, v in {
-                    "dataset": dataset,
-                    "experiment_ids": experiment_ids,
-                    "query_filters": query_filters,
-                }.items()
-                if v is not None
-            ]
-            if unsupported:
+            if query_filters is not None:
                 raise ValueError(
-                    "Decision Judge evaluation tasks run on project spans "
-                    f"only and do not support: {', '.join(unsupported)}."
+                    "Decision Judge evaluation tasks do not support: query_filters."
                 )
-            if not project:
+            if bool(project) == bool(dataset):
                 raise ValueError(
-                    "'project' is required for Decision Judge evaluation tasks."
+                    "Exactly one of 'project' or 'dataset' is required for "
+                    "Decision Judge evaluation tasks."
                 )
-            dj_inner = gen.CreateDecisionJudgeEvaluationTaskRequest(
-                name=name,
-                type=TaskType.DECISION_JUDGE_EVALUATION.value,
-                project_id=_find_project_id(
-                    api=self._projects_api,
-                    spaces_api=self._spaces_api,
-                    project=project,
-                    space=space,
-                ),
-                evaluators=[
-                    _to_span_evaluator_input(e, i)
-                    for i, e in enumerate(evaluators)
-                ],
-                sampling_rate=sampling_rate,
-                is_continuous=is_continuous,
-                query_filter=query_filter,
-            )
-            body = gen.CreateTaskRequest(actual_instance=dj_inner)
-            result = self._api.create_task(create_task_request=body)
-            return Task.model_validate(result, from_attributes=True)
+            if dataset and not experiment_ids:
+                raise ValueError(
+                    "'experiment_ids' is required when 'dataset' is provided."
+                )
+            if project and experiment_ids:
+                raise ValueError(
+                    "'experiment_ids' must be omitted when 'project' is provided."
+                )
         project_id = (
             _find_project_id(
                 api=self._projects_api,
@@ -555,6 +534,24 @@ class TasksClient:
             if dataset
             else None
         )
+        if task_type == TaskType.DECISION_JUDGE_EVALUATION:
+            dj_inner = gen.CreateDecisionJudgeEvaluationTaskRequest(
+                name=name,
+                type=TaskType.DECISION_JUDGE_EVALUATION.value,
+                project_id=project_id,
+                dataset_id=dataset_id,
+                experiment_ids=experiment_ids,
+                evaluators=[
+                    _to_span_evaluator_input(e, i)
+                    for i, e in enumerate(evaluators)
+                ],
+                sampling_rate=sampling_rate,
+                is_continuous=is_continuous,
+                query_filter=query_filter,
+            )
+            body = gen.CreateTaskRequest(actual_instance=dj_inner)
+            result = self._api.create_task(create_task_request=body)
+            return Task.model_validate(result, from_attributes=True)
         inner_cls = (
             gen.CreateTemplateEvaluationTaskRequest
             if task_type == TaskType.TEMPLATE_EVALUATION
@@ -676,22 +673,25 @@ class TasksClient:
         self,
         *,
         name: str,
-        project: str,
         evaluators: builtins.list[
             SpanEvaluatorInput | TaskEvaluatorInput | dict[str, Any]
         ],
+        project: str | None = None,
+        dataset: str | None = None,
+        experiment_ids: builtins.list[str] | None = None,
         space: str | None = None,
         sampling_rate: float | None = None,
         is_continuous: bool | None = None,
         query_filter: str | None = None,
     ) -> Task:
-        """Create a task that runs Decision Judge evaluators on project spans.
+        """Create a task that runs Decision Judge evaluators on spans or experiments.
 
         The task has the ``"DECISION_JUDGE_EVALUATION"`` type. Every evaluator
         must be a Decision Judge evaluator; the server returns 422 for any
         other evaluator type, and 403 when Decision Judge evaluators are not
-        enabled for the account. Datasets, experiments and the trace/session
-        shape are not supported.
+        enabled for the account. Exactly one of ``project`` or ``dataset`` is
+        required. Dataset tasks require at least one ``experiment_ids`` entry.
+        The trace/session shape is not supported.
 
         ``list()`` returns these tasks only when ``task_type`` is
         ``"DECISION_JUDGE_EVALUATION"``. ``get``, ``update``, ``delete``,
@@ -700,8 +700,12 @@ class TasksClient:
 
         Args:
             name: Task name (must be unique within the space).
-            project: Project name or identifier (base64) whose spans the
-                task evaluates.
+            project: Project name or identifier (base64) whose spans the task
+                evaluates. Mutually exclusive with ``dataset``.
+            dataset: Dataset name or identifier (base64) containing the
+                experiments to evaluate. Mutually exclusive with ``project``.
+            experiment_ids: Experiment identifiers (base64). Required for a
+                dataset task and omitted for a project task.
             evaluators: Decision Judge evaluators to attach (at least one).
                 Each entry is a
                 :class:`arize.tasks.types.SpanEvaluatorInput`, a span-shaped
@@ -738,7 +742,9 @@ class TasksClient:
                 for i, e in enumerate(evaluators)
             ],
             project=project,
+            dataset=dataset,
             space=space,
+            experiment_ids=experiment_ids,
             sampling_rate=sampling_rate,
             is_continuous=is_continuous,
             query_filter=query_filter,

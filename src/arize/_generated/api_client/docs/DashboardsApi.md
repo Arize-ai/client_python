@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**delete_dashboard_widget**](DashboardsApi.md#delete_dashboard_widget) | **DELETE** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Delete a dashboard widget
 [**get_dashboard**](DashboardsApi.md#get_dashboard) | **GET** /v2/dashboards/{dashboard_id} | Get a dashboard
 [**get_dashboard_widget**](DashboardsApi.md#get_dashboard_widget) | **GET** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Get a dashboard widget
+[**list_dashboard_tags**](DashboardsApi.md#list_dashboard_tags) | **GET** /v2/dashboards/{dashboard_id}/tags | List tags on a dashboard
 [**list_dashboard_widgets**](DashboardsApi.md#list_dashboard_widgets) | **GET** /v2/dashboards/{dashboard_id}/widgets | List dashboard widgets
 [**list_dashboards**](DashboardsApi.md#list_dashboards) | **GET** /v2/dashboards | List dashboards
 [**update_dashboard**](DashboardsApi.md#update_dashboard) | **PATCH** /v2/dashboards/{dashboard_id} | Update a dashboard
@@ -546,6 +547,102 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Returns one dashboard widget with its type-specific configuration. |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_dashboard_tags**
+> ListTagsResponse list_dashboard_tags(dashboard_id)
+
+List tags on a dashboard
+
+List the tags attached to a dashboard.
+
+Tags are shared within the space, so the same tag may appear on many
+resources. A dashboard with no tags returns an empty list rather than a
+404.
+
+Requires read access to the dashboard. A caller who cannot read it receives
+`404`, identical to the response for a dashboard that does not exist.
+
+Also requires permission to read tags on the dashboard. A caller who can read the
+dashboard but lacks that permission receives `403`.
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.list_tags_response import ListTagsResponse
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.DashboardsApi(api_client)
+    dashboard_id = 'RGFzaGJvYXJkOjEyMzQ1' # str | The Relay global ID of the dashboard.
+
+    try:
+        # List tags on a dashboard
+        api_response = api_instance.list_dashboard_tags(dashboard_id)
+        print("The response of DashboardsApi->list_dashboard_tags:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling DashboardsApi->list_dashboard_tags: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **dashboard_id** | **str**| The Relay global ID of the dashboard. | 
+
+### Return type
+
+[**ListTagsResponse**](ListTagsResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Returns the tags attached to the resource |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |

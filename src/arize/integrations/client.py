@@ -26,6 +26,8 @@ from arize.integrations.types import (
     CreateAwsBedrockConfig,
     CreateAwsBedrockDefaultAuth,
     CreateAwsBedrockProxyWithHeadersAuth,
+    CreateAzureOpenAiConfig,
+    CreateClientCertificateInput,
     CreateCloudflareConfig,
     CreateCustomAuth,
     CreateCustomConfig,
@@ -45,6 +47,7 @@ from arize.integrations.types import (
     IntegrationValidationError,
     ListIntegrationsResponse,
     LlmIntegrationProvider,
+    UpdateClientCertificateInput,
 )
 from arize.pre_releases import ReleaseStage, prerelease_endpoint
 from arize.utils.resolve import (
@@ -74,6 +77,7 @@ if TYPE_CHECKING:
 
 _CreateLlmProviderConfig = (
     CreateOpenAiConfig
+    | CreateAzureOpenAiConfig
     | CreateAnthropicConfig
     | CreateGeminiConfig
     | CreateAwsBedrockConfig
@@ -112,6 +116,9 @@ class _LlmProviderSpec:
 
 _LLM_PROVIDER_SPECS = {
     LlmIntegrationProvider.OPEN_AI: _LlmProviderSpec(CreateOpenAiConfig),
+    LlmIntegrationProvider.AZURE_OPEN_AI: _LlmProviderSpec(
+        CreateAzureOpenAiConfig, ("api_key", "headers")
+    ),
     LlmIntegrationProvider.ANTHROPIC: _LlmProviderSpec(
         CreateAnthropicConfig, ("base_url",)
     ),
@@ -120,7 +127,7 @@ _LLM_PROVIDER_SPECS = {
         CreateAwsBedrockConfig
     ),
     LlmIntegrationProvider.CUSTOM: _LlmProviderSpec(
-        CreateCustomConfig, ("api_key", "headers")
+        CreateCustomConfig, ("api_key", "headers", "client_certificate")
     ),
     LlmIntegrationProvider.VERTEX_AI: _LlmProviderSpec(CreateVertexAiConfig),
     LlmIntegrationProvider.NVIDIA_NIM: _LlmProviderSpec(
@@ -154,6 +161,7 @@ class _LlmConfigPatch(TypedDict, total=False):
     location: str | UNSET
     project_access_label: str | UNSET
     account_id: str | UNSET
+    client_certificate: UpdateClientCertificateInput | None | UNSET
 
 
 _P = ParamSpec("_P")
@@ -331,7 +339,7 @@ class IntegrationsClient:
     :class:`arize.config.SDKConfiguration`.
 
     Integrations are polymorphic: ``LLM`` integrations configure a model
-    provider (``OPEN_AI``, ``ANTHROPIC``, ``GEMINI``, ``AWS_BEDROCK``,
+    provider (``OPEN_AI``, ``AZURE_OPEN_AI``, ``ANTHROPIC``, ``GEMINI``, ``AWS_BEDROCK``,
     ``CUSTOM``, ``VERTEX_AI``, ``NVIDIA_NIM``, ``LITELLM``, ``FIREWORKS``,
     ``TOGETHER_AI``, ``DEEP_SEEK``, ``TYPE_SAFE_AI``, ``PERPLEXITY``, or
     ``CLOUDFLARE``),
@@ -375,10 +383,10 @@ class IntegrationsClient:
         are returned in descending creation order (most recently created
         first).
 
-        ``TYPE_SAFE_AI``, ``PERPLEXITY``, and ``CLOUDFLARE`` integrations are
-        used only by Decision Judge evaluators and are returned only when
-        *provider* names them; without *provider*, integrations of every other
-        provider are returned.
+        Pass ``LlmIntegrationProvider.AZURE_OPEN_AI`` as *provider* to list
+        Azure OpenAI integrations. The Decision Judge providers
+        (``TYPE_SAFE_AI``, ``PERPLEXITY``, and ``CLOUDFLARE``) also require
+        an explicit provider filter.
 
         Args:
             integration_type: Optional filter to a single integration type
@@ -476,6 +484,7 @@ class IntegrationsClient:
                 config,
                 (
                     CreateAwsBedrockConfig,
+                    CreateAzureOpenAiConfig,
                     CreateCustomConfig,
                     CreateNvidiaNimConfig,
                 ),
@@ -530,6 +539,53 @@ class IntegrationsClient:
             provider=LlmIntegrationProvider.OPEN_AI.value,
             api_key=api_key,
             is_function_calling_enabled=function_calling_enabled,
+        )
+        return self._create_llm(name=name, config=config, scopings=scopings)
+
+    def create_azure_openai_llm_integration(
+        self,
+        *,
+        name: str,
+        base_url: str,
+        api_key: str | None = None,
+        headers: dict[str, str] | None = None,
+        function_calling_enabled: bool | None = None,
+        is_default_models_enabled: bool | None = None,
+        model_names: builtins.list[str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> LlmIntegration:
+        """Create an Azure OpenAI LLM integration.
+
+        Enable the default model catalog or supply at least one Azure OpenAI
+        deployment name.
+
+        Args:
+            name: Integration name, unique per account and integration type.
+            base_url: Azure OpenAI endpoint URL, such as
+                ``https://my-resource.openai.azure.com``.
+            api_key: Optional API key.
+            headers: Additional request headers.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Azure OpenAI deployment names.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created LLM integration.
+
+        Raises:
+            IntegrationValidationError: If a provider input is invalid.
+            ApiException: If the REST API returns an error response.
+        """
+        config = _validate_llm_input(
+            CreateAzureOpenAiConfig,
+            provider=LlmIntegrationProvider.AZURE_OPEN_AI.value,
+            base_url=base_url,
+            api_key=api_key,
+            headers=headers,
+            is_function_calling_enabled=function_calling_enabled,
+            is_default_models_enabled=is_default_models_enabled,
+            model_names=model_names,
         )
         return self._create_llm(name=name, config=config, scopings=scopings)
 
@@ -645,6 +701,7 @@ class IntegrationsClient:
         function_calling_enabled: bool | None = None,
         is_default_models_enabled: bool | None = None,
         model_names: builtins.list[str] | None = None,
+        client_certificate: CreateClientCertificateInput | None = None,
         scopings: builtins.list[IntegrationScopingRequest] | None = None,
     ) -> LlmIntegration:
         """Create a custom LLM integration.
@@ -660,6 +717,9 @@ class IntegrationsClient:
             function_calling_enabled: Whether to enable function calling.
             is_default_models_enabled: Whether to enable the default model catalog.
             model_names: Custom model names.
+            client_certificate: TLS client certificate the endpoint requires
+                (mTLS). Rejected material raises an ``ApiException`` whose
+                body carries a ``code`` such as ``EXPIRED``.
             scopings: Visibility rules. Defaults to account-wide access.
 
         Returns:
@@ -686,6 +746,7 @@ class IntegrationsClient:
             is_function_calling_enabled=function_calling_enabled,
             is_default_models_enabled=is_default_models_enabled,
             model_names=model_names,
+            client_certificate=client_certificate,
         )
         return self._create_llm(name=name, config=config, scopings=scopings)
 
@@ -1155,6 +1216,62 @@ class IntegrationsClient:
             provider=LlmIntegrationProvider.OPEN_AI,
         )
 
+    def update_azure_openai_llm_integration(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        base_url: str | UNSET = _UNSET,
+        api_key: str | None | UNSET = _UNSET,
+        headers: dict[str, str] | None | UNSET = _UNSET,
+        function_calling_enabled: bool | UNSET = _UNSET,
+        is_default_models_enabled: bool | UNSET = _UNSET,
+        model_names: builtins.list[str] | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> LlmIntegration:
+        """Update an Azure OpenAI LLM integration.
+
+        Omitted fields retain their stored values. Re-enter or clear stored
+        credentials when changing the endpoint URL. The integration must retain
+        at least one model source after the update.
+
+        Args:
+            integration: ID or name of the Azure OpenAI integration.
+            space: Optional space ID or name for visibility when resolving a name.
+            name: New integration name.
+            base_url: Azure OpenAI endpoint URL. Required for older integrations
+                that have no URL.
+            api_key: Replacement API key. Pass None to clear.
+            headers: Replacement request headers. Pass None to clear.
+            function_calling_enabled: Whether to enable function calling.
+            is_default_models_enabled: Whether to enable the default model catalog.
+            model_names: Replacement list of Azure OpenAI deployment names.
+            scopings: Replacement visibility rules.
+
+        Returns:
+            The updated LLM integration.
+
+        Raises:
+            IntegrationValidationError: If no fields are supplied or a provider input is invalid.
+            ApiException: If the REST API rejects the update, including a provider mismatch.
+        """
+        return self._patch_llm(
+            integration=integration,
+            space=space,
+            name=name,
+            scopings=scopings,
+            config={
+                "base_url": base_url,
+                "api_key": api_key,
+                "headers": headers,
+                "is_function_calling_enabled": function_calling_enabled,
+                "is_default_models_enabled": is_default_models_enabled,
+                "model_names": model_names,
+            },
+            provider=LlmIntegrationProvider.AZURE_OPEN_AI,
+        )
+
     def update_anthropic_llm_integration(
         self,
         *,
@@ -1297,6 +1414,9 @@ class IntegrationsClient:
         function_calling_enabled: bool | UNSET = _UNSET,
         is_default_models_enabled: bool | UNSET = _UNSET,
         model_names: builtins.list[str] | UNSET = _UNSET,
+        client_certificate: UpdateClientCertificateInput
+        | None
+        | UNSET = _UNSET,
         scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
     ) -> LlmIntegration:
         """Update a custom LLM integration.
@@ -1316,6 +1436,10 @@ class IntegrationsClient:
             function_calling_enabled: Whether to enable function calling.
             is_default_models_enabled: Whether to enable the default model catalog.
             model_names: Replacement list of custom model names.
+            client_certificate: TLS client certificate for the endpoint
+                (mTLS). Omit ``certificate_pem`` and ``private_key_pem`` to
+                change only the scope flags. Pass None to delete the stored
+                certificate.
             scopings: Replacement visibility rules.
 
         Returns:
@@ -1338,6 +1462,7 @@ class IntegrationsClient:
                 "is_function_calling_enabled": function_calling_enabled,
                 "is_default_models_enabled": is_default_models_enabled,
                 "model_names": model_names,
+                "client_certificate": client_certificate,
             },
             provider=LlmIntegrationProvider.CUSTOM,
         )

@@ -29,7 +29,7 @@ class CustomCodeConfig(BaseModel):
     """
     CustomCodeConfig
     """ # noqa: E501
-    data_granularity: Optional[DataGranularity] = Field(default=None, description="Data granularity level for evaluation. When omitted or null, no granularity filter is applied (span-level evaluation is used by default on the server). ")
+    data_granularity: Optional[Annotated[DataGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Data granularity level for evaluation. When omitted or null, no granularity filter is applied (span-level evaluation is used by default on the server). ")
     query_filter: Optional[StrictStr] = Field(default=None, description="Optional filter query over the chosen data granularity. When omitted or null, no filter is applied. ")
     type: Optional[StrictStr] = Field(default=None, description="Discriminator identifying this as a custom (user-supplied Python) code evaluator")
     name: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="Eval column name. Must match ^[a-zA-Z0-9_\\s\\-&()]+$")

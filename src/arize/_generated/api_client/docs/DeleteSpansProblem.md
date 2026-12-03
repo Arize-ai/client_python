@@ -1,6 +1,6 @@
 # DeleteSpansProblem
 
-RFC 9457 Problem Details extended with span delete context. Returned when the request fails after partially completing, so the caller knows which IDs were already deleted and which still need to be retried. The delete operation is idempotent — retrying the original full request is safe. 
+RFC 9457 Problem Details extended with span delete context. Returned when the server cannot finish the request. The response lists confirmed deletions and IDs without confirmation. Retrying the original request is safe because the delete is idempotent. 
 
 ## Properties
 
@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **detail** | **str** | A human-readable explanation specific to this occurrence of the problem | [optional] 
 **instance** | **str** | A URI reference that identifies the specific occurrence of the problem | [optional] 
 **deleted_span_ids** | **List[str]** | Span IDs confirmed deleted before the failure occurred. Safe to include or omit on retry, as the delete operation is idempotent.  | [optional] 
-**not_deleted_span_ids** | **List[str]** | Span IDs that were not deleted before the failure occurred. Retry the original request to attempt deletion of these IDs.  | [optional] 
+**not_deleted_span_ids** | **List[str]** | Requested span IDs without a confirmed deletion. Some may already have been deleted. Retry the original request to finish processing.  | [optional] 
 
 ## Example
 

@@ -99,7 +99,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '201': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
@@ -173,7 +173,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '201': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
@@ -247,7 +247,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '201': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
@@ -897,7 +897,7 @@ class IntegrationsApi:
     def list_integrations(
         self,
         type: Annotated[Optional[IntegrationType], Field(description="Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.")] = None,
-        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.")] = None,
+        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.")] = None,
         space_id: Annotated[Optional[StrictStr], Field(description="Filter search results to a particular space ID")] = None,
         space_name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the space name. Narrows results to resources in spaces whose name contains the given string. If omitted, no space name filtering is applied and all resources are returned. ")] = None,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the resource name. Returns only resources whose name contains the given string. For example, `name=prod` matches \"production\", \"my-prod-dataset\", etc. If omitted, no name filtering is applied and all resources are returned. ")] = None,
@@ -918,11 +918,11 @@ class IntegrationsApi:
     ) -> ListIntegrationsResponse:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
-        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.
+        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.
         :type provider: LlmIntegrationProvider
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -993,7 +993,7 @@ class IntegrationsApi:
     def list_integrations_with_http_info(
         self,
         type: Annotated[Optional[IntegrationType], Field(description="Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.")] = None,
-        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.")] = None,
+        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.")] = None,
         space_id: Annotated[Optional[StrictStr], Field(description="Filter search results to a particular space ID")] = None,
         space_name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the space name. Narrows results to resources in spaces whose name contains the given string. If omitted, no space name filtering is applied and all resources are returned. ")] = None,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the resource name. Returns only resources whose name contains the given string. For example, `name=prod` matches \"production\", \"my-prod-dataset\", etc. If omitted, no name filtering is applied and all resources are returned. ")] = None,
@@ -1014,11 +1014,11 @@ class IntegrationsApi:
     ) -> ApiResponse[ListIntegrationsResponse]:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
-        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.
+        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.
         :type provider: LlmIntegrationProvider
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1089,7 +1089,7 @@ class IntegrationsApi:
     def list_integrations_without_preload_content(
         self,
         type: Annotated[Optional[IntegrationType], Field(description="Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.")] = None,
-        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.")] = None,
+        provider: Annotated[Optional[LlmIntegrationProvider], Field(description="Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.")] = None,
         space_id: Annotated[Optional[StrictStr], Field(description="Filter search results to a particular space ID")] = None,
         space_name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the space name. Narrows results to resources in spaces whose name contains the given string. If omitted, no space name filtering is applied and all resources are returned. ")] = None,
         name: Annotated[Optional[Annotated[str, Field(strict=True, max_length=255)]], Field(description="Case-insensitive substring filter on the resource name. Returns only resources whose name contains the given string. For example, `name=prod` matches \"production\", \"my-prod-dataset\", etc. If omitted, no name filtering is applied and all resources are returned. ")] = None,
@@ -1110,11 +1110,11 @@ class IntegrationsApi:
     ) -> RESTResponseType:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
-        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.
+        :param provider: Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.
         :type provider: LlmIntegrationProvider
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1333,7 +1333,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
@@ -1411,7 +1411,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
@@ -1489,7 +1489,7 @@ class IntegrationsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "Integration",
-            '400': "Problem",
+            '400': "IntegrationBadRequestProblem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",

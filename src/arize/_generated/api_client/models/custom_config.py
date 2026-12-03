@@ -18,14 +18,15 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
+from arize._generated.api_client.models.client_certificate import ClientCertificate
 from arize._generated.api_client.models.custom_auth import CustomAuth
 from typing import Optional, Set
 from typing_extensions import Self
 
 class CustomConfig(BaseModel):
     """
-    Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated.
+    Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated. `client_certificate` is the TLS client certificate presented to the endpoint, or null when none is configured.
     """ # noqa: E501
     is_function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Whether function/tool calling is enabled.")
     provider: Optional[StrictStr] = Field(default=None, description="Discriminator identifying a custom OpenAI-compatible endpoint.")
@@ -35,8 +36,9 @@ class CustomConfig(BaseModel):
     is_default_models_enabled: Optional[StrictBool] = Field(default=None, description="Whether Arize's default model catalog is enabled.")
     model_names: Optional[List[StrictStr]] = Field(default=None, description="Custom model names configured on this integration. Empty when none.")
     auth: Optional[CustomAuth] = None
+    client_certificate: Optional[ClientCertificate] = Field(default=None, description="TLS client certificate presented to the endpoint (mTLS). Null when none is configured.")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "has_api_key", "base_url", "header_names", "is_default_models_enabled", "model_names", "auth"]
+    __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "has_api_key", "base_url", "header_names", "is_default_models_enabled", "model_names", "auth", "client_certificate"]
 
     @field_validator('provider')
     def provider_validate_enum(cls, value):
@@ -91,10 +93,18 @@ class CustomConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of auth
         if self.auth:
             _dict['auth'] = self.auth.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of client_certificate
+        if self.client_certificate:
+            _dict['client_certificate'] = self.client_certificate.to_dict()
         # puts key-value pairs in additional_properties in the top level
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
                 _dict[_key] = _value
+
+        # set to None if client_certificate (nullable) is None
+        # and model_fields_set contains the field
+        if self.client_certificate is None and "client_certificate" in self.model_fields_set:
+            _dict['client_certificate'] = None
 
         return _dict
 
@@ -115,7 +125,8 @@ class CustomConfig(BaseModel):
             "header_names": obj.get("header_names"),
             "is_default_models_enabled": obj.get("is_default_models_enabled"),
             "model_names": obj.get("model_names"),
-            "auth": CustomAuth.from_dict(obj["auth"]) if obj.get("auth") is not None else None
+            "auth": CustomAuth.from_dict(obj["auth"]) if obj.get("auth") is not None else None,
+            "client_certificate": ClientCertificate.from_dict(obj["client_certificate"]) if obj.get("client_certificate") is not None else None
         }.items() if key in obj})
         # store additional fields in additional_properties
         for _key in obj.keys():

@@ -2044,8 +2044,6 @@ class TestTasksClientCreateDecisionJudgeEvaluationTask:
     @pytest.mark.parametrize(
         ("extra", "field"),
         [
-            ({"dataset": _DATASET_ID}, "dataset"),
-            ({"experiment_ids": ["exp-1"]}, "experiment_ids"),
             (
                 {
                     "query_filters": TaskQueryFilters(
@@ -2054,6 +2052,7 @@ class TestTasksClientCreateDecisionJudgeEvaluationTask:
                 },
                 "query_filters",
             ),
+            ({"experiment_ids": ["exp-1"]}, "experiment_ids"),
         ],
     )
     def test_generic_create_rejects_unsupported_fields(
@@ -2073,15 +2072,56 @@ class TestTasksClientCreateDecisionJudgeEvaluationTask:
             )
         mock_api.create_task.assert_not_called()
 
-    def test_generic_create_requires_project(
+    def test_generic_create_requires_one_target(
         self, tasks_client: TasksClient, mock_api: Mock
     ) -> None:
-        with pytest.raises(ValueError, match="'project' is required"):
+        with pytest.raises(ValueError, match="Exactly one"):
             tasks_client._create(
                 name="judge-task",
                 task_type=TaskType.DECISION_JUDGE_EVALUATION,
                 evaluators=[],
             )
+        mock_api.create_task.assert_not_called()
+
+    def test_sends_dataset_experiment_target(
+        self, tasks_client: TasksClient, mock_api: Mock
+    ) -> None:
+        tasks_client.create_decision_judge_evaluation_task(
+            name="judge-task",
+            dataset=_DATASET_ID,
+            experiment_ids=["exp-1", "exp-2"],
+            evaluators=[{"evaluator_id": "ev-1"}],
+        )
+
+        body = self._sent_body(mock_api)
+        assert body["dataset_id"] == _DATASET_ID
+        assert body["experiment_ids"] == ["exp-1", "exp-2"]
+        assert "project_id" not in body
+
+    def test_project_target_accepts_empty_experiment_ids(
+        self, tasks_client: TasksClient, mock_api: Mock
+    ) -> None:
+        tasks_client.create_decision_judge_evaluation_task(
+            name="judge-task",
+            project=_PROJECT_ID,
+            experiment_ids=[],
+            evaluators=[{"evaluator_id": "ev-1"}],
+        )
+
+        body = self._sent_body(mock_api)
+        assert body["project_id"] == _PROJECT_ID
+        assert "dataset_id" not in body
+
+    def test_dataset_target_requires_experiments(
+        self, tasks_client: TasksClient, mock_api: Mock
+    ) -> None:
+        with pytest.raises(ValueError, match="'experiment_ids' is required"):
+            tasks_client.create_decision_judge_evaluation_task(
+                name="judge-task",
+                dataset=_DATASET_ID,
+                evaluators=[{"evaluator_id": "ev-1"}],
+            )
+
         mock_api.create_task.assert_not_called()
 
     def test_list_filters_by_type(

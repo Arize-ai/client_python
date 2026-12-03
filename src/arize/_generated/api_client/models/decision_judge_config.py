@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -32,7 +33,7 @@ class DecisionJudgeConfig(BaseModel):
     model_name: Optional[StrictStr] = Field(default=None, description="The Decision Judge model the evaluator calls (e.g. `gpt-6-luna`).")
     state_template: Optional[StrictStr] = Field(default=None, description="Template of the state sent to the model, with `{variable}` placeholders filled from span attributes. ")
     questions: Optional[List[DecisionJudgeQuestion]] = Field(default=None, description="The questions, in the order they were defined.")
-    data_granularity: Optional[DataGranularity] = Field(default=None, description="Data granularity level. Always `SPAN`; Decision Judge evaluators run on spans only.")
+    data_granularity: Optional[Annotated[DataGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Data granularity level. Always `SPAN`; Decision Judge evaluators run on spans only.")
     __properties: ClassVar[List[str]] = ["ai_integration_id", "model_name", "state_template", "questions", "data_granularity"]
 
     model_config = ConfigDict(

@@ -69,6 +69,7 @@ __all__ = [
     "AiIntegrationScopingRequest",
     "AlignmentFunction",
     "AlignmentPredictedEntity",
+    "AlignmentPredictedEntitySdkResponse",
     "AlignmentPredictedEntityType",
     "AlignmentRun",
     "AlignmentTask",
@@ -114,6 +115,7 @@ __all__ = [
     "AwsProviderMetadata",
     "AwsProviderMetadataKind",
     "AwsProviderMetadataRequest",
+    "AzureOpenAiConfig",
     "AzureParams",
     "AzureParamsRequest",
     "BarChartPlotCreateRequest",
@@ -125,6 +127,8 @@ __all__ = [
     "CategoricalAnnotationConfig",
     "CategoricalAnnotationValue",
     "CategoricalAnnotationValueRequest",
+    "ClientCertificate",
+    "ClientCertificateErrorCode",
     "CloudflareConfig",
     "CloudflareProviderMetadata",
     "CloudflareProviderMetadataKind",
@@ -149,8 +153,10 @@ __all__ = [
     "CreateAwsBedrockConfig",
     "CreateAwsBedrockDefaultAuth",
     "CreateAwsBedrockProxyWithHeadersAuth",
+    "CreateAzureOpenAiConfig",
     "CreateBarChartWidgetRequest",
     "CreateCategoricalAnnotationConfigRequest",
+    "CreateClientCertificateInput",
     "CreateCloudflareConfig",
     "CreateCodeEvaluationTaskRequest",
     "CreateCodeEvaluatorVersionRequest",
@@ -340,6 +346,7 @@ __all__ = [
     "InsertDatasetExamplesRequest",
     "InsertExperimentRunsRequest",
     "Integration",
+    "IntegrationBadRequestProblem",
     "IntegrationNotificationConfig",
     "IntegrationNotificationConfigInput",
     "IntegrationScoping",
@@ -567,8 +574,12 @@ __all__ = [
     "UpdateAnnotationConfigRequest",
     "UpdateAnnotationQueueRequest",
     "UpdateBarChartWidgetRequest",
+    "UpdateBaselineConfigInput",
     "UpdateCategoricalAnnotationConfigRequest",
+    "UpdateClientCertificateInput",
     "UpdateContinuousAnnotationConfigRequest",
+    "UpdateCustomBaselineConfigInput",
+    "UpdateCustomBaselineWindowInput",
     "UpdateDashboardRequest",
     "UpdateDashboardWidgetRequest",
     "UpdateDatasetExampleInput",
@@ -579,12 +590,18 @@ __all__ = [
     "UpdateEvaluatorIntegrationRequest",
     "UpdateEvaluatorRequest",
     "UpdateExperimentChartWidgetRequest",
+    "UpdateFixedCustomBaselineWindowInput",
     "UpdateFreeformAnnotationConfigRequest",
     "UpdateIntegrationRequest",
     "UpdateLineChartWidgetRequest",
     "UpdateLlmAuth",
     "UpdateLlmConfig",
     "UpdateLlmIntegrationRequest",
+    "UpdateModelBaselineConfigInput",
+    "UpdateMonitorFilterDimensionInput",
+    "UpdateMonitorFilterInput",
+    "UpdateMonitorRequest",
+    "UpdateMovingCustomBaselineWindowInput",
     "UpdateOrganizationRequest",
     "UpdatePivotTableWidgetRequest",
     "UpdateProjectRequest",
@@ -690,6 +707,7 @@ from arize._generated.api_client.models.ai_integration_scoping import AiIntegrat
 from arize._generated.api_client.models.ai_integration_scoping_request import AiIntegrationScopingRequest as AiIntegrationScopingRequest
 from arize._generated.api_client.models.alignment_function import AlignmentFunction as AlignmentFunction
 from arize._generated.api_client.models.alignment_predicted_entity import AlignmentPredictedEntity as AlignmentPredictedEntity
+from arize._generated.api_client.models.alignment_predicted_entity_sdk_response import AlignmentPredictedEntitySdkResponse as AlignmentPredictedEntitySdkResponse
 from arize._generated.api_client.models.alignment_predicted_entity_type import AlignmentPredictedEntityType as AlignmentPredictedEntityType
 from arize._generated.api_client.models.alignment_run import AlignmentRun as AlignmentRun
 from arize._generated.api_client.models.alignment_task import AlignmentTask as AlignmentTask
@@ -735,6 +753,7 @@ from arize._generated.api_client.models.aws_bedrock_proxy_with_headers_auth impo
 from arize._generated.api_client.models.aws_provider_metadata import AwsProviderMetadata as AwsProviderMetadata
 from arize._generated.api_client.models.aws_provider_metadata_kind import AwsProviderMetadataKind as AwsProviderMetadataKind
 from arize._generated.api_client.models.aws_provider_metadata_request import AwsProviderMetadataRequest as AwsProviderMetadataRequest
+from arize._generated.api_client.models.azure_open_ai_config import AzureOpenAiConfig as AzureOpenAiConfig
 from arize._generated.api_client.models.azure_params import AzureParams as AzureParams
 from arize._generated.api_client.models.azure_params_request import AzureParamsRequest as AzureParamsRequest
 from arize._generated.api_client.models.bar_chart_plot_create_request import BarChartPlotCreateRequest as BarChartPlotCreateRequest
@@ -746,6 +765,8 @@ from arize._generated.api_client.models.bedrock_options_request import BedrockOp
 from arize._generated.api_client.models.categorical_annotation_config import CategoricalAnnotationConfig as CategoricalAnnotationConfig
 from arize._generated.api_client.models.categorical_annotation_value import CategoricalAnnotationValue as CategoricalAnnotationValue
 from arize._generated.api_client.models.categorical_annotation_value_request import CategoricalAnnotationValueRequest as CategoricalAnnotationValueRequest
+from arize._generated.api_client.models.client_certificate import ClientCertificate as ClientCertificate
+from arize._generated.api_client.models.client_certificate_error_code import ClientCertificateErrorCode as ClientCertificateErrorCode
 from arize._generated.api_client.models.cloudflare_config import CloudflareConfig as CloudflareConfig
 from arize._generated.api_client.models.cloudflare_provider_metadata import CloudflareProviderMetadata as CloudflareProviderMetadata
 from arize._generated.api_client.models.cloudflare_provider_metadata_kind import CloudflareProviderMetadataKind as CloudflareProviderMetadataKind
@@ -770,8 +791,10 @@ from arize._generated.api_client.models.create_aws_bedrock_bearer_token_auth imp
 from arize._generated.api_client.models.create_aws_bedrock_config import CreateAwsBedrockConfig as CreateAwsBedrockConfig
 from arize._generated.api_client.models.create_aws_bedrock_default_auth import CreateAwsBedrockDefaultAuth as CreateAwsBedrockDefaultAuth
 from arize._generated.api_client.models.create_aws_bedrock_proxy_with_headers_auth import CreateAwsBedrockProxyWithHeadersAuth as CreateAwsBedrockProxyWithHeadersAuth
+from arize._generated.api_client.models.create_azure_open_ai_config import CreateAzureOpenAiConfig as CreateAzureOpenAiConfig
 from arize._generated.api_client.models.create_bar_chart_widget_request import CreateBarChartWidgetRequest as CreateBarChartWidgetRequest
 from arize._generated.api_client.models.create_categorical_annotation_config_request import CreateCategoricalAnnotationConfigRequest as CreateCategoricalAnnotationConfigRequest
+from arize._generated.api_client.models.create_client_certificate_input import CreateClientCertificateInput as CreateClientCertificateInput
 from arize._generated.api_client.models.create_cloudflare_config import CreateCloudflareConfig as CreateCloudflareConfig
 from arize._generated.api_client.models.create_code_evaluation_task_request import CreateCodeEvaluationTaskRequest as CreateCodeEvaluationTaskRequest
 from arize._generated.api_client.models.create_code_evaluator_version_request import CreateCodeEvaluatorVersionRequest as CreateCodeEvaluatorVersionRequest
@@ -961,6 +984,7 @@ from arize._generated.api_client.models.input_variable_format import InputVariab
 from arize._generated.api_client.models.insert_dataset_examples_request import InsertDatasetExamplesRequest as InsertDatasetExamplesRequest
 from arize._generated.api_client.models.insert_experiment_runs_request import InsertExperimentRunsRequest as InsertExperimentRunsRequest
 from arize._generated.api_client.models.integration import Integration as Integration
+from arize._generated.api_client.models.integration_bad_request_problem import IntegrationBadRequestProblem as IntegrationBadRequestProblem
 from arize._generated.api_client.models.integration_notification_config import IntegrationNotificationConfig as IntegrationNotificationConfig
 from arize._generated.api_client.models.integration_notification_config_input import IntegrationNotificationConfigInput as IntegrationNotificationConfigInput
 from arize._generated.api_client.models.integration_scoping import IntegrationScoping as IntegrationScoping
@@ -1188,8 +1212,12 @@ from arize._generated.api_client.models.update_ai_integration_request import Upd
 from arize._generated.api_client.models.update_annotation_config_request import UpdateAnnotationConfigRequest as UpdateAnnotationConfigRequest
 from arize._generated.api_client.models.update_annotation_queue_request import UpdateAnnotationQueueRequest as UpdateAnnotationQueueRequest
 from arize._generated.api_client.models.update_bar_chart_widget_request import UpdateBarChartWidgetRequest as UpdateBarChartWidgetRequest
+from arize._generated.api_client.models.update_baseline_config_input import UpdateBaselineConfigInput as UpdateBaselineConfigInput
 from arize._generated.api_client.models.update_categorical_annotation_config_request import UpdateCategoricalAnnotationConfigRequest as UpdateCategoricalAnnotationConfigRequest
+from arize._generated.api_client.models.update_client_certificate_input import UpdateClientCertificateInput as UpdateClientCertificateInput
 from arize._generated.api_client.models.update_continuous_annotation_config_request import UpdateContinuousAnnotationConfigRequest as UpdateContinuousAnnotationConfigRequest
+from arize._generated.api_client.models.update_custom_baseline_config_input import UpdateCustomBaselineConfigInput as UpdateCustomBaselineConfigInput
+from arize._generated.api_client.models.update_custom_baseline_window_input import UpdateCustomBaselineWindowInput as UpdateCustomBaselineWindowInput
 from arize._generated.api_client.models.update_dashboard_request import UpdateDashboardRequest as UpdateDashboardRequest
 from arize._generated.api_client.models.update_dashboard_widget_request import UpdateDashboardWidgetRequest as UpdateDashboardWidgetRequest
 from arize._generated.api_client.models.update_dataset_example_input import UpdateDatasetExampleInput as UpdateDatasetExampleInput
@@ -1200,12 +1228,18 @@ from arize._generated.api_client.models.update_evaluator_integration_config_inpu
 from arize._generated.api_client.models.update_evaluator_integration_request import UpdateEvaluatorIntegrationRequest as UpdateEvaluatorIntegrationRequest
 from arize._generated.api_client.models.update_evaluator_request import UpdateEvaluatorRequest as UpdateEvaluatorRequest
 from arize._generated.api_client.models.update_experiment_chart_widget_request import UpdateExperimentChartWidgetRequest as UpdateExperimentChartWidgetRequest
+from arize._generated.api_client.models.update_fixed_custom_baseline_window_input import UpdateFixedCustomBaselineWindowInput as UpdateFixedCustomBaselineWindowInput
 from arize._generated.api_client.models.update_freeform_annotation_config_request import UpdateFreeformAnnotationConfigRequest as UpdateFreeformAnnotationConfigRequest
 from arize._generated.api_client.models.update_integration_request import UpdateIntegrationRequest as UpdateIntegrationRequest
 from arize._generated.api_client.models.update_line_chart_widget_request import UpdateLineChartWidgetRequest as UpdateLineChartWidgetRequest
 from arize._generated.api_client.models.update_llm_auth import UpdateLlmAuth as UpdateLlmAuth
 from arize._generated.api_client.models.update_llm_config import UpdateLlmConfig as UpdateLlmConfig
 from arize._generated.api_client.models.update_llm_integration_request import UpdateLlmIntegrationRequest as UpdateLlmIntegrationRequest
+from arize._generated.api_client.models.update_model_baseline_config_input import UpdateModelBaselineConfigInput as UpdateModelBaselineConfigInput
+from arize._generated.api_client.models.update_monitor_filter_dimension_input import UpdateMonitorFilterDimensionInput as UpdateMonitorFilterDimensionInput
+from arize._generated.api_client.models.update_monitor_filter_input import UpdateMonitorFilterInput as UpdateMonitorFilterInput
+from arize._generated.api_client.models.update_monitor_request import UpdateMonitorRequest as UpdateMonitorRequest
+from arize._generated.api_client.models.update_moving_custom_baseline_window_input import UpdateMovingCustomBaselineWindowInput as UpdateMovingCustomBaselineWindowInput
 from arize._generated.api_client.models.update_organization_request import UpdateOrganizationRequest as UpdateOrganizationRequest
 from arize._generated.api_client.models.update_pivot_table_widget_request import UpdatePivotTableWidgetRequest as UpdatePivotTableWidgetRequest
 from arize._generated.api_client.models.update_project_request import UpdateProjectRequest as UpdateProjectRequest

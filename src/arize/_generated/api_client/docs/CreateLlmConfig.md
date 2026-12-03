@@ -5,14 +5,15 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**is_function_calling_enabled** | **bool** | Enable function/tool calling. Defaults to true. | [optional] 
-**provider** | **str** | Discriminator identifying the Cloudflare provider. | 
-**api_key** | **str** | Cloudflare API token (write-only, never returned). | 
-**base_url** | **str** | LiteLLM endpoint URL requests are sent to (HTTPS). | 
+**is_function_calling_enabled** | **bool** | Enable function and tool calling. Defaults to true. | [optional] 
+**provider** | **str** | Discriminator identifying the Azure OpenAI provider. | 
+**api_key** | **str** | Azure OpenAI API key. Write-only and optional. | 
+**base_url** | **str** | Azure OpenAI endpoint URL, such as https://my-resource.openai.azure.com. | 
 **auth** | [**CreateCustomAuth**](CreateCustomAuth.md) |  | 
 **is_default_models_enabled** | **bool** | Enable Arize&#39;s default model catalog. Defaults to false. | [optional] 
-**model_names** | **List[str]** | Custom model names to make available. Defaults to an empty list. | [optional] 
-**headers** | **Dict[str, str]** | Custom request headers sent to the endpoint, as a name-to-value map. Write-only: values are never returned; names are exposed as &#x60;header_names&#x60; on read. Defaults to no headers. The serialized header map must not exceed 8,175 bytes. | [optional] 
+**model_names** | **List[str]** | Custom Azure OpenAI deployment names. Leading and trailing whitespace is trimmed. A name cannot be empty, &#x60;.&#x60;, or &#x60;..&#x60;. It cannot contain slashes, backslashes, &#x60;%&#x60;, &#x60;?&#x60;, &#x60;#&#x60;, ASCII spaces, or control characters. | [optional] 
+**headers** | **Dict[str, str]** | Additional request headers. Values are write-only. The serialized header map must not exceed 8,175 bytes. | [optional] 
+**client_certificate** | [**CreateClientCertificateInput**](CreateClientCertificateInput.md) | TLS client certificate to present to the endpoint (mTLS). Defaults to none. | [optional] 
 **project_id** | **str** | GCP project ID Arize accesses Vertex through. | 
 **location** | **str** | GCP region (e.g. us-central1). | 
 **project_access_label** | **str** | Label used to verify Arize&#39;s access to the GCP project. | 

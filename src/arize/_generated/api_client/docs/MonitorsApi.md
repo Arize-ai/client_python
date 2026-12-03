@@ -11,6 +11,7 @@ Method | HTTP request | Description
 [**list_monitor_tags**](MonitorsApi.md#list_monitor_tags) | **GET** /v2/monitors/{monitor_id}/tags | List tags on a monitor
 [**list_monitors**](MonitorsApi.md#list_monitors) | **GET** /v2/monitors | List monitors
 [**remove_monitor_tags**](MonitorsApi.md#remove_monitor_tags) | **DELETE** /v2/monitors/{monitor_id}/tags | Detach tags from a monitor
+[**update_monitor**](MonitorsApi.md#update_monitor) | **PATCH** /v2/monitors/{monitor_id} | Update a monitor
 
 
 # **add_monitor_tags**
@@ -30,6 +31,10 @@ Attach one or more existing tags to a monitor.
 
 Returns `200` with the monitor's complete tag list, not `201`: attaching
 an existing tag creates no new resource.
+
+Because the response lists every tag on the resource, the caller also needs
+permission to read tags on it. Without that permission the request fails
+with `403` and no tags are attached.
 
 **Valid example**
 ```json
@@ -507,6 +512,9 @@ resources. A monitor with no tags returns an empty list rather than a
 Requires read access to the monitor. A caller who cannot read it receives
 `404`, identical to the response for a monitor that does not exist.
 
+Also requires permission to read tags on the monitor. A caller who can read the
+monitor but lacks that permission receives `403`.
+
 <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
 
 
@@ -580,6 +588,7 @@ Name | Type | Description  | Notes
 **200** | Returns the tags attached to the resource |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
@@ -852,6 +861,181 @@ Name | Type | Description  | Notes
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **update_monitor**
+> Monitor update_monitor(monitor_id, update_monitor_request)
+
+Update a monitor
+
+Change a monitor's configuration in place, for any monitor type. Send
+only the fields to change. The response is the monitor after the
+change, in the shape `GET /v2/monitors/{monitor_id}` returns.
+
+**Payload Requirements**
+- At least one field. An omitted field keeps its stored value.
+- `null` clears `notes`, `downtime` and `scheduled_runtime`. A cleared
+  `scheduled_runtime` is the disabled schedule a new monitor gets.
+  `null` is rejected on every other field.
+- `notification_configs`, `filters` and `model_versions` replace the
+  stored lists, and `[]` removes every entry when a `GET` shows any.
+  `baseline_config` replaces the whole comparison dataset. In
+  `filters`, `model_versions` and `baseline_config`, a list or window
+  equal to the one a `GET` returns is not a change and keeps what is
+  stored. A changed list keeps each entry sent as a `GET` shows it as
+  stored and removes each stored filter it does not send, including one
+  a `GET` does not show.
+- A field sent with the value the monitor already has is not a change.
+  Sending back the updatable fields a `GET` returned changes none of
+  them and returns `200`. Remove the read-only fields first, such as
+  `id`, `status` and the `url` of each `WEBHOOK` entry in
+  `notification_configs`.
+- Each changed field must meet the rule documented on it, the same rule
+  `POST /v2/monitors` applies. Stored fields the request does not
+  change are not checked again, and neither are the entries and the
+  window of a changed list or comparison dataset that a `GET` shows.
+- `manual_evaluation_enabled: true` cannot be combined with an enabled
+  schedule or with downtime, whether stored or sent in the same
+  request, so clear them in the same request. Notes that use
+  `{{threshold2.*}}` variables require a range threshold, so a change
+  to a single threshold must also send `notes` without them.
+- `type`, `project_id`, `metric`, `dimension`, `environment`,
+  `custom_metric_id`, `positive_class_value` and
+  `metric_at_ranking_k_value` are fixed when the monitor is created and
+  are rejected. Unknown fields and system-managed fields (`id`,
+  `status`, `created_at` and so on) are rejected too.
+- `model_versions` is rejected on `TRACING` monitors, and
+  `baseline_config` on monitors without a comparison dataset.
+  `baseline_config` cannot switch between `MODEL_BASELINE` and
+  `CUSTOM_BASELINE`.
+- `INTEGRATION` and `WEBHOOK` destinations require a plan with alert
+  integrations and must belong to the project's organization. Turning
+  notifications back on for a monitor that has one also requires alert
+  integrations.
+- Monitors on Arize demo projects cannot be changed.
+
+A plan without monitors can still send `notifications_enabled: false`
+on its own to stop a monitor's notifications. Any other change returns
+`403`.
+
+Structural problems and fields that cannot be changed return `400`.
+Values that break a rule above, including a field that does not apply
+to the monitor and a change of `baseline_config.type`, return `422`. A monitor that does not
+exist, was deleted, or that the caller cannot read, by itself or
+through its project, returns `404`, as does a destination that does not
+exist or that the caller cannot read. A caller who can read the monitor
+but cannot update it gets `403`.
+
+A request changes nothing and returns `409` when the monitor's
+`updated_at` changed after the request read it. A change saved through
+this endpoint, the Arize app's monitor editor, or the model's monitor
+settings updates `updated_at`.
+A request that sends `notification_configs` also returns `409` when the
+monitor's destinations changed in that time, and one that sends
+`filters`, `model_versions` or `baseline_config` when its filters or
+comparison dataset did. A request that returned `409` can be sent
+again.
+
+**Valid example**
+```json
+{
+  "name": "Root span latency p95 (production)",
+  "threshold": { "type": "MANUAL_SINGLE", "operator": "GREATER_THAN", "value": 2500 },
+  "downtime": null
+}
+```
+
+**Invalid example** (a field fixed at creation, and `null` on a field
+that cannot be cleared)
+```json
+{
+  "metric": "COUNT",
+  "name": null
+}
+```
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.monitor import Monitor
+from arize._generated.api_client.models.update_monitor_request import UpdateMonitorRequest
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.MonitorsApi(api_client)
+    monitor_id = 'TW9uaXRvcjoxMjM=' # str | The unique monitor identifier (base64)
+    update_monitor_request = {"name":"Root span latency p95 (production)","threshold":{"type":"MANUAL_SINGLE","operator":"GREATER_THAN","value":2500}} # UpdateMonitorRequest | The monitor fields to change. Omitted fields keep their stored values.
+
+    try:
+        # Update a monitor
+        api_response = api_instance.update_monitor(monitor_id, update_monitor_request)
+        print("The response of MonitorsApi->update_monitor:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling MonitorsApi->update_monitor: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **monitor_id** | **str**| The unique monitor identifier (base64) | 
+ **update_monitor_request** | [**UpdateMonitorRequest**](UpdateMonitorRequest.md)| The monitor fields to change. Omitted fields keep their stored values. | 
+
+### Return type
+
+[**Monitor**](Monitor.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Returns a single monitor object |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
+**404** | Not found |  -  |
+**409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 

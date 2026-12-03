@@ -35,7 +35,11 @@ from arize._generated.api_client.models.organization_role import (
 from arize._generated.api_client.models.organization_role_assignment import (
     OrganizationRoleAssignment,
 )
-from arize.utils.response import coerce_response_role
+from arize.utils.response import (
+    ResponseRole,
+    UnfamiliarPredefinedRole,
+    coerce_response_role,
+)
 
 
 class PredefinedOrgRole(OrganizationPredefinedRoleAssignmentRequest):
@@ -88,7 +92,7 @@ class OrganizationMembership(BaseModel):
     id: str | None = None
     user_id: str | None = None
     organization_id: str | None = None
-    role: _OrgRoleField | None = None
+    role: ResponseRole[_OrgRoleField] | None = None
 
     @field_validator("role", mode="before")
     @classmethod
@@ -111,4 +115,5 @@ __all__ = [
     "OrganizationMembership",
     "OrganizationRole",
     "PredefinedOrgRole",
+    "UnfamiliarPredefinedRole",
 ]

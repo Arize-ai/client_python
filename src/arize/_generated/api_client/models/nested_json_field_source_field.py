@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -28,8 +29,8 @@ class NestedJsonFieldSourceField(BaseModel):
     """
     A nested field inside a JSON dataset column used by a widget.
     """ # noqa: E501
-    kind: Optional[WidgetSourceFieldKind] = Field(default=None, description="Identifies this source as a nested JSON field.")
-    data_type: Optional[WidgetSourceDataType] = Field(default=None, description="Data type of the selected nested field.")
+    kind: Optional[Annotated[WidgetSourceFieldKind | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Identifies this source as a nested JSON field.")
+    data_type: Optional[Annotated[WidgetSourceDataType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Data type of the selected nested field.")
     path: Optional[StrictStr] = Field(default=None, description="Saved path to the nested field.")
     __properties: ClassVar[List[str]] = ["kind", "data_type", "path"]
 

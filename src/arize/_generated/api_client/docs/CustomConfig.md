@@ -1,6 +1,6 @@
 # CustomConfig
 
-Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated.
+Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated. `client_certificate` is the TLS client certificate presented to the endpoint, or null when none is configured.
 
 ## Properties
 
@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **is_default_models_enabled** | **bool** | Whether Arize&#39;s default model catalog is enabled. | 
 **model_names** | **List[str]** | Custom model names configured on this integration. Empty when none. | 
 **auth** | [**CustomAuth**](CustomAuth.md) |  | 
+**client_certificate** | [**ClientCertificate**](ClientCertificate.md) | TLS client certificate presented to the endpoint (mTLS). Null when none is configured. | 
 
 ## Example
 

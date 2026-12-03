@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,7 +32,7 @@ class AuditLog(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="A universally unique identifier (base64-encoded opaque string).")
     user_id: Optional[StrictStr] = Field(default=None, description="A universally unique identifier (base64-encoded opaque string).")
     ip: Optional[StrictStr] = Field(default=None, description="The IP address from which the request originated.")
-    operation_type: Optional[AuditLogOperationType] = None
+    operation_type: Optional[Annotated[AuditLogOperationType | StrictStr, Field(union_mode="left_to_right")]] = None
     operation_name: Optional[StrictStr] = Field(default=None, description="The name of the GraphQL operation or REST endpoint.")
     operation_text: Optional[StrictStr] = Field(default=None, description="The full text of the operation (query or mutation body, or REST request body).")
     variables: Optional[StrictStr] = Field(default=None, description="JSON-serialized variables passed with the operation.")

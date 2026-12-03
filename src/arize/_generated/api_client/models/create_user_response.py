@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,9 +36,9 @@ class CreateUserResponse(BaseModel):
     email: Optional[StrictStr] = Field(default=None, description="Email address of the user")
     role: Optional[UserRoleAssignment] = None
     created_at: Optional[datetime] = Field(default=None, description="Timestamp for when the user or invitation was created")
-    status: Optional[UserStatus] = None
+    status: Optional[Annotated[UserStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     is_developer: Optional[StrictBool] = Field(default=None, description="Whether the user has developer permissions (can use the Arize API)")
-    invite_mode: Optional[InviteMode] = Field(default=None, description="The invite mode used when the user was created.")
+    invite_mode: Optional[Annotated[InviteMode | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The invite mode used when the user was created.")
     temporary_password: Optional[SecretStr] = Field(default=None, description="Temporary password issued when `invite_mode` is `TEMPORARY_PASSWORD`. Only present in the `POST /v2/users` 201 Created response.  **Security notice:** this value is returned in the JSON response body (not out-of-band). Callers must treat it as a secret: avoid logging the full response, ensure transport is TLS-only, and instruct the user to change the password on first login. ")
     __properties: ClassVar[List[str]] = ["id", "name", "email", "role", "created_at", "status", "is_developer", "invite_mode", "temporary_password"]
 

@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +28,7 @@ class CustomUserRoleAssignment(BaseModel):
     """
     A custom RBAC role assignment.
     """ # noqa: E501
-    type: Optional[UserRoleAssignmentType] = Field(default=None, description="Discriminator identifying this as a custom role assignment. Must be `CUSTOM`.")
+    type: Optional[Annotated[UserRoleAssignmentType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Discriminator identifying this as a custom role assignment. Must be `CUSTOM`.")
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier of the custom RBAC role.")
     name: Optional[StrictStr] = Field(default=None, description="Human-readable name of the custom role. Returned in responses only; ignored on input. ")
     __properties: ClassVar[List[str]] = ["type", "id", "name"]

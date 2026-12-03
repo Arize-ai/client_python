@@ -36,17 +36,23 @@ class TestCreateLlmConfig(unittest.TestCase):
         if include_optional:
             return CreateLlmConfig(
                 is_function_calling_enabled = True,
-                provider = 'CLOUDFLARE',
+                provider = 'AZURE_OPEN_AI',
                 api_key = '              Q0',
                 base_url = '              Q0',
                 auth = arize._generated.api_client.models.create_custom_auth.CreateCustomAuth(),
                 is_default_models_enabled = True,
                 model_names = [
-                    ''
+                    '              Q0'
                     ],
                 headers = {
                     'key' : ''
                     },
+                client_certificate = arize._generated.api_client.models.create_client_certificate_input.CreateClientCertificateInput(
+                    certificate_pem = '', 
+                    private_key_pem = '', 
+                    private_key_passphrase = '', 
+                    apply_to_token_endpoint = True, 
+                    apply_to_model_endpoint = True, ),
                 project_id = '              Q0',
                 location = '              Q0',
                 project_access_label = '              Q0',
@@ -54,7 +60,7 @@ class TestCreateLlmConfig(unittest.TestCase):
             )
         else:
             return CreateLlmConfig(
-                provider = 'CLOUDFLARE',
+                provider = 'AZURE_OPEN_AI',
                 api_key = '              Q0',
                 base_url = '              Q0',
                 auth = arize._generated.api_client.models.create_custom_auth.CreateCustomAuth(),

@@ -1,6 +1,6 @@
 # TaskType
 
-The task type. - TEMPLATE_EVALUATION - An LLM template-based evaluation task. - CODE_EVALUATION - A code-based evaluation task. - RUN_EXPERIMENT - A task that runs experiments. - DECISION_JUDGE_EVALUATION - A task that runs Decision Judge evaluators on   the spans of a project. `GET /v2/tasks` returns these tasks only when   `type=DECISION_JUDGE_EVALUATION` is passed. 
+The task type. - TEMPLATE_EVALUATION - An LLM template-based evaluation task. - CODE_EVALUATION - A code-based evaluation task. - RUN_EXPERIMENT - A task that runs experiments. - DECISION_JUDGE_EVALUATION - A task that runs Decision Judge evaluators on   the spans of a project or on the experiments of a dataset.   `GET /v2/tasks` returns these tasks only when   `type=DECISION_JUDGE_EVALUATION` is passed. 
 
 ## Enum
 

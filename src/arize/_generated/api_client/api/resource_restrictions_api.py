@@ -61,7 +61,7 @@ class ResourceRestrictionsApi:
     ) -> ResourceRestriction:
         """Restrict a resource
 
-        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — only resources with the correct type are accepted  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  Returns `201` when the resource is newly restricted, or `200` with the existing restriction when the resource is already restricted. Restricting again does not change `created_at`.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — `resource_id` is not a valid ID  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param create_resource_restriction_request: Body containing resource restriction creation parameters. (required)
         :type create_resource_restriction_request: CreateResourceRestrictionRequest
@@ -97,11 +97,11 @@ class ResourceRestrictionsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ResourceRestriction",
+            '201': "ResourceRestriction",
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
-            '422': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(
@@ -134,7 +134,7 @@ class ResourceRestrictionsApi:
     ) -> ApiResponse[ResourceRestriction]:
         """Restrict a resource
 
-        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — only resources with the correct type are accepted  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  Returns `201` when the resource is newly restricted, or `200` with the existing restriction when the resource is already restricted. Restricting again does not change `created_at`.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — `resource_id` is not a valid ID  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param create_resource_restriction_request: Body containing resource restriction creation parameters. (required)
         :type create_resource_restriction_request: CreateResourceRestrictionRequest
@@ -170,11 +170,11 @@ class ResourceRestrictionsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ResourceRestriction",
+            '201': "ResourceRestriction",
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
-            '422': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(
@@ -207,7 +207,7 @@ class ResourceRestrictionsApi:
     ) -> RESTResponseType:
         """Restrict a resource
 
-        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — only resources with the correct type are accepted  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Mark a resource as restricted. Only space admins or users with the the correct permissions can perform this action. Idempotent.  Returns `201` when the resource is newly restricted, or `200` with the existing restriction when the resource is already restricted. Restricting again does not change `created_at`.  **Payload Requirements** - `resource_id`: The global ID for the resource.  **Valid examples** ```json { \"resource_id\": \"TW9kZWw6MTIxOmFCY0Q=\" } ``` ```json { \"resource_id\": \"RGFzaGJvYXJkOjQ1NjphQmNE\" } ```  **Invalid example** ```json { \"resource_id\": \"Not a valid global ID\" } ``` Returns 400 — `resource_id` is not a valid ID  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param create_resource_restriction_request: Body containing resource restriction creation parameters. (required)
         :type create_resource_restriction_request: CreateResourceRestrictionRequest
@@ -243,11 +243,11 @@ class ResourceRestrictionsApi:
 
         _response_types_map: Dict[str, Optional[str]] = {
             '200': "ResourceRestriction",
+            '201': "ResourceRestriction",
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
             '404': "Problem",
-            '422': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(
@@ -632,7 +632,7 @@ class ResourceRestrictionsApi:
     ) -> ListResourceRestrictionsResponse:
         """List resource restrictions the caller is permitted to manage.
 
-        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource.  Results are paginated; use `limit` and `cursor` for subsequent pages. Because entries are authorization-filtered after a page is read, a page may contain fewer items than `limit` (or be empty) while `has_more` is still `true`. Clients MUST keep paging until `has_more` is `false` — do not stop on an empty page.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource. Restrictions the caller cannot manage are left out of the list, not reported as `403`. A `403` means the caller cannot use the API at all: developer access is disabled for the account, or the caller lacks developer permission and is not an account admin.  Results are paginated; use `limit` and `cursor` for subsequent pages until `has_more` is `false`.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param resource_type: Filter restrictions to a single resource type. - `PROJECT` — Return only restricted projects. - `DASHBOARD` — Return only restricted dashboards. - `PROMPT` — Return only restricted prompts.  When not specified, restrictions of all supported types are returned in one merged list. 
         :type resource_type: ResourceRestrictionType
@@ -676,6 +676,7 @@ class ResourceRestrictionsApi:
             '200': "ListResourceRestrictionsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(
@@ -710,7 +711,7 @@ class ResourceRestrictionsApi:
     ) -> ApiResponse[ListResourceRestrictionsResponse]:
         """List resource restrictions the caller is permitted to manage.
 
-        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource.  Results are paginated; use `limit` and `cursor` for subsequent pages. Because entries are authorization-filtered after a page is read, a page may contain fewer items than `limit` (or be empty) while `has_more` is still `true`. Clients MUST keep paging until `has_more` is `false` — do not stop on an empty page.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource. Restrictions the caller cannot manage are left out of the list, not reported as `403`. A `403` means the caller cannot use the API at all: developer access is disabled for the account, or the caller lacks developer permission and is not an account admin.  Results are paginated; use `limit` and `cursor` for subsequent pages until `has_more` is `false`.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param resource_type: Filter restrictions to a single resource type. - `PROJECT` — Return only restricted projects. - `DASHBOARD` — Return only restricted dashboards. - `PROMPT` — Return only restricted prompts.  When not specified, restrictions of all supported types are returned in one merged list. 
         :type resource_type: ResourceRestrictionType
@@ -754,6 +755,7 @@ class ResourceRestrictionsApi:
             '200': "ListResourceRestrictionsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(
@@ -788,7 +790,7 @@ class ResourceRestrictionsApi:
     ) -> RESTResponseType:
         """List resource restrictions the caller is permitted to manage.
 
-        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource.  Results are paginated; use `limit` and `cursor` for subsequent pages. Because entries are authorization-filtered after a page is read, a page may contain fewer items than `limit` (or be empty) while `has_more` is still `true`. Clients MUST keep paging until `has_more` is `false` — do not stop on an empty page.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List active resource restrictions the authenticated user is permitted to manage. A restriction is returned only if the caller can manage it — i.e. an account/org admin (via admin escalation), a holder of the correct permissions in the parent resource or a holder of the correct permissions granted directly on the resource. Restrictions the caller cannot manage are left out of the list, not reported as `403`. A `403` means the caller cannot use the API at all: developer access is disabled for the account, or the caller lacks developer permission and is not an account admin.  Results are paginated; use `limit` and `cursor` for subsequent pages until `has_more` is `false`.  Use the optional `resource_type` query param to filter to a single resource type. When omitted, restrictions of all supported types are returned in one merged list.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param resource_type: Filter restrictions to a single resource type. - `PROJECT` — Return only restricted projects. - `DASHBOARD` — Return only restricted dashboards. - `PROMPT` — Return only restricted prompts.  When not specified, restrictions of all supported types are returned in one merged list. 
         :type resource_type: ResourceRestrictionType
@@ -832,6 +834,7 @@ class ResourceRestrictionsApi:
             '200': "ListResourceRestrictionsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '429': "Problem",
         }
         response_data = self.api_client.call_api(

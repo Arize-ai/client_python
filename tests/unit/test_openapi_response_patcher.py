@@ -60,6 +60,109 @@ def test_changed_generator_template_fails(patcher, generated_source) -> None:
 
 
 @pytest.mark.unit
+def test_response_enum_coverage_guard(patcher) -> None:
+    """Rewriting fails if the named enum or field is absent from the output."""
+    rewrite = patcher["widen_response_enums"]
+    expected = {"permissions": {"Permission"}}
+    source = (
+        "from __future__ import annotations\n\n"
+        "class Role:\n"
+        "    permissions: Optional[List[Permission]] = None\n"
+    )
+    updated = rewrite(source, expected, "Role")
+    assert "from typing import Annotated" in updated
+    assert (
+        'Annotated[Permission | StrictStr, Field(union_mode="left_to_right")]'
+        in updated
+    )
+    with pytest.raises(RuntimeError, match="Unexpected enum annotation"):
+        rewrite(
+            source.replace("List[Permission]", "List[str]"), expected, "Role"
+        )
+    with pytest.raises(RuntimeError, match="Unpatched response enum fields"):
+        rewrite(source.replace("permissions:", "other:"), expected, "Role")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"properties": {"kind": {"enum": ["ONE", "TWO"]}}},
+        {"properties": {"kind": {"allOf": [{"enum": ["ONE", "TWO"]}]}}},
+        {
+            "oneOf": [
+                {"properties": {"kind": {"$ref": "#/components/schemas/Kind"}}}
+            ]
+        },
+        {
+            "anyOf": [
+                {"properties": {"kind": {"$ref": "#/components/schemas/Kind"}}}
+            ]
+        },
+    ],
+)
+def test_unclassified_response_enums_fail_generation(patcher, schema) -> None:
+    with pytest.raises(RuntimeError, match=r"Unsupported .*enum in Example"):
+        patcher["response_enum_fields"]({}, schema, {"Kind"}, "Example")
+
+
+@pytest.mark.unit
+def test_response_enum_discovery_preserves_discriminator(patcher) -> None:
+    schema = {
+        "properties": {
+            "type": {"enum": ["PREDEFINED"]},
+            "kind": {"allOf": [{"$ref": "#/components/schemas/Kind"}]},
+        }
+    }
+    assert patcher["response_enum_fields"]({}, schema, {"Kind"}, "Example") == {
+        "kind": {"Kind"}
+    }
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        (
+            {"properties": {"kind": {"$ref": "#/components/schemas/Kind"}}},
+            r"Missing generated response model Example \(example.py\) for enum fields: kind",
+        ),
+        (
+            {"x-forward-compatible": True},
+            r"Missing generated response model Example: example.py",
+        ),
+    ],
+)
+def test_missing_expected_generated_response_is_reported(
+    patcher, tmp_path, fields, message
+) -> None:
+    spec = {
+        "components": {
+            "schemas": {"Example": fields, "Kind": {"enum": ["KNOWN"]}}
+        },
+        "paths": {
+            "/example": {
+                "get": {
+                    "responses": {
+                        "200": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/Example"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+    }
+    with pytest.raises(RuntimeError, match=message):
+        patcher["patch_models"](spec, tmp_path)
+
+
+@pytest.mark.unit
 def test_response_guard_catches_additional_properties(
     patcher, generated_source, tmp_path
 ) -> None:

@@ -74,7 +74,7 @@ class EvaluatorsApi:
     ) -> ListTagsResponse:
         """Attach tags to a evaluator
 
-        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -151,7 +151,7 @@ class EvaluatorsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """Attach tags to a evaluator
 
-        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -228,7 +228,7 @@ class EvaluatorsApi:
     ) -> RESTResponseType:
         """Attach tags to a evaluator
 
-        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a evaluator.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   evaluator. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the evaluator's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -2140,7 +2140,7 @@ class EvaluatorsApi:
     ) -> ListTagsResponse:
         """List tags on an evaluator
 
-        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  Also requires permission to read tags on the evaluator. A caller who can read the evaluator but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -2178,6 +2178,7 @@ class EvaluatorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -2211,7 +2212,7 @@ class EvaluatorsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """List tags on an evaluator
 
-        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  Also requires permission to read tags on the evaluator. A caller who can read the evaluator but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -2249,6 +2250,7 @@ class EvaluatorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -2282,7 +2284,7 @@ class EvaluatorsApi:
     ) -> RESTResponseType:
         """List tags on an evaluator
 
-        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to an evaluator.  Tags are shared within the space, so the same tag may appear on many resources. An evaluator with no tags returns an empty list rather than a 404.  Requires read access to the evaluator. A caller who cannot read it receives `404`, identical to the response for an evaluator that does not exist.  Also requires permission to read tags on the evaluator. A caller who can read the evaluator but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param evaluator_id: The unique evaluator identifier (base64) (required)
         :type evaluator_id: str
@@ -2320,6 +2322,7 @@ class EvaluatorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }

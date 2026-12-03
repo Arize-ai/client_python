@@ -150,6 +150,7 @@ from arize._generated.api_client.models.template_config import TemplateConfig
 from arize._generated.api_client.models.template_config_input import (
     TemplateConfigInput,
 )
+from arize.utils.response import ResponseEnum
 
 
 class EvaluatorVersionCode(BaseModel):
@@ -212,7 +213,7 @@ class DecisionJudgeConfig(BaseModel):
     model_name: str
     state_template: str
     questions: list[DecisionJudgeQuestionVariant]
-    data_granularity: DataGranularity | None = None
+    data_granularity: ResponseEnum[DataGranularity] | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -292,7 +293,7 @@ class EvaluatorWithVersion(BaseModel):
     id: str
     name: str
     description: str | None = None
-    type: EvaluatorType
+    type: ResponseEnum[EvaluatorType]
     space_id: str
     created_at: datetime
     updated_at: datetime

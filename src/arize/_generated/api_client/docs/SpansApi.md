@@ -204,14 +204,22 @@ provide either or both. Providing them when the approximate timestamp of
 the target spans is known significantly reduces the amount of span data
 the server must search.
 
+If the search covers too much span data, the server can return `422`
+before any deletes start. Use a narrower time range and try again.
+
 A `200 OK` response always includes:
 - `completed` — `true` if the operation finished and no retry is needed;
-  `false` if the operation could not fully complete (retry the full request).
+  `false` if the operation could not fully complete.
 - `deleted_span_ids` — span IDs confirmed deleted in this request.
-- `not_deleted_span_ids` — requested IDs not deleted: either not found within
-  the supported time range, or not reached when `completed` is `false`.
+- `not_deleted_span_ids` — requested IDs without a confirmed deletion. If
+  `completed` is `false`, some spans may already have been deleted.
 
 The delete operation is idempotent — re-submitting already-deleted IDs is safe.
+If `completed` is `false` or a timeout returns `503` or `502`, some spans
+may already have been deleted. If you know when the spans started, retry
+with narrower time ranges. You can also try fewer span IDs per request. To finish the
+original delete, cover all original IDs and the original time range
+across the smaller requests.
 
   <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
@@ -291,7 +299,7 @@ Name | Type | Description  | Notes
 **404** | Not found |  -  |
 **422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
-**503** | Fatal mid-request error. Returned as &#x60;503 Service Unavailable&#x60; when the server encountered an unrecoverable error after partially processing the request. The caller should retry the original full request — the delete operation is idempotent.  |  -  |
+**503** | The server could not finish the request. It may have deleted some spans. Retrying the original request is safe because the delete is idempotent.  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

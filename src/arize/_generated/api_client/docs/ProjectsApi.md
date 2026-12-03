@@ -32,6 +32,10 @@ Attach one or more existing tags to a project.
 Returns `200` with the project's complete tag list, not `201`: attaching
 an existing tag creates no new resource.
 
+Because the response lists every tag on the resource, the caller also needs
+permission to read tags on it. Without that permission the request fails
+with `403` and no tags are attached.
+
 **Valid example**
 ```json
 {
@@ -417,6 +421,9 @@ resources. A project with no tags returns an empty list rather than a
 Requires read access to the project. A caller who cannot read it receives
 `404`, identical to the response for a project that does not exist.
 
+Also requires permission to read tags on the project. A caller who can read the
+project but lacks that permission receives `403`.
+
 <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
 
 
@@ -490,6 +497,7 @@ Name | Type | Description  | Notes
 **200** | Returns the tags attached to the resource |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 

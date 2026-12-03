@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -40,7 +41,7 @@ class TracingMonitor(BaseModel):
     type: Optional[StrictStr] = Field(default=None, description="Identifies this monitor as a tracing monitor.")
     project_id: Optional[StrictStr] = Field(default=None, description="The project that the monitor belongs to (base64 global ID). ")
     uri: Optional[StrictStr] = Field(default=None, description="The UI deep link to the monitor.")
-    status: Optional[MonitorStatus] = Field(default=None, description="Current evaluation state. Read-only.")
+    status: Optional[Annotated[MonitorStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Current evaluation state. Read-only.")
     threshold: Optional[ThresholdConfig] = None
     notifications_enabled: Optional[StrictBool] = Field(default=None, description="Whether notifications fire on a triggered transition.")
     manual_evaluation_enabled: Optional[StrictBool] = Field(default=None, description="Whether the monitor is evaluated manually rather than on the automatic cadence.")
@@ -56,7 +57,7 @@ class TracingMonitor(BaseModel):
     evaluated_at: Optional[datetime] = Field(default=None, description="The last time the metric was computed. Omitted if it has never been evaluated.")
     latest_computed_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The most recently computed metric value. Omitted if it has never been evaluated.")
     notes: Optional[StrictStr] = Field(default=None, description="Free-form notes attached to the monitor. Omitted when unset.")
-    metric: Optional[TracingDataQualityMetric] = Field(default=None, description="Tracing monitors support only these data quality metrics.")
+    metric: Optional[Annotated[TracingDataQualityMetric | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Tracing monitors support only these data quality metrics.")
     dimension: Optional[Dimension] = Field(default=None, description="The span/trace-derived field the metric is computed over. **Restricted to span_attribute, llm_eval, and user_annotation only.** ")
     __properties: ClassVar[List[str]] = ["id", "name", "type", "project_id", "uri", "status", "threshold", "notifications_enabled", "manual_evaluation_enabled", "created_by_user_id", "filters", "notification_configs", "created_at", "updated_at", "downtime", "scheduled_runtime", "evaluation_window_length_seconds", "delay_seconds", "evaluated_at", "latest_computed_value", "notes", "metric", "dimension"]
 

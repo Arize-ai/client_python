@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +28,7 @@ class Dimension(BaseModel):
     """
     Dimension
     """ # noqa: E501
-    category: Optional[DimensionCategory] = Field(default=None, description="The category of the monitored dimension.")
+    category: Optional[Annotated[DimensionCategory | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The category of the monitored dimension.")
     name: Optional[StrictStr] = Field(default=None, description="Name of the monitored field. Omitted when the category has no concrete field name.  ")
     __properties: ClassVar[List[str]] = ["category", "name"]
 

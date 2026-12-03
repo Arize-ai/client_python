@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,7 +36,7 @@ class AlignmentTask(BaseModel):
     dataset_id: Optional[StrictStr] = Field(default=None, description="The identifier of the dataset that contains the labels and annotations")
     judge_label_column: Optional[StrictStr] = Field(default=None, description="The dataset column holding the evaluator's labels, for example `eval.hallucination.label` when the labels are already on the dataset, or `output.label` when an experiment produces them. ")
     annotation_column: Optional[StrictStr] = Field(default=None, description="The dataset column holding the human annotations to compare against")
-    alignment_function: Optional[AlignmentFunction] = None
+    alignment_function: Optional[Annotated[AlignmentFunction | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["id", "created_at", "updated_at", "name", "dataset_id", "judge_label_column", "annotation_column", "alignment_function"]
 
     model_config = ConfigDict(

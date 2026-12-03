@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,8 +36,8 @@ class TemplateConfig(BaseModel):
     use_function_calling: Optional[StrictBool] = Field(default=None, description="Whether to use function calling if the model supports it.")
     use_structured_output: Optional[StrictBool] = Field(default=True, description="Whether to use structured output if the model supports it")
     classification_choices: Optional[Dict[str, Union[StrictFloat, StrictInt]]] = Field(default=None, description="Map of choice label to numeric score (e.g. {\"relevant\": 1, \"irrelevant\": 0}). Null for legacy freeform evaluators that predate required choices.")
-    direction: Optional[OptimizationDirection] = Field(default=None, description="Direction for optimization applied to this template's evaluation scores. Defaults to `MAXIMIZE` when omitted.")
-    data_granularity: Optional[DataGranularity] = Field(default=None, description="Data granularity level. Null for legacy evaluators with no stored granularity.")
+    direction: Optional[Annotated[OptimizationDirection | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Direction for optimization applied to this template's evaluation scores. Defaults to `MAXIMIZE` when omitted.")
+    data_granularity: Optional[Annotated[DataGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Data granularity level. Null for legacy evaluators with no stored granularity.")
     llm_config: Optional[EvaluatorLlmConfig] = None
     __properties: ClassVar[List[str]] = ["name", "template", "include_explanations", "use_function_calling", "use_structured_output", "classification_choices", "direction", "data_granularity", "llm_config"]
 

@@ -373,7 +373,7 @@ class SAMLApi:
     ) -> SamlIdentityProvider:
         """Create a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param create_saml_identity_provider_request: (required)
         :type create_saml_identity_provider_request: CreateSamlIdentityProviderRequest
@@ -447,7 +447,7 @@ class SAMLApi:
     ) -> ApiResponse[SamlIdentityProvider]:
         """Create a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param create_saml_identity_provider_request: (required)
         :type create_saml_identity_provider_request: CreateSamlIdentityProviderRequest
@@ -521,7 +521,7 @@ class SAMLApi:
     ) -> RESTResponseType:
         """Create a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param create_saml_identity_provider_request: (required)
         :type create_saml_identity_provider_request: CreateSamlIdentityProviderRequest
@@ -669,7 +669,7 @@ class SAMLApi:
     ) -> None:
         """Remove a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str
@@ -742,7 +742,7 @@ class SAMLApi:
     ) -> ApiResponse[None]:
         """Remove a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str
@@ -815,7 +815,7 @@ class SAMLApi:
     ) -> RESTResponseType:
         """Remove a SAML identity provider
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str
@@ -2136,7 +2136,7 @@ class SAMLApi:
     ) -> SamlIdentityProvider:
         """Update supplied SAML configuration fields
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str
@@ -2214,7 +2214,7 @@ class SAMLApi:
     ) -> ApiResponse[SamlIdentityProvider]:
         """Update supplied SAML configuration fields
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str
@@ -2292,7 +2292,7 @@ class SAMLApi:
     ) -> RESTResponseType:
         """Update supplied SAML configuration fields
 
-        Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
+        Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
 
         :param idp_id: Identity provider ID returned by the list operation. (required)
         :type idp_id: str

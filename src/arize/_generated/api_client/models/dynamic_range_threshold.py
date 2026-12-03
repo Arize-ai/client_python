@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -29,7 +30,7 @@ class DynamicRangeThreshold(BaseModel):
     DynamicRangeThreshold
     """ # noqa: E501
     type: Optional[StrictStr] = Field(default=None, description="Identifies this threshold as a lower/upper bound range derived from a statistical calculation.")
-    calculation: Optional[ThresholdCalculation] = None
+    calculation: Optional[Annotated[ThresholdCalculation | StrictStr, Field(union_mode="left_to_right")]] = None
     lower: Optional[DynamicThresholdBound] = Field(default=None, description="The lower bound of the range. Its `operator` must be `GREATER_THAN` or `GREATER_THAN_OR_EQUAL`. ")
     upper: Optional[DynamicThresholdBound] = Field(default=None, description="The upper bound of the range. Its `operator` must be `LESS_THAN` or `LESS_THAN_OR_EQUAL`. ")
     __properties: ClassVar[List[str]] = ["type", "calculation", "lower", "upper"]

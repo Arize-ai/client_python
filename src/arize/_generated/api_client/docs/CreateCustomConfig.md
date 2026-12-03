@@ -1,6 +1,6 @@
 # CreateCustomConfig
 
-Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422.
+Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422. `client_certificate` adds a TLS client certificate (mTLS).
 
 ## Properties
 
@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **is_default_models_enabled** | **bool** | Enable Arize&#39;s default model catalog. Defaults to false. | [optional] 
 **model_names** | **List[str]** | Custom model names to make available. Defaults to none. | [optional] 
 **auth** | [**CreateCustomAuth**](CreateCustomAuth.md) |  | [optional] 
+**client_certificate** | [**CreateClientCertificateInput**](CreateClientCertificateInput.md) | TLS client certificate to present to the endpoint (mTLS). Defaults to none. | [optional] 
 
 ## Example
 

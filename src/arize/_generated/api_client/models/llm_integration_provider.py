@@ -20,26 +20,27 @@ from typing_extensions import Self
 
 class LlmIntegrationProvider(str, Enum):
     """
-    The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. `OPEN_AI`, `ANTHROPIC`, `GEMINI`, `AWS_BEDROCK`, `CUSTOM`, `VERTEX_AI`, `NVIDIA_NIM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are implemented; additional providers are added non-breakingly. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
+    The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. Supported providers are `ANTHROPIC`, `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CLOUDFLARE`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `GEMINI`, `LITELLM`, `NVIDIA_NIM`, `OPEN_AI`, `PERPLEXITY`, `TOGETHER_AI`, `TYPE_SAFE_AI`, and `VERTEX_AI`. `CLOUDFLARE`, `PERPLEXITY`, and `TYPE_SAFE_AI` integrations are used only by Decision Judge evaluators and require the corresponding provider to be enabled.
     """
 
     """
     allowed enum values
     """
-    OPEN_AI = 'OPEN_AI'
     ANTHROPIC = 'ANTHROPIC'
-    GEMINI = 'GEMINI'
     AWS_BEDROCK = 'AWS_BEDROCK'
-    CUSTOM = 'CUSTOM'
-    VERTEX_AI = 'VERTEX_AI'
-    NVIDIA_NIM = 'NVIDIA_NIM'
-    LITELLM = 'LITELLM'
-    FIREWORKS = 'FIREWORKS'
-    TOGETHER_AI = 'TOGETHER_AI'
-    DEEP_SEEK = 'DEEP_SEEK'
-    TYPE_SAFE_AI = 'TYPE_SAFE_AI'
-    PERPLEXITY = 'PERPLEXITY'
+    AZURE_OPEN_AI = 'AZURE_OPEN_AI'
     CLOUDFLARE = 'CLOUDFLARE'
+    CUSTOM = 'CUSTOM'
+    DEEP_SEEK = 'DEEP_SEEK'
+    FIREWORKS = 'FIREWORKS'
+    GEMINI = 'GEMINI'
+    LITELLM = 'LITELLM'
+    NVIDIA_NIM = 'NVIDIA_NIM'
+    OPEN_AI = 'OPEN_AI'
+    PERPLEXITY = 'PERPLEXITY'
+    TOGETHER_AI = 'TOGETHER_AI'
+    TYPE_SAFE_AI = 'TYPE_SAFE_AI'
+    VERTEX_AI = 'VERTEX_AI'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

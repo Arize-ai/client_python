@@ -301,6 +301,16 @@ class TestEvaluatorWithVersionCoercion:
 
         assert isinstance(result.version, EvaluatorVersionCode)
 
+    def test_preserves_unfamiliar_evaluator_type(self) -> None:
+        response = self._make_evaluator_with_version(
+            _make_evaluator_version_template()
+        ).model_dump()
+        response["type"] = "FUTURE_EVALUATOR"
+
+        evaluator = EvaluatorWithVersion.model_validate(response)
+        assert type(evaluator.type) is str
+        assert evaluator.type == "FUTURE_EVALUATOR"
+
     def test_unwraps_evaluator_version_template_from_wrapper(self) -> None:
         """EvaluatorVersion wrapping an EvaluatorVersionTemplate should yield EvaluatorVersionTemplate."""
         tmpl = _make_evaluator_version_template()
@@ -619,6 +629,24 @@ class TestDecisionJudgeVersion:
         )
 
         assert config.questions == [question]
+
+    def test_config_preserves_unfamiliar_data_granularity(self) -> None:
+        from arize._generated.api_client.models.decision_judge_config import (
+            DecisionJudgeConfig as GeneratedConfig,
+        )
+
+        raw = GeneratedConfig.from_dict(
+            {
+                "ai_integration_id": "i1",
+                "model_name": "gpt-6-luna",
+                "state_template": "{input}",
+                "questions": [],
+                "data_granularity": "FUTURE_GRANULARITY",
+            }
+        )
+        config = DecisionJudgeConfig.model_validate(raw, from_attributes=True)
+        assert type(config.data_granularity) is str
+        assert config.data_granularity == "FUTURE_GRANULARITY"
 
     def test_config_rejects_empty_question_wrapper(self) -> None:
         from arize._generated.api_client.models.decision_judge_question import (

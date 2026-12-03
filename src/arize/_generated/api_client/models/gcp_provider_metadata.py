@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +28,7 @@ class GcpProviderMetadata(BaseModel):
     """
     Vertex AI (GCP) provider metadata
     """ # noqa: E501
-    kind: Optional[GcpProviderMetadataKind] = None
+    kind: Optional[Annotated[GcpProviderMetadataKind | StrictStr, Field(union_mode="left_to_right")]] = None
     project_id: Optional[StrictStr] = Field(default=None, description="GCP project ID")
     location: Optional[StrictStr] = Field(default=None, description="GCP region (e.g. us-central1)")
     project_access_label: Optional[StrictStr] = Field(default=None, description="Display label for the project")

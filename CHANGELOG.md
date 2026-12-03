@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.68.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.67.0...arize-python-sdk/v8.68.0) (2026-12-03)
+
+
+### 🎁 New Features
+
+* **integrations:** add Azure OpenAI provider. ([#97643](https://github.com/Arize-ai/arize/issues/97643)) ([8484f91](https://github.com/Arize-ai/arize/commit/8484f91abc13bc76b7d3eada874f0f279dd818cb))
+* **integrations:** add client certificates (mTLS) on custom LLM integrations. ([#96263](https://github.com/Arize-ai/arize/issues/96263)) ([33bd80c](https://github.com/Arize-ai/arize/commit/33bd80c2e25ea3eb72ac0b25053242c9ab8e3d20))
+* **tasks:** Decision Judge tasks can target dataset experiments: `POST /v2/tasks` accepts `dataset_id` with required `experiment_ids`. `POST /v2/tasks/:id/trigger` now returns 422 if `experiment_ids` is sent for a project-based task. ([#94383](https://github.com/Arize-ai/arize/issues/94383)) ([478a347](https://github.com/Arize-ai/arize/commit/478a34718e99e62d776776c144d31d7fcf9a3b41))
+* **roles:** roles are promoted to stable. ([#96915](https://github.com/Arize-ai/arize/issues/96915)) ([6603e83](https://github.com/Arize-ai/arize/commit/6603e832b7ea2d2b6d6623ebcc1e180eb3ff3a33))
+
+### 🐛 Bug Fixes
+
+* **restricted-resources:** list visibility is now applied in SQL, so pages are full and `has_more` is accurate. Cursors no longer leak IDs of hidden resources. ([#97362](https://github.com/Arize-ai/arize/issues/97362)) ([de2bd66](https://github.com/Arize-ai/arize/commit/de2bd6693f7c7f60bec93010cc522f9af13f0b9f))
+* **spans:** synchronous span delete is now time-bounded. It returns `completed: false` with confirmed IDs when the time limit is hit, and 422 when a request exceeds 128 intervals. ([#97199](https://github.com/Arize-ai/arize/issues/97199)) ([4eb50e4](https://github.com/Arize-ai/arize/commit/4eb50e43729c7f052ff9d3d365c2eaea65008f8f))
+* **enums:** responses no longer fail when the server adds a new enum value. Unfamiliar values are plain `str`, so `.value` is not available on them. ([#97264](https://github.com/Arize-ai/arize/issues/97264)) ([dcb95c1](https://github.com/Arize-ai/arize/commit/dcb95c1654c2e55312fc33856e439eba6b0ef297))
+
 ## [8.67.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.66.0...arize-python-sdk/v8.67.0) (2026-11-30)
 
 

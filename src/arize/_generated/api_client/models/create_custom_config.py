@@ -20,13 +20,14 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
+from arize._generated.api_client.models.create_client_certificate_input import CreateClientCertificateInput
 from arize._generated.api_client.models.create_custom_auth import CreateCustomAuth
 from typing import Optional, Set
 from typing_extensions import Self
 
 class CreateCustomConfig(BaseModel):
     """
-    Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422.
+    Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422. `client_certificate` adds a TLS client certificate (mTLS).
     """ # noqa: E501
     is_function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Enable function/tool calling. Defaults to true.")
     provider: StrictStr = Field(description="Discriminator identifying a custom OpenAI-compatible endpoint.")
@@ -36,7 +37,8 @@ class CreateCustomConfig(BaseModel):
     is_default_models_enabled: Optional[StrictBool] = Field(default=None, description="Enable Arize's default model catalog. Defaults to false.")
     model_names: Optional[List[StrictStr]] = Field(default=None, description="Custom model names to make available. Defaults to none.")
     auth: Optional[CreateCustomAuth] = None
-    __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "base_url", "api_key", "headers", "is_default_models_enabled", "model_names", "auth"]
+    client_certificate: Optional[CreateClientCertificateInput] = Field(default=None, description="TLS client certificate to present to the endpoint (mTLS). Defaults to none.")
+    __properties: ClassVar[List[str]] = ["is_function_calling_enabled", "provider", "base_url", "api_key", "headers", "is_default_models_enabled", "model_names", "auth", "client_certificate"]
 
     @field_validator('provider')
     def provider_validate_enum(cls, value):
@@ -104,6 +106,9 @@ class CreateCustomConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of auth
         if self.auth:
             _dict['auth'] = self.auth.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of client_certificate
+        if self.client_certificate:
+            _dict['client_certificate'] = self.client_certificate.to_dict()
         return _dict
 
     @classmethod
@@ -128,7 +133,8 @@ class CreateCustomConfig(BaseModel):
             "headers": obj.get("headers"),
             "is_default_models_enabled": obj.get("is_default_models_enabled"),
             "model_names": obj.get("model_names"),
-            "auth": CreateCustomAuth.from_dict(obj["auth"]) if obj.get("auth") is not None else None
+            "auth": CreateCustomAuth.from_dict(obj["auth"]) if obj.get("auth") is not None else None,
+            "client_certificate": CreateClientCertificateInput.from_dict(obj["client_certificate"]) if obj.get("client_certificate") is not None else None
         })
         return _obj
 

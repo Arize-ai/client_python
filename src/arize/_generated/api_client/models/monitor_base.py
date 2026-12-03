@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -36,10 +37,10 @@ class MonitorBase(BaseModel):
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the monitor (base64 global ID).")
     name: Optional[StrictStr] = Field(default=None, description="Human-readable name of the monitor.")
-    type: Optional[MonitorType] = Field(default=None, description="Required on create. Immutable after creation.")
+    type: Optional[Annotated[MonitorType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Required on create. Immutable after creation.")
     project_id: Optional[StrictStr] = Field(default=None, description="The project that the monitor belongs to (base64 global ID). ")
     uri: Optional[StrictStr] = Field(default=None, description="The UI deep link to the monitor.")
-    status: Optional[MonitorStatus] = Field(default=None, description="Current evaluation state. Read-only.")
+    status: Optional[Annotated[MonitorStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Current evaluation state. Read-only.")
     threshold: Optional[ThresholdConfig] = None
     notifications_enabled: Optional[StrictBool] = Field(default=None, description="Whether notifications fire on a triggered transition.")
     manual_evaluation_enabled: Optional[StrictBool] = Field(default=None, description="Whether the monitor is evaluated manually rather than on the automatic cadence.")

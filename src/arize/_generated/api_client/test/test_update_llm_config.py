@@ -35,7 +35,7 @@ class TestUpdateLlmConfig(unittest.TestCase):
         model = UpdateLlmConfig()
         if include_optional:
             return UpdateLlmConfig(
-                provider = 'OPEN_AI',
+                provider = 'ANTHROPIC',
                 api_key = '              Q0',
                 is_function_calling_enabled = True,
                 auth = None,
@@ -50,7 +50,13 @@ class TestUpdateLlmConfig(unittest.TestCase):
                 project_id = '              Q0',
                 location = '              Q0',
                 project_access_label = '              Q0',
-                account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp'
+                account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp',
+                client_certificate = arize._generated.api_client.models.update_client_certificate_input.UpdateClientCertificateInput(
+                    certificate_pem = '', 
+                    private_key_pem = '', 
+                    private_key_passphrase = '', 
+                    apply_to_token_endpoint = True, 
+                    apply_to_model_endpoint = True, )
             )
         else:
             return UpdateLlmConfig(

@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -40,7 +41,7 @@ class PerformanceMonitor(BaseModel):
     type: Optional[StrictStr] = Field(default=None, description="Identifies this monitor as a performance monitor.")
     project_id: Optional[StrictStr] = Field(default=None, description="The project that the monitor belongs to (base64 global ID). ")
     uri: Optional[StrictStr] = Field(default=None, description="The UI deep link to the monitor.")
-    status: Optional[MonitorStatus] = Field(default=None, description="Current evaluation state. Read-only.")
+    status: Optional[Annotated[MonitorStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Current evaluation state. Read-only.")
     threshold: Optional[ThresholdConfig] = None
     notifications_enabled: Optional[StrictBool] = Field(default=None, description="Whether notifications fire on a triggered transition.")
     manual_evaluation_enabled: Optional[StrictBool] = Field(default=None, description="Whether the monitor is evaluated manually rather than on the automatic cadence.")
@@ -56,8 +57,8 @@ class PerformanceMonitor(BaseModel):
     evaluated_at: Optional[datetime] = Field(default=None, description="The last time the metric was computed. Omitted if it has never been evaluated.")
     latest_computed_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The most recently computed metric value. Omitted if it has never been evaluated.")
     notes: Optional[StrictStr] = Field(default=None, description="Free-form notes attached to the monitor. Omitted when unset.")
-    metric: Optional[PerformanceMetric] = None
-    environment: Optional[MlMonitorEnvironment] = None
+    metric: Optional[Annotated[PerformanceMetric | StrictStr, Field(union_mode="left_to_right")]] = None
+    environment: Optional[Annotated[MlMonitorEnvironment | StrictStr, Field(union_mode="left_to_right")]] = None
     model_versions: Optional[List[StrictStr]] = Field(default=None, description="The model versions the metric is scoped to. An empty array means all model versions. ")
     positive_class_value: Optional[StrictStr] = Field(default=None, description="The positive class used for classification metrics. Omitted when unset.")
     metric_at_ranking_k_value: Optional[StrictInt] = Field(default=None, description="The `k` cutoff for ranking metrics (e.g. NDCG@k). Omitted when unset.")

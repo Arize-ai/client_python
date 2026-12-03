@@ -838,7 +838,7 @@ def _find_integration_id(
     if integration_type == "LLM":
         filters.extend(
             {"provider": LlmIntegrationProvider(p)}
-            for p in _DECISION_JUDGE_ONLY_PROVIDERS
+            for p in (*_DECISION_JUDGE_ONLY_PROVIDERS, "AZURE_OPEN_AI")
         )
     available: list[str] = []
 

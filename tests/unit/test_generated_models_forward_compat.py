@@ -528,12 +528,25 @@ class TestResponseVariantSelection:
         )
         assert response.role.actual_instance.name is None
 
-    def test_invalid_variant_value_still_fails(self) -> None:
-        """Discriminator lookup does not bypass variant validation."""
+    def test_unknown_variant_enum_is_preserved(self) -> None:
+        """A known discriminator can select a model with a future enum field."""
+        response = SpaceRoleAssignment.from_dict(
+            {"type": "PREDEFINED", "name": "FUTURE_SPACE_ROLE"}
+        )
+        assert isinstance(response.actual_instance, PredefinedRoleAssignment)
+        assert response.actual_instance.name == "FUTURE_SPACE_ROLE"
+
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            {"type": "PREDEFINED", "name": 123},
+            {"type": "UNKNOWN", "name": "ADMIN"},
+        ],
+    )
+    def test_invalid_variant_value_still_fails(self, payload: dict) -> None:
+        """Non-string fields and unknown discriminators still fail validation."""
         with pytest.raises(ValueError):
-            SpaceRoleAssignment.from_dict(
-                {"type": "PREDEFINED", "name": "INVALID"}
-            )
+            SpaceRoleAssignment.from_dict(payload)
 
     def test_operation_reports_missing_required_value(self) -> None:
         """Operations fail clearly when the old response lacks needed data."""

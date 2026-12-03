@@ -41,7 +41,7 @@ class TestAlignmentRun(unittest.TestCase):
                 alignment_task_id = '',
                 evaluator_version_id = '',
                 dataset_version_id = '',
-                predicted_entity = arize._generated.api_client.models.alignment_predicted_entity.AlignmentPredictedEntity(
+                predicted_entity = arize._generated.api_client.models.alignment_predicted_entity_sdk_response.AlignmentPredictedEntitySdkResponse(
                     id = '', 
                     entity_type = 'EXPERIMENT', ),
                 status = 'PENDING',
@@ -57,7 +57,7 @@ class TestAlignmentRun(unittest.TestCase):
                 alignment_task_id = '',
                 evaluator_version_id = '',
                 dataset_version_id = '',
-                predicted_entity = arize._generated.api_client.models.alignment_predicted_entity.AlignmentPredictedEntity(
+                predicted_entity = arize._generated.api_client.models.alignment_predicted_entity_sdk_response.AlignmentPredictedEntitySdkResponse(
                     id = '', 
                     entity_type = 'EXPERIMENT', ),
                 status = 'PENDING',

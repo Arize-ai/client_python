@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,7 +36,7 @@ class ContinuousAnnotationConfig(BaseModel):
     type: Optional[StrictStr] = Field(default=None, description="Discriminator value identifying a continuous annotation config.")
     minimum_score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The minimum score value")
     maximum_score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The maximum score value")
-    optimization_direction: Optional[OptimizationDirection] = Field(default=None, description="Direction for optimization. When absent, the server treats the value as `NONE`.")
+    optimization_direction: Optional[Annotated[OptimizationDirection | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Direction for optimization. When absent, the server treats the value as `NONE`.")
     __properties: ClassVar[List[str]] = ["id", "name", "created_at", "space_id", "type", "minimum_score", "maximum_score", "optimization_direction"]
 
     @field_validator('type')

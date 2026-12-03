@@ -156,6 +156,7 @@
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
     - [Create an LLM Integration](#create-an-llm-integration)
+      - [Configure an Azure OpenAI Integration](#configure-an-azure-openai-integration)
     - [Create a Decision Judge Integration](#create-a-decision-judge-integration)
     - [Create an Agent Integration](#create-an-agent-integration)
     - [Update an Integration](#update-an-integration)
@@ -1479,15 +1480,15 @@ task = client.tasks.create_run_experiment_task(
 
 #### Create a Decision Judge Evaluation Task
 
-A Decision Judge evaluation task runs Decision Judge evaluators on the spans of a project. Every evaluator must be a Decision Judge evaluator (see [Create a Decision Judge Evaluator](#create-a-decision-judge-evaluator)). The task supports only the span shape, so datasets, experiments and `query_filters` are not accepted. The server returns 403 when Decision Judge evaluators are not enabled for the account.
+A Decision Judge evaluation task runs Decision Judge evaluators on the spans of a project or on the experiments of a dataset. Provide exactly one of `project` or `dataset`. A dataset task requires `experiment_ids`, and does not accept `sampling_rate` or `is_continuous`. Every evaluator must be a Decision Judge evaluator (see [Create a Decision Judge Evaluator](#create-a-decision-judge-evaluator)). The task supports only the span shape, so `query_filters` is not accepted. The server returns 403 when Decision Judge evaluators are not enabled for the account.
 
 ```python
 from arize.tasks.types import SpanEvaluatorInput
 
 task = client.tasks.create_decision_judge_evaluation_task(
     name="Support Reply Judge",
-    project="<project-id-or-name>",  # Required
-    space=...,  # Optional, space ID or name, required when project is a name
+    project="<project-id-or-name>",  # Required unless dataset is provided
+    space=...,  # Optional, space ID or name, required when project or dataset is a name
     evaluators=[
         SpanEvaluatorInput(
             evaluator_id="<decision-judge-evaluator-id>",  # Required
@@ -1505,9 +1506,18 @@ run = client.tasks.trigger_run(
     data_end_time=...,
 )
 run = client.tasks.wait_for_run(run_id=run.id)
+
+# Dataset target: evaluate the runs of one or more experiments.
+dataset_task = client.tasks.create_decision_judge_evaluation_task(
+    name="Support Reply Judge (experiments)",
+    dataset="<dataset-id-or-name>",  # Required unless project is provided
+    experiment_ids=["<experiment-id>"],  # Required with dataset
+    space=...,
+    evaluators=[{"evaluator_id": "<decision-judge-evaluator-id>"}],
+)
 ```
 
-Each evaluator entry can also be a `dict` with the same fields. `update`, `trigger_run` and the run methods work on these tasks as on other evaluation tasks.
+Each evaluator entry can also be a `dict` with the same fields. `update`, `trigger_run` and the run methods work on these tasks as on other evaluation tasks. `trigger_run` accepts `experiment_ids` only for a dataset task.
 
 ### Get a Task
 
@@ -2342,6 +2352,8 @@ client.resource_restrictions.unrestrict(
 
 Use `client.ai_integrations` to manage external LLM provider integrations used in the Arize Playground and online evaluations.
 
+Use `client.integrations` to [configure Azure OpenAI through the integrations API](#configure-an-azure-openai-integration).
+
 ### List AI Integrations
 
 ```python
@@ -2447,7 +2459,8 @@ integration_list = resp.integrations
 ```
 
 `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by
-Decision Judge evaluators. They are listed only when `provider` names them.
+Decision Judge evaluators. Listing any of these providers or Azure OpenAI
+requires an explicit `provider` filter.
 
 ### Get an Integration
 
@@ -2477,6 +2490,7 @@ integration = client.integrations.create_openai_llm_integration(
 | Provider | Create | Update |
 | --- | --- | --- |
 | OpenAI | `create_openai_llm_integration` | `update_openai_llm_integration` |
+| Azure OpenAI | `create_azure_openai_llm_integration` | `update_azure_openai_llm_integration` |
 | Anthropic | `create_anthropic_llm_integration` | `update_anthropic_llm_integration` |
 | Gemini | `create_gemini_llm_integration` | `update_gemini_llm_integration` |
 | AWS Bedrock | `create_aws_bedrock_llm_integration` | `update_aws_bedrock_llm_integration` |
@@ -2504,6 +2518,88 @@ For Bedrock and Custom, the helpers accept concrete auth models from
 `CreateAwsBedrockAuth` and `CreateCustomAuth` wrappers.
 For Custom, setting `auth` replaces the stored authentication. You can pass
 `api_key=None` alongside `auth` when switching from an API key to OAuth.
+
+A custom endpoint that requires mTLS takes a client certificate and its private key in PEM. Arize presents it to the model endpoint, the OAuth token endpoint, or both, and returns only its metadata on read.
+
+```python
+from arize.integrations.types import (
+    CreateClientCertificateInput,
+    UpdateClientCertificateInput,
+)
+
+integration = client.integrations.create_custom_llm_integration(
+    name="my-mtls-endpoint",
+    base_url="https://llm.internal.example.com/v1",
+    api_key="<endpoint-api-key>",
+    model_names=["my-model"],
+    client_certificate=CreateClientCertificateInput(
+        certificate_pem=cert_pem,
+        private_key_pem=key_pem,
+        apply_to_token_endpoint=False,
+        apply_to_model_endpoint=True,
+    ),
+)
+
+# Change only the scopes by leaving out the PEM fields.
+client.integrations.update_custom_llm_integration(
+    integration=integration.id,
+    client_certificate=UpdateClientCertificateInput(
+        apply_to_token_endpoint=False,
+        apply_to_model_endpoint=True,
+    ),
+)
+
+# Pass None to remove the certificate.
+client.integrations.update_custom_llm_integration(
+    integration=integration.id,
+    client_certificate=None,
+)
+```
+
+Rejected material raises `ApiException`. `client_certificate_error_code` reads why:
+
+```python
+from arize import ApiException
+from arize.integrations.errors import client_certificate_error_code
+
+try:
+    client.integrations.create_custom_llm_integration(...)
+except ApiException as error:
+    code = client_certificate_error_code(error)  # e.g. ClientCertificateErrorCode.EXPIRED
+```
+
+#### Configure an Azure OpenAI Integration
+
+Supply the Azure OpenAI endpoint URL. Provide at least one deployment name or
+set `is_default_models_enabled=True` to use the default model catalog. You can
+omit `api_key` and `headers` when creating the integration.
+
+```python
+from arize.integrations.types import LlmIntegrationProvider
+
+integration = client.integrations.create_azure_openai_llm_integration(
+    name="my-azure-openai-integration",
+    base_url="https://my-resource.openai.azure.com",
+    api_key="<azure-openai-api-key>",
+    model_names=["my-deployment"],
+)
+
+azure_integrations = client.integrations.list(
+    provider=LlmIntegrationProvider.AZURE_OPEN_AI,
+)
+
+client.integrations.update_azure_openai_llm_integration(
+    integration=integration.id,
+    base_url="https://new-resource.openai.azure.com",
+    api_key="<new-azure-openai-api-key>",
+    headers=None,
+)
+```
+
+When updating, omit fields to keep their values and pass `None` to clear
+`api_key` or `headers`. When changing the endpoint URL, re-enter or clear stored
+credentials. Older Azure OpenAI integrations without a URL require one on
+update. The integration must retain at least one model source.
 
 ### Create a Decision Judge Integration
 
@@ -2565,9 +2661,10 @@ integration = client.integrations.create_agent(
 Use `update_<provider>_llm_integration` for an LLM integration and
 `update_agent` for an agent integration. Supply at least one field to change.
 Omitted fields retain their values. Pass `None` to clear an optional key for
-Custom or NVIDIA NIM, revert Anthropic or NVIDIA NIM to the default endpoint,
-or remove request headers from Custom, NVIDIA NIM, or LiteLLM. Supply a
-nonblank value when replacing a credential or a URL. An `auth` update for
+Azure OpenAI, Custom, or NVIDIA NIM, revert Anthropic or NVIDIA NIM to the
+default endpoint, or remove request headers from Azure OpenAI, Custom,
+NVIDIA NIM, or LiteLLM. Supply a nonblank value when replacing a credential or
+a URL. An `auth` update for
 Bedrock or Custom replaces the stored authentication settings. To migrate an
 `update_llm` call, choose the helper that matches the stored provider. If you
 only have the integration ID or name, call `get` first and read

@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,11 +36,11 @@ class Span(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="Name of the span")
     context: Optional[SpanContext] = None
-    kind: Optional[SpanKind] = None
+    kind: Optional[Annotated[SpanKind | StrictStr, Field(union_mode="left_to_right")]] = None
     parent_id: Optional[StrictStr] = Field(default=None, description="ID of the parent span")
     start_time: Optional[datetime] = Field(default=None, description="Timestamp when the span started")
     end_time: Optional[datetime] = Field(default=None, description="Timestamp when the span ended")
-    status_code: Optional[SpanStatusCode] = Field(default=None, description="Status code of the span. When absent, the server treats the value as `UNSET` (equivalent to OK).")
+    status_code: Optional[Annotated[SpanStatusCode | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Status code of the span. When absent, the server treats the value as `UNSET` (equivalent to OK).")
     status_message: Optional[StrictStr] = Field(default=None, description="Status message associated with the span")
     attributes: Optional[Dict[str, Any]] = Field(default=None, description="Key-value pairs of span attributes")
     annotations: Optional[List[Annotation]] = Field(default=None, description="List of span-level human annotations on this span")

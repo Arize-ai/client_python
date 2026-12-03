@@ -26,16 +26,18 @@ from typing_extensions import Self
 
 class CreateDecisionJudgeEvaluationTaskRequest(BaseModel):
     """
-    Request body for creating a `DECISION_JUDGE_EVALUATION` task. Requires `project_id` and at least one Decision Judge evaluator. The task evaluates single spans, so only the span shape (`query_filter`, per-evaluator `column_mappings`/`query_filter`) is accepted. `dataset_id`, `experiment_ids`, `query_filters` and `query_mappings` return 422. Returns 403 when Decision Judge evaluators are not enabled for the account. 
+    Request body for creating a `DECISION_JUDGE_EVALUATION` task. Requires at least one Decision Judge evaluator and exactly one of `project_id` or `dataset_id`. Dataset tasks require `experiment_ids`. The task evaluates single spans, so only the span shape (`query_filter`, per-evaluator `column_mappings`/`query_filter`) is accepted. `query_filters` and `query_mappings` return 422. Returns 403 when Decision Judge evaluators are not enabled for the account. 
     """ # noqa: E501
     name: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Task name")
-    project_id: StrictStr = Field(description="Project identifier (base64). Decision Judge tasks run on the spans of a project. Datasets are not supported. ")
+    project_id: Optional[StrictStr] = Field(default=None, description="Project identifier (base64). Required when `dataset_id` is not provided. Mutually exclusive with `dataset_id`. ")
+    dataset_id: Optional[StrictStr] = Field(default=None, description="Dataset identifier (base64). Required when `project_id` is not provided. Mutually exclusive with `project_id`. ")
+    experiment_ids: Optional[List[StrictStr]] = Field(default=None, description="Experiment identifiers (base64). Required when `dataset_id` is provided and omitted for project-based tasks. ")
     sampling_rate: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, description="Sampling rate between 0 and 1.")
     is_continuous: Optional[StrictBool] = Field(default=None, description="Whether the task runs continuously on incoming spans.")
     query_filter: Optional[StrictStr] = Field(default=None, description="Task-level query filter applied to all evaluated spans.")
     evaluators: Annotated[List[SpanEvaluatorInput], Field(min_length=1)] = Field(description="Decision Judge evaluators to attach (at least one required). Every evaluator must be a `DECISION_JUDGE` evaluator. A list that mixes Decision Judge and other evaluator kinds returns 400; a list with only other evaluator kinds returns 422. ")
     type: StrictStr = Field(description="Task type discriminator. Must be `\"DECISION_JUDGE_EVALUATION\"`.")
-    __properties: ClassVar[List[str]] = ["name", "project_id", "sampling_rate", "is_continuous", "query_filter", "evaluators", "type"]
+    __properties: ClassVar[List[str]] = ["name", "project_id", "dataset_id", "experiment_ids", "sampling_rate", "is_continuous", "query_filter", "evaluators", "type"]
 
     @field_validator('type')
     def type_validate_enum(cls, value):
@@ -109,6 +111,8 @@ class CreateDecisionJudgeEvaluationTaskRequest(BaseModel):
         _obj = cls.model_validate({
             "name": obj.get("name"),
             "project_id": obj.get("project_id"),
+            "dataset_id": obj.get("dataset_id"),
+            "experiment_ids": obj.get("experiment_ids"),
             "sampling_rate": obj.get("sampling_rate"),
             "is_continuous": obj.get("is_continuous"),
             "query_filter": obj.get("query_filter"),

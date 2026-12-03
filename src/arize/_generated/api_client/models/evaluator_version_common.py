@@ -35,7 +35,7 @@ class EvaluatorVersionCommon(BaseModel):
     commit_message: Optional[Annotated[str, Field(strict=True, max_length=1000)]] = Field(default=None, description="A message describing the changes in this version")
     created_at: Optional[datetime] = Field(default=None, description="When this version was created")
     created_by_user_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the user who created this version")
-    type: Optional[EvaluatorType] = None
+    type: Optional[Annotated[EvaluatorType | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["id", "evaluator_id", "commit_hash", "commit_message", "created_at", "created_by_user_id", "type"]
 
     model_config = ConfigDict(

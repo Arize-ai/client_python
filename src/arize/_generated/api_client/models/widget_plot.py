@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -45,7 +46,7 @@ class WidgetPlot(BaseModel):
     custom_metric_id: Optional[StrictStr] = Field(default=None, description="Custom metric represented by the plot.")
     ranking_at_k: Optional[StrictInt] = Field(default=None, description="Ranking cutoff used by ranking metrics.")
     comparison_model_baseline_id: Optional[StrictStr] = Field(default=None, description="Model baseline used for comparison metrics.")
-    comparison_reference_source: Optional[WidgetPlotComparisonReferenceSource] = Field(default=None, description="Whether the comparison uses the model's primary baseline or a custom baseline.")
+    comparison_reference_source: Optional[Annotated[WidgetPlotComparisonReferenceSource | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Whether the comparison uses the model's primary baseline or a custom baseline.")
     comparison_reference_value: Optional[WidgetPlotComparisonReferenceValue] = None
     metric_aggregation_type: Optional[StrictStr] = Field(default=None, description="Aggregation applied to the selected metric.")
     split_by_enabled: Optional[StrictBool] = Field(default=None, description="Whether the plot is split into separate series.")

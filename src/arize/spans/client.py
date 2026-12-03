@@ -117,10 +117,10 @@ class SpansClient:
         Returns:
             A ``DeleteSpansResponse`` with ``completed`` (``True`` if no retry
             is needed), ``deleted_span_ids`` (IDs confirmed deleted), and
-            ``not_deleted_span_ids`` (IDs not deleted — either not found within
-            the supported lookback window, or not reached when ``completed`` is
-            ``False``). When ``completed`` is ``False``, retry the original full
-            request to complete the deletion.
+            ``not_deleted_span_ids`` (IDs without a confirmed deletion).
+            When ``completed`` is ``False``, retry with narrower time ranges
+            if you know when the spans started, or with fewer IDs per request.
+            Cover all original IDs and the original time range across retries.
 
         Raises:
             ValueError: If ``span_ids`` is empty.

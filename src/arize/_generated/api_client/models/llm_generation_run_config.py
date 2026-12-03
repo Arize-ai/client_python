@@ -35,7 +35,7 @@ class LlmGenerationRunConfig(BaseModel):
     ai_integration_id: Optional[StrictStr] = Field(default=None, description="AI integration identifier (base64).")
     model_name: Optional[StrictStr] = Field(default=None, description="Model name (e.g. `gpt-4o`). Falls back to the integration's default if omitted.")
     messages: Optional[Annotated[List[LLMMessage], Field(min_length=1)]] = Field(default=None, description="Array of message objects (at least one).")
-    input_variable_format: Optional[InputVariableFormat] = None
+    input_variable_format: Optional[Annotated[InputVariableFormat | StrictStr, Field(union_mode="left_to_right")]] = None
     invocation_parameters: Optional[InvocationParams] = None
     provider_parameters: Optional[Dict[str, Any]] = Field(default=None, description="Provider-specific parameters. Defaults to `{}` (no overrides) if omitted.")
     tool_config: Optional[ToolConfig] = None

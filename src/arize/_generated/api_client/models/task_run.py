@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,7 +32,7 @@ class TaskRun(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the task run.")
     task_id: Optional[StrictStr] = Field(default=None, description="The parent task identifier (base64).")
     experiment_id: Optional[StrictStr] = Field(default=None, description="Created experiment identifier (base64). Present only for `RUN_EXPERIMENT` task runs; null for all other task types. ")
-    status: Optional[TaskRunStatus] = None
+    status: Optional[Annotated[TaskRunStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     run_started_at: Optional[datetime] = Field(default=None, description="When the run started processing.")
     run_finished_at: Optional[datetime] = Field(default=None, description="When the run finished processing.")
     data_start_time: Optional[datetime] = Field(default=None, description="Start of the data window evaluated. Null for run_experiment runs.")

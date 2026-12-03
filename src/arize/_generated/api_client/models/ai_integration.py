@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -33,14 +34,14 @@ class AiIntegration(BaseModel):
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="The integration ID")
     name: Optional[StrictStr] = Field(default=None, description="The integration name")
-    provider: Optional[AiIntegrationProvider] = None
+    provider: Optional[Annotated[AiIntegrationProvider | StrictStr, Field(union_mode="left_to_right")]] = None
     has_api_key: Optional[StrictBool] = Field(default=None, description="Whether an API key is configured (the key itself is never returned)")
     base_url: Optional[StrictStr] = Field(default=None, description="Custom base URL for the provider")
     model_names: Optional[List[StrictStr]] = Field(default=None, description="Supported model names")
     headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="Custom headers included in requests")
     enable_default_models: Optional[StrictBool] = Field(default=None, description="Whether the provider's default model list is enabled")
     function_calling_enabled: Optional[StrictBool] = Field(default=None, description="Whether function/tool calling is enabled")
-    auth_type: Optional[AiIntegrationAuthType] = None
+    auth_type: Optional[Annotated[AiIntegrationAuthType | StrictStr, Field(union_mode="left_to_right")]] = None
     provider_metadata: Optional[ProviderMetadata] = Field(default=None, description="Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, includes account_id.")
     scopings: Optional[List[AiIntegrationScoping]] = Field(default=None, description="Visibility scoping rules")
     created_at: Optional[datetime] = Field(default=None, description="When the integration was created")

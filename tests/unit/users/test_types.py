@@ -6,14 +6,20 @@ from datetime import datetime, timezone
 from unittest.mock import MagicMock
 
 import pytest
+from pydantic import ValidationError
 
 import arize.users.types as types_module
+from arize._generated import api_client as gen
 from arize._generated.api_client.models.pagination_metadata import (
     PaginationMetadata,
 )
 from arize._generated.api_client.models.user_role_assignment_type import (
     UserRoleAssignmentType,
 )
+from arize.organizations.types import OrganizationMembership, PredefinedOrgRole
+from arize.organizations.types import UnfamiliarPredefinedRole as OrgFallback
+from arize.spaces.types import PredefinedSpaceRole, SpaceMembership
+from arize.spaces.types import UnfamiliarPredefinedRole as SpaceFallback
 from arize.users.types import (
     CreateUserRequest,
     CreateUserResponse,
@@ -21,6 +27,7 @@ from arize.users.types import (
     InviteMode,
     ListUsersResponse,
     PredefinedUserRole,
+    UnfamiliarPredefinedRole,
     UpdateUserRequest,
     User,
     UserRole,
@@ -37,6 +44,65 @@ ListUsersResponse.model_rebuild(
         "PaginationMetadata": PaginationMetadata,
     }
 )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("generated_type", "response_type", "request_role_type", "fallback_type"),
+    [
+        (gen.User, User, PredefinedUserRole, UnfamiliarPredefinedRole),
+        (
+            gen.SpaceMembership,
+            SpaceMembership,
+            PredefinedSpaceRole,
+            SpaceFallback,
+        ),
+        (
+            gen.OrganizationMembership,
+            OrganizationMembership,
+            PredefinedOrgRole,
+            OrgFallback,
+        ),
+    ],
+)
+def test_future_predefined_role_survives_public_response(
+    generated_type, response_type, request_role_type, fallback_type
+) -> None:
+    payload = {"role": {"type": "PREDEFINED", "name": "FUTURE_ROLE"}}
+    raw = generated_type.from_dict(payload)
+    response = response_type.model_validate(raw, from_attributes=True)
+    assert isinstance(response.role, fallback_type)
+    assert type(response.role.name) is str
+    assert response.role.name == "FUTURE_ROLE"
+    assert str(response.role) == "FUTURE_ROLE"
+    assert (
+        response_type.model_validate(response.model_dump()).role
+        == response.role
+    )
+
+    with pytest.raises(ValidationError):
+        request_role_type(name="FUTURE_ROLE")
+    with pytest.raises(ValidationError):
+        response_type.model_validate(
+            {"role": {"type": "PREDEFINED", "name": 42}}
+        )
+    with pytest.raises(ValidationError):
+        response_type.model_validate({"role": {"name": "FUTURE_ROLE"}})
+
+
+@pytest.mark.unit
+def test_future_user_status_and_invite_mode_survive_public_response() -> None:
+    raw = gen.CreateUserResponse.from_dict(
+        {"status": "FUTURE_STATUS", "invite_mode": "FUTURE_INVITE"}
+    )
+    response = CreateUserResponse.model_validate(raw, from_attributes=True)
+    assert type(response.status) is str
+    assert response.status == "FUTURE_STATUS"
+    assert type(response.invite_mode) is str
+    assert response.invite_mode == "FUTURE_INVITE"
+    assert User.model_validate({"status": "ACTIVE"}).status is UserStatus.ACTIVE
+    with pytest.raises(ValidationError):
+        User.model_validate({"status": 42})
 
 
 @pytest.mark.unit

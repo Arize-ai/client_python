@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,7 +36,7 @@ class ForbiddenProblem(BaseModel):
     entitlement: Optional[StrictStr] = Field(default=None, description="Set when the plan doesn't include the capability or the account has reached its plan's limit on a count; the uppercase key, such as `DASHBOARD_CUSTOMIZATION` or `SPACES`.")
     limit: Optional[StrictInt] = Field(default=None, description="Set when `entitlement` is a count limit; how many the account's plan allows.")
     current_count: Optional[StrictInt] = Field(default=None, description="Set when `entitlement` is a count limit; how many the account has.")
-    required_plan: Optional[UpgradePlan] = None
+    required_plan: Optional[Annotated[UpgradePlan | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["title", "status", "type", "detail", "instance", "entitlement", "limit", "current_count", "required_plan"]
 
     model_config = ConfigDict(

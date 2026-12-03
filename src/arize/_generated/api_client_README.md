@@ -113,6 +113,7 @@ Class | Method | HTTP request | Description
 *DashboardsApi* | [**delete_dashboard_widget**](arize/_generated/api_client/docs/DashboardsApi.md#delete_dashboard_widget) | **DELETE** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Delete a dashboard widget
 *DashboardsApi* | [**get_dashboard**](arize/_generated/api_client/docs/DashboardsApi.md#get_dashboard) | **GET** /v2/dashboards/{dashboard_id} | Get a dashboard
 *DashboardsApi* | [**get_dashboard_widget**](arize/_generated/api_client/docs/DashboardsApi.md#get_dashboard_widget) | **GET** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Get a dashboard widget
+*DashboardsApi* | [**list_dashboard_tags**](arize/_generated/api_client/docs/DashboardsApi.md#list_dashboard_tags) | **GET** /v2/dashboards/{dashboard_id}/tags | List tags on a dashboard
 *DashboardsApi* | [**list_dashboard_widgets**](arize/_generated/api_client/docs/DashboardsApi.md#list_dashboard_widgets) | **GET** /v2/dashboards/{dashboard_id}/widgets | List dashboard widgets
 *DashboardsApi* | [**list_dashboards**](arize/_generated/api_client/docs/DashboardsApi.md#list_dashboards) | **GET** /v2/dashboards | List dashboards
 *DashboardsApi* | [**update_dashboard**](arize/_generated/api_client/docs/DashboardsApi.md#update_dashboard) | **PATCH** /v2/dashboards/{dashboard_id} | Update a dashboard
@@ -167,6 +168,7 @@ Class | Method | HTTP request | Description
 *MonitorsApi* | [**list_monitor_tags**](arize/_generated/api_client/docs/MonitorsApi.md#list_monitor_tags) | **GET** /v2/monitors/{monitor_id}/tags | List tags on a monitor
 *MonitorsApi* | [**list_monitors**](arize/_generated/api_client/docs/MonitorsApi.md#list_monitors) | **GET** /v2/monitors | List monitors
 *MonitorsApi* | [**remove_monitor_tags**](arize/_generated/api_client/docs/MonitorsApi.md#remove_monitor_tags) | **DELETE** /v2/monitors/{monitor_id}/tags | Detach tags from a monitor
+*MonitorsApi* | [**update_monitor**](arize/_generated/api_client/docs/MonitorsApi.md#update_monitor) | **PATCH** /v2/monitors/{monitor_id} | Update a monitor
 *OrganizationsApi* | [**add_organization_user**](arize/_generated/api_client/docs/OrganizationsApi.md#add_organization_user) | **POST** /v2/organizations/{org_id}/users | Add a user to an organization
 *OrganizationsApi* | [**create_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#create_organization) | **POST** /v2/organizations | Create an organization
 *OrganizationsApi* | [**delete_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#delete_organization) | **DELETE** /v2/organizations/{org_id} | Delete an organization
@@ -279,6 +281,7 @@ Class | Method | HTTP request | Description
  - [AiIntegrationScopingRequest](arize/_generated/api_client/docs/AiIntegrationScopingRequest.md)
  - [AlignmentFunction](arize/_generated/api_client/docs/AlignmentFunction.md)
  - [AlignmentPredictedEntity](arize/_generated/api_client/docs/AlignmentPredictedEntity.md)
+ - [AlignmentPredictedEntitySdkResponse](arize/_generated/api_client/docs/AlignmentPredictedEntitySdkResponse.md)
  - [AlignmentPredictedEntityType](arize/_generated/api_client/docs/AlignmentPredictedEntityType.md)
  - [AlignmentRun](arize/_generated/api_client/docs/AlignmentRun.md)
  - [AlignmentTask](arize/_generated/api_client/docs/AlignmentTask.md)
@@ -324,6 +327,7 @@ Class | Method | HTTP request | Description
  - [AwsProviderMetadata](arize/_generated/api_client/docs/AwsProviderMetadata.md)
  - [AwsProviderMetadataKind](arize/_generated/api_client/docs/AwsProviderMetadataKind.md)
  - [AwsProviderMetadataRequest](arize/_generated/api_client/docs/AwsProviderMetadataRequest.md)
+ - [AzureOpenAiConfig](arize/_generated/api_client/docs/AzureOpenAiConfig.md)
  - [AzureParams](arize/_generated/api_client/docs/AzureParams.md)
  - [AzureParamsRequest](arize/_generated/api_client/docs/AzureParamsRequest.md)
  - [BarChartPlotCreateRequest](arize/_generated/api_client/docs/BarChartPlotCreateRequest.md)
@@ -335,6 +339,8 @@ Class | Method | HTTP request | Description
  - [CategoricalAnnotationConfig](arize/_generated/api_client/docs/CategoricalAnnotationConfig.md)
  - [CategoricalAnnotationValue](arize/_generated/api_client/docs/CategoricalAnnotationValue.md)
  - [CategoricalAnnotationValueRequest](arize/_generated/api_client/docs/CategoricalAnnotationValueRequest.md)
+ - [ClientCertificate](arize/_generated/api_client/docs/ClientCertificate.md)
+ - [ClientCertificateErrorCode](arize/_generated/api_client/docs/ClientCertificateErrorCode.md)
  - [CloudflareConfig](arize/_generated/api_client/docs/CloudflareConfig.md)
  - [CloudflareProviderMetadata](arize/_generated/api_client/docs/CloudflareProviderMetadata.md)
  - [CloudflareProviderMetadataKind](arize/_generated/api_client/docs/CloudflareProviderMetadataKind.md)
@@ -359,8 +365,10 @@ Class | Method | HTTP request | Description
  - [CreateAwsBedrockConfig](arize/_generated/api_client/docs/CreateAwsBedrockConfig.md)
  - [CreateAwsBedrockDefaultAuth](arize/_generated/api_client/docs/CreateAwsBedrockDefaultAuth.md)
  - [CreateAwsBedrockProxyWithHeadersAuth](arize/_generated/api_client/docs/CreateAwsBedrockProxyWithHeadersAuth.md)
+ - [CreateAzureOpenAiConfig](arize/_generated/api_client/docs/CreateAzureOpenAiConfig.md)
  - [CreateBarChartWidgetRequest](arize/_generated/api_client/docs/CreateBarChartWidgetRequest.md)
  - [CreateCategoricalAnnotationConfigRequest](arize/_generated/api_client/docs/CreateCategoricalAnnotationConfigRequest.md)
+ - [CreateClientCertificateInput](arize/_generated/api_client/docs/CreateClientCertificateInput.md)
  - [CreateCloudflareConfig](arize/_generated/api_client/docs/CreateCloudflareConfig.md)
  - [CreateCodeEvaluationTaskRequest](arize/_generated/api_client/docs/CreateCodeEvaluationTaskRequest.md)
  - [CreateCodeEvaluatorVersionRequest](arize/_generated/api_client/docs/CreateCodeEvaluatorVersionRequest.md)
@@ -550,6 +558,7 @@ Class | Method | HTTP request | Description
  - [InsertDatasetExamplesRequest](arize/_generated/api_client/docs/InsertDatasetExamplesRequest.md)
  - [InsertExperimentRunsRequest](arize/_generated/api_client/docs/InsertExperimentRunsRequest.md)
  - [Integration](arize/_generated/api_client/docs/Integration.md)
+ - [IntegrationBadRequestProblem](arize/_generated/api_client/docs/IntegrationBadRequestProblem.md)
  - [IntegrationNotificationConfig](arize/_generated/api_client/docs/IntegrationNotificationConfig.md)
  - [IntegrationNotificationConfigInput](arize/_generated/api_client/docs/IntegrationNotificationConfigInput.md)
  - [IntegrationScoping](arize/_generated/api_client/docs/IntegrationScoping.md)
@@ -777,8 +786,12 @@ Class | Method | HTTP request | Description
  - [UpdateAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateAnnotationConfigRequest.md)
  - [UpdateAnnotationQueueRequest](arize/_generated/api_client/docs/UpdateAnnotationQueueRequest.md)
  - [UpdateBarChartWidgetRequest](arize/_generated/api_client/docs/UpdateBarChartWidgetRequest.md)
+ - [UpdateBaselineConfigInput](arize/_generated/api_client/docs/UpdateBaselineConfigInput.md)
  - [UpdateCategoricalAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateCategoricalAnnotationConfigRequest.md)
+ - [UpdateClientCertificateInput](arize/_generated/api_client/docs/UpdateClientCertificateInput.md)
  - [UpdateContinuousAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateContinuousAnnotationConfigRequest.md)
+ - [UpdateCustomBaselineConfigInput](arize/_generated/api_client/docs/UpdateCustomBaselineConfigInput.md)
+ - [UpdateCustomBaselineWindowInput](arize/_generated/api_client/docs/UpdateCustomBaselineWindowInput.md)
  - [UpdateDashboardRequest](arize/_generated/api_client/docs/UpdateDashboardRequest.md)
  - [UpdateDashboardWidgetRequest](arize/_generated/api_client/docs/UpdateDashboardWidgetRequest.md)
  - [UpdateDatasetExampleInput](arize/_generated/api_client/docs/UpdateDatasetExampleInput.md)
@@ -789,12 +802,18 @@ Class | Method | HTTP request | Description
  - [UpdateEvaluatorIntegrationRequest](arize/_generated/api_client/docs/UpdateEvaluatorIntegrationRequest.md)
  - [UpdateEvaluatorRequest](arize/_generated/api_client/docs/UpdateEvaluatorRequest.md)
  - [UpdateExperimentChartWidgetRequest](arize/_generated/api_client/docs/UpdateExperimentChartWidgetRequest.md)
+ - [UpdateFixedCustomBaselineWindowInput](arize/_generated/api_client/docs/UpdateFixedCustomBaselineWindowInput.md)
  - [UpdateFreeformAnnotationConfigRequest](arize/_generated/api_client/docs/UpdateFreeformAnnotationConfigRequest.md)
  - [UpdateIntegrationRequest](arize/_generated/api_client/docs/UpdateIntegrationRequest.md)
  - [UpdateLineChartWidgetRequest](arize/_generated/api_client/docs/UpdateLineChartWidgetRequest.md)
  - [UpdateLlmAuth](arize/_generated/api_client/docs/UpdateLlmAuth.md)
  - [UpdateLlmConfig](arize/_generated/api_client/docs/UpdateLlmConfig.md)
  - [UpdateLlmIntegrationRequest](arize/_generated/api_client/docs/UpdateLlmIntegrationRequest.md)
+ - [UpdateModelBaselineConfigInput](arize/_generated/api_client/docs/UpdateModelBaselineConfigInput.md)
+ - [UpdateMonitorFilterDimensionInput](arize/_generated/api_client/docs/UpdateMonitorFilterDimensionInput.md)
+ - [UpdateMonitorFilterInput](arize/_generated/api_client/docs/UpdateMonitorFilterInput.md)
+ - [UpdateMonitorRequest](arize/_generated/api_client/docs/UpdateMonitorRequest.md)
+ - [UpdateMovingCustomBaselineWindowInput](arize/_generated/api_client/docs/UpdateMovingCustomBaselineWindowInput.md)
  - [UpdateOrganizationRequest](arize/_generated/api_client/docs/UpdateOrganizationRequest.md)
  - [UpdatePivotTableWidgetRequest](arize/_generated/api_client/docs/UpdatePivotTableWidgetRequest.md)
  - [UpdateProjectRequest](arize/_generated/api_client/docs/UpdateProjectRequest.md)

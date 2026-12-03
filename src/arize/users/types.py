@@ -38,7 +38,12 @@ from arize._generated.api_client.models.user_role_assignment import (
     UserRoleAssignment,
 )
 from arize._generated.api_client.models.user_status import UserStatus
-from arize.utils.response import coerce_response_role
+from arize.utils.response import (
+    ResponseEnum,
+    ResponseRole,
+    UnfamiliarPredefinedRole,
+    coerce_response_role,
+)
 
 
 class PredefinedUserRole(PredefinedUserRoleAssignmentRequest):
@@ -92,8 +97,8 @@ class User(BaseModel):
     name: str | None = None
     email: str | None = None
     created_at: datetime | None = None
-    status: UserStatus | None = None
-    role: _UserRoleField | None = None
+    status: ResponseEnum[UserStatus] | None = None
+    role: ResponseRole[_UserRoleField] | None = None
     is_developer: bool | None = None
 
     @field_validator("role", mode="before")
@@ -117,7 +122,7 @@ class CreateUserResponse(User):
     password issued for the new account.
     """
 
-    invite_mode: InviteMode | None = None
+    invite_mode: ResponseEnum[InviteMode] | None = None
     # repr=False so logging/printing a CreateUserResponse (e.g. `logger.debug("%r", result)`)
     # doesn't leak the plaintext password, mirroring the generated model's use of SecretStr.
     temporary_password: str | None = Field(default=None, repr=False)
@@ -177,6 +182,7 @@ __all__ = [
     "InviteMode",
     "ListUsersResponse",
     "PredefinedUserRole",
+    "UnfamiliarPredefinedRole",
     "UpdateUserRequest",
     "User",
     "UserRole",

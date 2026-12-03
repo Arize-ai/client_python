@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,7 +32,7 @@ class Tag(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier of the tag")
     name: Optional[StrictStr] = Field(default=None, description="The tag name. Unique within the space, compared case-insensitively.")
     description: Optional[StrictStr] = Field(default=None, description="Free-form description of what the tag is for. `null` when no description has been set. ")
-    color: Optional[TagColor] = Field(default=None, description="Display color for the tag. `null` when no color has been assigned, which clients render with a neutral treatment. ")
+    color: Optional[Annotated[TagColor | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Display color for the tag. `null` when no color has been assigned, which clients render with a neutral treatment. ")
     space_id: Optional[StrictStr] = Field(default=None, description="The unique identifier of the space the tag belongs to")
     created_at: Optional[datetime] = Field(default=None, description="When the tag was created")
     updated_at: Optional[datetime] = Field(default=None, description="When the tag was last modified. Equal to `created_at` until the tag is updated. ")

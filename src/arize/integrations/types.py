@@ -23,6 +23,15 @@ from arize._generated.api_client.models.aws_bedrock_default_auth import (
 from arize._generated.api_client.models.aws_bedrock_proxy_with_headers_auth import (
     AwsBedrockProxyWithHeadersAuth,
 )
+from arize._generated.api_client.models.azure_open_ai_config import (
+    AzureOpenAiConfig,
+)
+from arize._generated.api_client.models.client_certificate import (
+    ClientCertificate,
+)
+from arize._generated.api_client.models.client_certificate_error_code import (
+    ClientCertificateErrorCode,
+)
 from arize._generated.api_client.models.cloudflare_config import (
     CloudflareConfig,
 )
@@ -46,6 +55,12 @@ from arize._generated.api_client.models.create_aws_bedrock_default_auth import (
 )
 from arize._generated.api_client.models.create_aws_bedrock_proxy_with_headers_auth import (
     CreateAwsBedrockProxyWithHeadersAuth,
+)
+from arize._generated.api_client.models.create_azure_open_ai_config import (
+    CreateAzureOpenAiConfig,
+)
+from arize._generated.api_client.models.create_client_certificate_input import (
+    CreateClientCertificateInput,
 )
 from arize._generated.api_client.models.create_cloudflare_config import (
     CreateCloudflareConfig,
@@ -128,6 +143,9 @@ from arize._generated.api_client.models.type_safe_ai_config import (
 from arize._generated.api_client.models.update_agent_request_preset_input import (
     UpdateAgentRequestPresetInput,
 )
+from arize._generated.api_client.models.update_client_certificate_input import (
+    UpdateClientCertificateInput,
+)
 from arize._generated.api_client.models.update_llm_config import UpdateLlmConfig
 from arize._generated.api_client.models.vertex_ai_config import VertexAiConfig
 
@@ -176,6 +194,9 @@ __all__ = [
     "AwsBedrockConfig",
     "AwsBedrockDefaultAuth",
     "AwsBedrockProxyWithHeadersAuth",
+    "AzureOpenAiConfig",
+    "ClientCertificate",
+    "ClientCertificateErrorCode",
     "CloudflareConfig",
     "CreateAgentRequestPresetInput",
     "CreateAnthropicConfig",
@@ -184,6 +205,8 @@ __all__ = [
     "CreateAwsBedrockConfig",
     "CreateAwsBedrockDefaultAuth",
     "CreateAwsBedrockProxyWithHeadersAuth",
+    "CreateAzureOpenAiConfig",
+    "CreateClientCertificateInput",
     "CreateCloudflareConfig",
     "CreateCustomAuth",
     "CreateCustomConfig",
@@ -220,6 +243,7 @@ __all__ = [
     "TogetherAiConfig",
     "TypeSafeAiConfig",
     "UpdateAgentRequestPresetInput",
+    "UpdateClientCertificateInput",
     "UpdateLlmConfig",
     "VertexAiConfig",
 ]

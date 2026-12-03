@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -35,7 +36,7 @@ class CategoricalAnnotationConfig(BaseModel):
     space_id: Optional[StrictStr] = Field(default=None, description="The space id the annotation config belongs to")
     type: Optional[StrictStr] = Field(default=None, description="Discriminator value identifying a categorical annotation config.")
     values: Optional[List[CategoricalAnnotationValue]] = Field(default=None, description="An array of categorical annotation values")
-    optimization_direction: Optional[OptimizationDirection] = Field(default=None, description="Direction for optimization. When absent, the server treats the value as `NONE`.")
+    optimization_direction: Optional[Annotated[OptimizationDirection | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Direction for optimization. When absent, the server treats the value as `NONE`.")
     __properties: ClassVar[List[str]] = ["id", "name", "created_at", "space_id", "type", "values", "optimization_direction"]
 
     @field_validator('type')

@@ -74,7 +74,7 @@ class DatasetsApi:
     ) -> ListTagsResponse:
         """Attach tags to a dataset
 
-        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -151,7 +151,7 @@ class DatasetsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """Attach tags to a dataset
 
-        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -228,7 +228,7 @@ class DatasetsApi:
     ) -> RESTResponseType:
         """Attach tags to a dataset
 
-        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a dataset.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   dataset. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the dataset's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -2498,7 +2498,7 @@ class DatasetsApi:
     ) -> ListTagsResponse:
         """List tags on a dataset
 
-        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  Also requires permission to read tags on the dataset. A caller who can read the dataset but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -2536,6 +2536,7 @@ class DatasetsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -2569,7 +2570,7 @@ class DatasetsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """List tags on a dataset
 
-        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  Also requires permission to read tags on the dataset. A caller who can read the dataset but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -2607,6 +2608,7 @@ class DatasetsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -2640,7 +2642,7 @@ class DatasetsApi:
     ) -> RESTResponseType:
         """List tags on a dataset
 
-        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a dataset.  Tags are shared within the space, so the same tag may appear on many resources. A dataset with no tags returns an empty list rather than a 404.  Requires read access to the dataset. A caller who cannot read it receives `404`, identical to the response for a dataset that does not exist.  Also requires permission to read tags on the dataset. A caller who can read the dataset but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param dataset_id: The unique dataset identifier (base64) (required)
         :type dataset_id: str
@@ -2678,6 +2680,7 @@ class DatasetsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }

@@ -146,7 +146,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **201** | An integration object. |  -  |
-**400** | Invalid request |  -  |
+**400** | Invalid request. When uploaded client certificate material is rejected, &#x60;code&#x60; says why. |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
@@ -345,9 +345,9 @@ discrimination. An invalid `type` or pagination `cursor` returns `400`;
 a cursor is only valid for the query parameters it was issued with.
 
 Use `provider` to return only `LLM` integrations of one provider.
+Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations.
 `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only
-by Decision Judge evaluators. They are returned only when `provider`
-names them; a request without `provider` returns every other provider.
+by Decision Judge evaluators and also require an explicit provider filter.
 A page can hold fewer than `limit` integrations while
 `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot
 be read is skipped but still advances the cursor. Keep following
@@ -396,7 +396,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.IntegrationsApi(api_client)
     type = arize._generated.api_client.IntegrationType() # IntegrationType | Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination. (optional)
-    provider = arize._generated.api_client.LlmIntegrationProvider() # LlmIntegrationProvider | Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here. (optional)
+    provider = arize._generated.api_client.LlmIntegrationProvider() # LlmIntegrationProvider | Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter. (optional)
     space_id = 'U3BhY2U6MTIzNDU=' # str | Filter search results to a particular space ID (optional)
     space_name = 'my-space' # str | Case-insensitive substring filter on the space name. Narrows results to resources in spaces whose name contains the given string. If omitted, no space name filtering is applied and all resources are returned.  (optional)
     name = 'production' # str | Case-insensitive substring filter on the resource name. Returns only resources whose name contains the given string. For example, `name=prod` matches \"production\", \"my-prod-dataset\", etc. If omitted, no name filtering is applied and all resources are returned.  (optional)
@@ -420,7 +420,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **type** | [**IntegrationType**](.md)| Filter the list to a single integration type. When omitted, &#x60;LLM&#x60; and &#x60;AGENT&#x60; integrations are returned; &#x60;EVALUATOR&#x60; integrations must be requested explicitly with &#x60;type&#x3D;EVALUATOR&#x60;. Each item carries its &#x60;type&#x60; for client-side discrimination. | [optional] 
- **provider** | [**LlmIntegrationProvider**](.md)| Return only &#x60;LLM&#x60; integrations of this provider. Implies &#x60;type&#x3D;LLM&#x60;; any other &#x60;type&#x60; returns &#x60;400&#x60;. When omitted, integrations of every provider except &#x60;TYPE_SAFE_AI&#x60;, &#x60;PERPLEXITY&#x60;, and &#x60;CLOUDFLARE&#x60; are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here. | [optional] 
+ **provider** | [**LlmIntegrationProvider**](.md)| Return only &#x60;LLM&#x60; integrations of this provider. Implies &#x60;type&#x3D;LLM&#x60;; any other &#x60;type&#x60; returns &#x60;400&#x60;. When omitted, integrations of every provider except &#x60;AZURE_OPEN_AI&#x60;, &#x60;TYPE_SAFE_AI&#x60;, &#x60;PERPLEXITY&#x60;, and &#x60;CLOUDFLARE&#x60; are returned. Those providers require an explicit filter. | [optional] 
  **space_id** | **str**| Filter search results to a particular space ID | [optional] 
  **space_name** | **str**| Case-insensitive substring filter on the space name. Narrows results to resources in spaces whose name contains the given string. If omitted, no space name filtering is applied and all resources are returned.  | [optional] 
  **name** | **str**| Case-insensitive substring filter on the resource name. Returns only resources whose name contains the given string. For example, &#x60;name&#x3D;prod&#x60; matches \&quot;production\&quot;, \&quot;my-prod-dataset\&quot;, etc. If omitted, no name filtering is applied and all resources are returned.  | [optional] 
@@ -570,7 +570,7 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | An integration object. |  -  |
-**400** | Invalid request |  -  |
+**400** | Invalid request. When uploaded client certificate material is rejected, &#x60;code&#x60; says why. |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |

@@ -107,7 +107,7 @@ Name | Type | Description  | Notes
 
 Create a SAML identity provider
 
-Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
+Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Default login requires all four default fields. With default login disabled, supply initial role mappings and omit defaults. Domain verification flags are not accepted. Invalid metadata or an unreachable metadata URL returns 400.
 
 ### Example
 
@@ -193,7 +193,7 @@ Name | Type | Description  | Notes
 
 Remove a SAML identity provider
 
-Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
+Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Disable enforcement before deletion. Deletion that would restore a hidden file configuration returns 409. Users and role assignments are retained.
 
 ### Example
 
@@ -615,7 +615,7 @@ void (empty response body)
 
 Update supplied SAML configuration fields
 
-Warning: This API is alpha and can change without notice. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
+Warning: This API is alpha and can change without notice. Available through the API on on-prem deployments. In Arize AX, this operation returns 403. Use the SAML UI in Account Settings to manage the provider. Requires Enterprise account-admin access. Requests use the authenticated caller's account. File-managed configurations are read-only. Invalid metadata or an unreachable metadata URL returns 400.
 
 ### Example
 

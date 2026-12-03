@@ -6,7 +6,6 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from arize.constants.config import DEFAULT_LIST_LIMIT
-from arize.pre_releases import ReleaseStage, prerelease_endpoint
 from arize.utils.resolve import _find_role_id
 from arize.utils.unset import _UNSET, UNSET, is_provided
 
@@ -50,7 +49,6 @@ class RolesClient:
         # Use the provided client directly
         self._api = gen.RolesApi(generated_client)
 
-    @prerelease_endpoint(key="roles.list", stage=ReleaseStage.BETA)
     def list(
         self,
         *,
@@ -83,7 +81,6 @@ class RolesClient:
             is_predefined=is_predefined,
         )
 
-    @prerelease_endpoint(key="roles.get", stage=ReleaseStage.BETA)
     def get(self, *, role: str) -> Role:
         """Get a role by name or ID.
 
@@ -102,7 +99,6 @@ class RolesClient:
         role_id = _find_role_id(self._api, role)
         return self._api.get_role(role_id=role_id)
 
-    @prerelease_endpoint(key="roles.create", stage=ReleaseStage.BETA)
     def create(
         self,
         *,
@@ -137,7 +133,6 @@ class RolesClient:
         )
         return self._api.create_role(create_role_request=body)
 
-    @prerelease_endpoint(key="roles.update", stage=ReleaseStage.BETA)
     def update(
         self,
         *,
@@ -193,7 +188,6 @@ class RolesClient:
         body = gen.UpdateRoleRequest(**request_kwargs)
         return self._api.update_role(role_id=role_id, update_role_request=body)
 
-    @prerelease_endpoint(key="roles.delete", stage=ReleaseStage.BETA)
     def delete(self, *, role: str) -> None:
         """Delete a custom role by name or ID.
 

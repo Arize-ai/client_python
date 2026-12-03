@@ -70,10 +70,8 @@ class ResourceRestrictionsClient:
         the resource's space, or a holder of the required permissions
         granted directly on the resource.
 
-        Results are paginated. Because entries are authorization-filtered after a
-        page is read, a page may contain fewer items than ``limit`` (or be empty)
-        while ``pagination.has_more`` is still ``True``. Keep paging until
-        ``pagination.has_more`` is ``False`` — do not stop on an empty page.
+        Results are paginated. Keep paging until ``pagination.has_more`` is
+        ``False``.
 
         Args:
             resource_type: Optional filter. When provided, only restrictions of

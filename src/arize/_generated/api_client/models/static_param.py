@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -29,7 +30,7 @@ class StaticParam(BaseModel):
     StaticParam
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="Parameter name (matches the managed evaluator's argument name)")
-    type: Optional[StaticParamType] = None
+    type: Optional[Annotated[StaticParamType | StrictStr, Field(union_mode="left_to_right")]] = None
     default_value: Optional[StaticParamDefaultValue] = None
     __properties: ClassVar[List[str]] = ["name", "type", "default_value"]
 

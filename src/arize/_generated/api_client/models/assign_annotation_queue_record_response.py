@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,8 +32,8 @@ class AssignAnnotationQueueRecordResponse(BaseModel):
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the record")
     annotation_queue_id: Optional[StrictStr] = Field(default=None, description="The annotation queue this record belongs to")
-    source_type: Optional[AnnotationQueueSourceType] = None
-    granularity: Optional[RecordGranularity] = Field(default=None, description="The granularity of the record, if applicable.")
+    source_type: Optional[Annotated[AnnotationQueueSourceType | StrictStr, Field(union_mode="left_to_right")]] = None
+    granularity: Optional[Annotated[RecordGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The granularity of the record, if applicable.")
     assigned_users: Optional[List[AnnotationQueueAssignedUser]] = Field(default=None, description="The users now assigned to this record after this operation")
     __properties: ClassVar[List[str]] = ["id", "annotation_queue_id", "source_type", "granularity", "assigned_users"]
 

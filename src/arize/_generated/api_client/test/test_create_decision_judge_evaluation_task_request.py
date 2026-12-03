@@ -37,6 +37,10 @@ class TestCreateDecisionJudgeEvaluationTaskRequest(unittest.TestCase):
             return CreateDecisionJudgeEvaluationTaskRequest(
                 name = '0',
                 project_id = '',
+                dataset_id = '',
+                experiment_ids = [
+                    ''
+                    ],
                 sampling_rate = 0,
                 is_continuous = True,
                 query_filter = '',
@@ -57,7 +61,6 @@ class TestCreateDecisionJudgeEvaluationTaskRequest(unittest.TestCase):
         else:
             return CreateDecisionJudgeEvaluationTaskRequest(
                 name = '0',
-                project_id = '',
                 evaluators = [
                     arize._generated.api_client.models.span_evaluator_input.SpanEvaluatorInput(
                         input_modes = {

@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -33,7 +34,7 @@ class Dashboard(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="The dashboard ID.")
     space_id: Optional[StrictStr] = Field(default=None, description="The space ID the dashboard belongs to.")
     name: Optional[StrictStr] = Field(default=None, description="The dashboard name.")
-    status: Optional[DashboardStatus] = None
+    status: Optional[Annotated[DashboardStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     timezone: Optional[StrictStr] = Field(default=None, description="Saved timezone for the dashboard; null means clients use the viewer's local timezone.")
     start_time: Optional[datetime] = Field(default=None, description="The dashboard start time.")
     end_time: Optional[datetime] = Field(default=None, description="The dashboard end time.")

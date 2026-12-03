@@ -33,14 +33,14 @@ class LineChartWidget(BaseModel):
     A dashboard widget that displays one or more metric series.
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the widget.")
-    type: Optional[WidgetType] = Field(default=None, description="Identifies this widget as a line chart.")
+    type: Optional[Annotated[WidgetType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Identifies this widget as a line chart.")
     dashboard_id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the dashboard containing the widget.")
     title: Optional[StrictStr] = Field(default=None, description="Display title of the widget.")
     grid_position: Optional[Annotated[List[Annotated[int, Field(strict=True, ge=1)]], Field(min_length=4, max_length=4)]] = Field(default=None, description="Position and size of the widget in the dashboard grid.")
-    creation_status: Optional[WidgetCreationStatus] = Field(default=None, description="Publication state of the widget.")
+    creation_status: Optional[Annotated[WidgetCreationStatus | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Publication state of the widget.")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp when the widget was created.")
     creator_user_id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the user who created the widget.")
-    widget_type: Optional[LineChartType] = Field(default=None, description="Visualization mode used by the chart.")
+    widget_type: Optional[Annotated[LineChartType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Visualization mode used by the chart.")
     plots: Optional[List[WidgetPlot]] = Field(default=None, description="Metric series displayed by the widget.")
     time_series_metric_type: Optional[StrictStr] = Field(default=None, description="Metric used to compute the time series.")
     monitor_id: Optional[StrictStr] = Field(default=None, description="Monitor represented by the widget when using the monitor chart mode.")

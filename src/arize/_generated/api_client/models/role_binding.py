@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,7 +32,7 @@ class RoleBinding(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the role binding.")
     role_id: Optional[StrictStr] = Field(default=None, description="A universally unique identifier (base64-encoded opaque string).")
     user_id: Optional[StrictStr] = Field(default=None, description="ID of the user this binding assigns the role to.  For a **service key**, this is the ID of the key's bot user — not the ID of the person who created the key. Read it from `bot_user.id` on the `POST /v2/api-keys` response, or from `bot_user.id` on the matching service key entry returned by `GET /v2/api-keys`. ")
-    resource_type: Optional[RoleBindingResourceType] = None
+    resource_type: Optional[Annotated[RoleBindingResourceType | StrictStr, Field(union_mode="left_to_right")]] = None
     resource_id: Optional[StrictStr] = Field(default=None, description="A universally unique identifier (base64-encoded opaque string).")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp when the binding was created.")
     updated_at: Optional[datetime] = Field(default=None, description="Timestamp when the binding was last updated.")

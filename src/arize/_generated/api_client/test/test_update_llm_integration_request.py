@@ -43,7 +43,7 @@ class TestUpdateLlmIntegrationRequest(unittest.TestCase):
                         space_id = '', )
                     ],
                 config = arize._generated.api_client.models.update_llm_config.UpdateLlmConfig(
-                    provider = 'OPEN_AI', 
+                    provider = 'ANTHROPIC', 
                     api_key = '              Q0', 
                     is_function_calling_enabled = True, 
                     auth = null, 
@@ -58,7 +58,8 @@ class TestUpdateLlmIntegrationRequest(unittest.TestCase):
                     project_id = '              Q0', 
                     location = '              Q0', 
                     project_access_label = '              Q0', 
-                    account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp', )
+                    account_id = 'gCu2LC4aWwWL9Y864DZtaGRyyGFZKkkp', 
+                    client_certificate = arize._generated.api_client.models.client_certificate.client_certificate(), )
             )
         else:
             return UpdateLlmIntegrationRequest(

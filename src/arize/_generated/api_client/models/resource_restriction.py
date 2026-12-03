@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -28,7 +29,7 @@ class ResourceRestriction(BaseModel):
     """
     ResourceRestriction
     """ # noqa: E501
-    resource_type: Optional[ResourceRestrictionType] = None
+    resource_type: Optional[Annotated[ResourceRestrictionType | StrictStr, Field(union_mode="left_to_right")]] = None
     resource_id: Optional[StrictStr] = Field(default=None, description="The ID of the restricted resource")
     created_at: Optional[datetime] = Field(default=None, description="When the restriction was created")
     __properties: ClassVar[List[str]] = ["resource_type", "resource_id", "created_at"]

@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -31,7 +32,7 @@ class Role(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the role.")
     name: Optional[StrictStr] = Field(default=None, description="Human-readable name of the role.")
     description: Optional[StrictStr] = Field(default=None, description="A brief description of the role's purpose.")
-    permissions: Optional[List[Permission]] = Field(default=None, description="List of permissions granted by this role. Each value corresponds to a permission identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). Returned only to callers with `ROLE_READ`. ")
+    permissions: Optional[List[Annotated[Permission | StrictStr, Field(union_mode="left_to_right")]]] = Field(default=None, description="List of permissions granted by this role. Each value corresponds to a permission identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). Returned only to callers with `ROLE_READ`. ")
     is_predefined: Optional[StrictBool] = Field(default=None, description="Whether this role is a system-defined predefined role. Predefined roles cannot be updated or deleted. ")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp when the role was created.")
     updated_at: Optional[datetime] = Field(default=None, description="Timestamp when the role was last updated.")

@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +29,7 @@ class ManualThresholdBound(BaseModel):
     """
     ManualThresholdBound
     """ # noqa: E501
-    operator: Optional[ThresholdOperator] = None
+    operator: Optional[Annotated[ThresholdOperator | StrictStr, Field(union_mode="left_to_right")]] = None
     value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The bound value the computed metric is compared against.")
     __properties: ClassVar[List[str]] = ["operator", "value"]
 

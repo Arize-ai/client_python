@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -37,8 +38,8 @@ class PromptVersion(BaseModel):
     commit_hash: Optional[StrictStr] = Field(default=None, description="The commit hash of this version")
     commit_message: Optional[StrictStr] = Field(default=None, description="The commit message describing the changes in this version")
     messages: Optional[List[LLMMessage]] = Field(default=None, description="The messages that make up the prompt template")
-    input_variable_format: Optional[InputVariableFormat] = None
-    provider: Optional[LlmProvider] = None
+    input_variable_format: Optional[Annotated[InputVariableFormat | StrictStr, Field(union_mode="left_to_right")]] = None
+    provider: Optional[Annotated[LlmProvider | StrictStr, Field(union_mode="left_to_right")]] = None
     model: Optional[StrictStr] = Field(default=None, description="The model to use for the call")
     invocation_params: Optional[InvocationParams] = Field(default=None, description="LLM invocation parameters for this version. When absent, no invocation parameters were set on this version.")
     provider_params: Optional[ProviderParams] = Field(default=None, description="Provider-specific parameters for this version. When absent, no provider-specific parameters were set on this version.")

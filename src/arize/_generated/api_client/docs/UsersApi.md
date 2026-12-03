@@ -66,7 +66,7 @@ invitation with different requested access must be revoked before replacement.
 **Payload requirements**
 - `name` — required, 1–255 characters
 - `email` — required, must be a valid email address; used as the idempotency key
-- `role` — required, one of `ADMIN`, `MEMBER`, `ANNOTATOR`; sets the account-level role
+- `role` — required. `PREDEFINED` roles are `ADMIN`, `MEMBER`, `MEMBER_UI_ONLY`, or `ANNOTATOR`; sets the account-level role. `CUSTOM` is reserved and returns 422.
 - `invite_mode` — required, one of `NONE`, `EMAIL_LINK`, `TEMPORARY_PASSWORD`
 
 For accounts that require SAML, new recipients receive a SAML sign-in link.
@@ -80,8 +80,10 @@ If the email domain cannot be checked because of a temporary service issue, the
 request returns `503` and can be retried.
 While invitations are paused, all invite modes return `403`.
 
-Requires account admin or member role. Admins can assign any role;
-members can only assign `MEMBER` or `ANNOTATOR`.
+Requires account admin, member, or `MEMBER_UI_ONLY` role. Account role ceilings apply. Admins
+can assign any supported predefined role. Members can assign `MEMBER`, `MEMBER_UI_ONLY`, or
+`ANNOTATOR`. `MEMBER_UI_ONLY` users can assign `MEMBER_UI_ONLY` or `ANNOTATOR`. Annotators
+cannot invite users. Account-level `USER_CREATE` permission does not bypass these role limits.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
@@ -171,25 +173,23 @@ Name | Type | Description  | Notes
 
 Delete a user
 
-Delete an account user, including an invited user, and revoke their pending
-invitations. An invitation ID revokes the invitation and deletes any unverified
-user it represents in this account. It does not change a recipient's user in
-another account. The user's status is set to
-`inactive` and they can no longer log in. The operation cascades to:
-- Organization memberships
-- Space memberships
-- User API keys
-- Role bindings
-- Pending invitations
+Delete (deactivate) a user from the caller's account. `user_id` accepts either a user ID
+or an invitation ID. An invitation ID identifies a pending invitation. Deleting it revokes the
+invitation and deactivates any linked unverified user in the caller's account.
 
-Blocked users cannot be re-invited via the create endpoint — `inactive`
-is a terminal state. Callers cannot delete themselves. The operation is
-idempotent — blocking an already-inactive user returns 204.
+The user's status becomes `inactive`, preventing login. The operation revokes pending
+invitations, organization memberships, space memberships, developer API keys, and non-account
+role bindings. The account-level role binding remains. After commit, REST user API keys are
+revoked on a best-effort basis. A key revocation service failure does not undo deactivation
+or change the 204 response.
 
-Requires account admin role or USER_DELETE permission.
+Inactive users cannot be re-invited through the create endpoint. Callers cannot delete
+themselves. Repeating delete for an inactive user returns 204.
+
+Requires account admin role or USER_DELETE permission. Deleting another account admin requires the
+caller to have the account admin role. Other callers with USER_DELETE permission receive 403.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -561,12 +561,13 @@ Trigger a password-reset email for a user
 
 Generates a reset token and sends the user a password-reset email with a 30-minute link.
 
-- Requires account admin role or USER_UPDATE permission.
-- Returns 400 if the target user authenticates via SSO/SAML or has not
-  yet verified their account (no password hash to key the token against).
+- Requires account admin role.
+- The target must be an active human account user with an Arize password. Returns 404 for
+  users outside the account or users who are not active.
+- Returns 400 when SAML/IdP login is enforced for the account or target email domain, when
+  the target authenticates through another provider, or when the target has no password hash.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -651,8 +652,11 @@ Update a user's display name and/or developer permission.
 **Payload Requirements**
 - At least one of `name` or `is_developer` must be provided.
 - `name` must be 1–255 characters. Leading and trailing whitespace is stripped before
-  validation; whitespace-only values (e.g. `"   "`) are rejected with 400.
+  validation. Whitespace-only values (e.g. `"   "`) are rejected with 422.
 - Setting `is_developer` to its current value is a no-op (idempotent).
+
+A non-object body, unknown fields, or fields with the wrong JSON type return 400. An empty
+object or invalid field value returns 422.
 
 **Example valid requests:**
 ```json
@@ -671,7 +675,6 @@ Updating `is_developer` requires account admin role. Callers without account adm
 `is_developer` in the body receive `403`.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 

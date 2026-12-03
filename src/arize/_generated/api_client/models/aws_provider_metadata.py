@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -27,7 +28,7 @@ class AwsProviderMetadata(BaseModel):
     """
     AWS Bedrock provider metadata
     """ # noqa: E501
-    kind: Optional[AwsProviderMetadataKind] = None
+    kind: Optional[Annotated[AwsProviderMetadataKind | StrictStr, Field(union_mode="left_to_right")]] = None
     role_arn: Optional[StrictStr] = Field(default=None, description="AWS IAM role ARN for cross-account access")
     external_id: Optional[StrictStr] = Field(default=None, description="External ID for the assume-role policy")
     __properties: ClassVar[List[str]] = ["kind", "role_arn", "external_id"]

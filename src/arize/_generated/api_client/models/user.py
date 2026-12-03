@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -33,7 +34,7 @@ class User(BaseModel):
     name: Optional[StrictStr] = Field(default=None, description="Display name of the user. Pending invitations in the acceptance flow use the email address until acceptance.")
     email: Optional[StrictStr] = Field(default=None, description="An email address")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp for when the user or invitation was created")
-    status: Optional[UserStatus] = None
+    status: Optional[Annotated[UserStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     role: Optional[UserRoleAssignment] = None
     is_developer: Optional[StrictBool] = Field(default=None, description="Whether the user has developer permissions (can use the Arize API)")
     __properties: ClassVar[List[str]] = ["id", "name", "email", "created_at", "status", "role", "is_developer"]

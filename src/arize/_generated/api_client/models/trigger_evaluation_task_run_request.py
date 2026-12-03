@@ -32,7 +32,7 @@ class TriggerEvaluationTaskRunRequest(BaseModel):
     data_end_time: Optional[datetime] = Field(default=None, description="ISO 8601 end of the data window to evaluate. For model-based tasks, defaults to now. Not applicable to dataset-based tasks. ")
     max_spans: Optional[Annotated[int, Field(strict=True, ge=1)]] = Field(default=None, description="Maximum number of spans to process (default 10000).")
     override_evaluations: Optional[StrictBool] = Field(default=None, description="Whether to re-evaluate data that already has evaluation labels (default `false`). ")
-    experiment_ids: Optional[List[StrictStr]] = Field(default=None, description="Experiment identifiers (base64) to run against. Only for dataset-based `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks. Returns 422 on `DECISION_JUDGE_EVALUATION` tasks. ")
+    experiment_ids: Optional[List[StrictStr]] = Field(default=None, description="Experiment identifiers (base64) to run against. Only for dataset-based tasks. Each experiment must belong to the task's dataset. Returns 422 on project-based tasks, or when an experiment belongs to another dataset. ")
     __properties: ClassVar[List[str]] = ["data_start_time", "data_end_time", "max_spans", "override_evaluations", "experiment_ids"]
 
     model_config = ConfigDict(

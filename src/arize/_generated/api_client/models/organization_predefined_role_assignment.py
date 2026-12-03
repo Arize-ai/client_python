@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -28,8 +30,8 @@ class OrganizationPredefinedRoleAssignment(BaseModel):
     """
     A predefined organization role assignment.
     """ # noqa: E501
-    type: Optional[OrganizationRoleAssignmentType] = Field(default=None, description="Discriminator identifying this as a predefined role assignment. Always `PREDEFINED` for this variant.")
-    name: Optional[OrganizationRole] = None
+    type: Optional[Annotated[OrganizationRoleAssignmentType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Discriminator identifying this as a predefined role assignment. Always `PREDEFINED` for this variant.")
+    name: Optional[Annotated[OrganizationRole | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["type", "name"]
 
     model_config = ConfigDict(

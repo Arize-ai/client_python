@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -28,7 +30,7 @@ class ResponseFormat(BaseModel):
     """
     Response format configuration
     """ # noqa: E501
-    type: Optional[ResponseFormatType] = Field(default=None, description="The response format type. Defaults to `TEXT` if not specified.")
+    type: Optional[Annotated[ResponseFormatType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="The response format type. Defaults to `TEXT` if not specified.")
     json_schema: Optional[JsonSchemaConfig] = Field(default=None, description="JSON schema configuration (when type is JSON_SCHEMA)")
     __properties: ClassVar[List[str]] = ["type", "json_schema"]
 

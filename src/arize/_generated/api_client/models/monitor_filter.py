@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -29,7 +30,7 @@ class MonitorFilter(BaseModel):
     MonitorFilter
     """ # noqa: E501
     dimension: Optional[Dimension] = None
-    operator: Optional[FilterOperator] = None
+    operator: Optional[Annotated[FilterOperator | StrictStr, Field(union_mode="left_to_right")]] = None
     values: Optional[List[StrictStr]] = Field(default=None, description="The values compared against by the operator.")
     __properties: ClassVar[List[str]] = ["dimension", "operator", "values"]
 

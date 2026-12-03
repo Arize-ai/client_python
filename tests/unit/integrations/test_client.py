@@ -346,6 +346,18 @@ class TestProviderLlmIntegrations:
                 {"api_key": "key", "is_function_calling_enabled": False},
             ),
             (
+                "azure_openai",
+                "AZURE_OPEN_AI",
+                {
+                    "base_url": "https://resource.openai.azure.com",
+                    "api_key": "azure-key",
+                    "headers": {"X-Custom": "header-value"},
+                    "is_function_calling_enabled": False,
+                    "is_default_models_enabled": False,
+                    "model_names": ["my-deployment"],
+                },
+            ),
+            (
                 "anthropic",
                 "ANTHROPIC",
                 {
@@ -598,6 +610,44 @@ class TestProviderLlmIntegrations:
 
         assert result is expected
 
+    def test_create_azure_openai_accepts_default_models_without_credentials(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Create can use the default catalog and omit optional credentials."""
+        integrations_client.create_azure_openai_llm_integration(
+            name="Azure OpenAI",
+            base_url="https://resource.openai.azure.com",
+            is_default_models_enabled=True,
+        )
+
+        request = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        assert request.to_dict() == {
+            "type": "LLM",
+            "name": "Azure OpenAI",
+            "config": {
+                "provider": "AZURE_OPEN_AI",
+                "base_url": "https://resource.openai.azure.com",
+                "is_default_models_enabled": True,
+            },
+        }
+
+    def test_create_azure_openai_requires_a_model_source(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """Whitespace-only deployment names do not satisfy the requirement."""
+        with pytest.raises(
+            IntegrationValidationError, match="at least one model"
+        ):
+            integrations_client.create_azure_openai_llm_integration(
+                name="Azure OpenAI",
+                base_url="https://resource.openai.azure.com",
+                model_names=[" "],
+            )
+
+        mock_api.create_integration.assert_not_called()
+
     def test_update_openai_metadata(
         self, integrations_client: IntegrationsClient, mock_api: Mock
     ) -> None:
@@ -711,6 +761,7 @@ class TestProviderLlmIntegrations:
             ),
             ("nvidia_nim", {"model_names": ["model"]}, "api_key"),
             ("nvidia_nim", {"model_names": ["model"]}, "base_url"),
+            ("azure_openai", {"model_names": ["deployment"]}, "base_url"),
             ("anthropic", {"api_key": "key"}, "base_url"),
             (
                 "custom",
@@ -1005,6 +1056,12 @@ class TestProviderLlmIntegrations:
             ),
             ("litellm", "LITELLM", {"headers": None}, {"headers": None}),
             (
+                "azure_openai",
+                "AZURE_OPEN_AI",
+                {"api_key": None, "headers": None},
+                {"api_key": None, "headers": None},
+            ),
+            (
                 "nvidia_nim",
                 "NVIDIA_NIM",
                 {
@@ -1068,6 +1125,75 @@ class TestProviderLlmIntegrations:
             },
         }
 
+    def test_custom_create_sends_client_certificate(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """A custom create forwards the client certificate."""
+        integrations_client.create_custom_llm_integration(
+            name="Custom",
+            base_url="https://example.com/v1",
+            api_key="custom-key",
+            model_names=["custom-model"],
+            client_certificate=gen.CreateClientCertificateInput(
+                certificate_pem="cert-pem",
+                private_key_pem="key-pem",
+                apply_to_token_endpoint=False,
+                apply_to_model_endpoint=True,
+            ),
+        )
+
+        body = mock_api.create_integration.call_args.kwargs[
+            "create_integration_request"
+        ]
+        assert body.to_dict()["config"]["client_certificate"] == {
+            "certificate_pem": "cert-pem",
+            "private_key_pem": "key-pem",
+            "apply_to_token_endpoint": False,
+            "apply_to_model_endpoint": True,
+        }
+
+    def test_custom_update_sends_client_certificate_scopes(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """A scope-only certificate update sends no PEM fields."""
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID,
+            client_certificate=gen.UpdateClientCertificateInput(
+                apply_to_token_endpoint=True,
+                apply_to_model_endpoint=False,
+            ),
+        )
+
+        body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert body.to_dict() == {
+            "type": "LLM",
+            "config": {
+                "provider": "CUSTOM",
+                "client_certificate": {
+                    "apply_to_token_endpoint": True,
+                    "apply_to_model_endpoint": False,
+                },
+            },
+        }
+
+    def test_custom_update_none_deletes_client_certificate(
+        self, integrations_client: IntegrationsClient, mock_api: Mock
+    ) -> None:
+        """None sends an explicit null, which deletes the certificate."""
+        integrations_client.update_custom_llm_integration(
+            integration=_INTEGRATION_ID, client_certificate=None
+        )
+
+        body = mock_api.update_integration.call_args.kwargs[
+            "update_integration_request"
+        ]
+        assert body.to_dict() == {
+            "type": "LLM",
+            "config": {"provider": "CUSTOM", "client_certificate": None},
+        }
+
     def test_update_requires_changed_field(
         self, integrations_client: IntegrationsClient, mock_api: Mock
     ) -> None:
@@ -1090,6 +1216,7 @@ class TestProviderLlmIntegrations:
             ("openai", "function_calling_enabled", None),
             ("cloudflare", "account_id", None),
             ("custom", "base_url", None),
+            ("azure_openai", "base_url", None),
             ("custom", "base_url", "\t "),
             ("litellm", "base_url", " "),
         ],

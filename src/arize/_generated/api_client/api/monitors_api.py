@@ -32,6 +32,7 @@ from arize._generated.api_client.models.monitor_type import MonitorType
 from arize._generated.api_client.models.performance_metric import PerformanceMetric
 from arize._generated.api_client.models.remove_tags_request import RemoveTagsRequest
 from arize._generated.api_client.models.remove_tags_response import RemoveTagsResponse
+from arize._generated.api_client.models.update_monitor_request import UpdateMonitorRequest
 
 from arize._generated.api_client.api_client import ApiClient, RequestSerialized
 from arize._generated.api_client.api_response import ApiResponse
@@ -71,7 +72,7 @@ class MonitorsApi:
     ) -> ListTagsResponse:
         """Attach tags to a monitor
 
-        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -148,7 +149,7 @@ class MonitorsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """Attach tags to a monitor
 
-        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -225,7 +226,7 @@ class MonitorsApi:
     ) -> RESTResponseType:
         """Attach tags to a monitor
 
-        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a monitor.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   monitor. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the monitor's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -1221,7 +1222,7 @@ class MonitorsApi:
     ) -> ListTagsResponse:
         """List tags on a monitor
 
-        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  Also requires permission to read tags on the monitor. A caller who can read the monitor but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -1259,6 +1260,7 @@ class MonitorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -1292,7 +1294,7 @@ class MonitorsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """List tags on a monitor
 
-        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  Also requires permission to read tags on the monitor. A caller who can read the monitor but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -1330,6 +1332,7 @@ class MonitorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -1363,7 +1366,7 @@ class MonitorsApi:
     ) -> RESTResponseType:
         """List tags on a monitor
 
-        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a monitor.  Tags are shared within the space, so the same tag may appear on many resources. A monitor with no tags returns an empty list rather than a 404.  Requires read access to the monitor. A caller who cannot read it receives `404`, identical to the response for a monitor that does not exist.  Also requires permission to read tags on the monitor. A caller who can read the monitor but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param monitor_id: The unique monitor identifier (base64) (required)
         :type monitor_id: str
@@ -1401,6 +1404,7 @@ class MonitorsApi:
             '200': "ListTagsResponse",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -2303,6 +2307,317 @@ class MonitorsApi:
         return self.api_client.param_serialize(
             method='DELETE',
             resource_path='/v2/monitors/{monitor_id}/tags',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def update_monitor(
+        self,
+        monitor_id: Annotated[StrictStr, Field(description="The unique monitor identifier (base64)")],
+        update_monitor_request: Annotated[UpdateMonitorRequest, Field(description="The monitor fields to change. Omitted fields keep their stored values.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> Monitor:
+        """Update a monitor
+
+        Change a monitor's configuration in place, for any monitor type. Send only the fields to change. The response is the monitor after the change, in the shape `GET /v2/monitors/{monitor_id}` returns.  **Payload Requirements** - At least one field. An omitted field keeps its stored value. - `null` clears `notes`, `downtime` and `scheduled_runtime`. A cleared   `scheduled_runtime` is the disabled schedule a new monitor gets.   `null` is rejected on every other field. - `notification_configs`, `filters` and `model_versions` replace the   stored lists, and `[]` removes every entry when a `GET` shows any.   `baseline_config` replaces the whole comparison dataset. In   `filters`, `model_versions` and `baseline_config`, a list or window   equal to the one a `GET` returns is not a change and keeps what is   stored. A changed list keeps each entry sent as a `GET` shows it as   stored and removes each stored filter it does not send, including one   a `GET` does not show. - A field sent with the value the monitor already has is not a change.   Sending back the updatable fields a `GET` returned changes none of   them and returns `200`. Remove the read-only fields first, such as   `id`, `status` and the `url` of each `WEBHOOK` entry in   `notification_configs`. - Each changed field must meet the rule documented on it, the same rule   `POST /v2/monitors` applies. Stored fields the request does not   change are not checked again, and neither are the entries and the   window of a changed list or comparison dataset that a `GET` shows. - `manual_evaluation_enabled: true` cannot be combined with an enabled   schedule or with downtime, whether stored or sent in the same   request, so clear them in the same request. Notes that use   `{{threshold2.*}}` variables require a range threshold, so a change   to a single threshold must also send `notes` without them. - `type`, `project_id`, `metric`, `dimension`, `environment`,   `custom_metric_id`, `positive_class_value` and   `metric_at_ranking_k_value` are fixed when the monitor is created and   are rejected. Unknown fields and system-managed fields (`id`,   `status`, `created_at` and so on) are rejected too. - `model_versions` is rejected on `TRACING` monitors, and   `baseline_config` on monitors without a comparison dataset.   `baseline_config` cannot switch between `MODEL_BASELINE` and   `CUSTOM_BASELINE`. - `INTEGRATION` and `WEBHOOK` destinations require a plan with alert   integrations and must belong to the project's organization. Turning   notifications back on for a monitor that has one also requires alert   integrations. - Monitors on Arize demo projects cannot be changed.  A plan without monitors can still send `notifications_enabled: false` on its own to stop a monitor's notifications. Any other change returns `403`.  Structural problems and fields that cannot be changed return `400`. Values that break a rule above, including a field that does not apply to the monitor and a change of `baseline_config.type`, return `422`. A monitor that does not exist, was deleted, or that the caller cannot read, by itself or through its project, returns `404`, as does a destination that does not exist or that the caller cannot read. A caller who can read the monitor but cannot update it gets `403`.  A request changes nothing and returns `409` when the monitor's `updated_at` changed after the request read it. A change saved through this endpoint, the Arize app's monitor editor, or the model's monitor settings updates `updated_at`. A request that sends `notification_configs` also returns `409` when the monitor's destinations changed in that time, and one that sends `filters`, `model_versions` or `baseline_config` when its filters or comparison dataset did. A request that returned `409` can be sent again.  **Valid example** ```json {   \"name\": \"Root span latency p95 (production)\",   \"threshold\": { \"type\": \"MANUAL_SINGLE\", \"operator\": \"GREATER_THAN\", \"value\": 2500 },   \"downtime\": null } ```  **Invalid example** (a field fixed at creation, and `null` on a field that cannot be cleared) ```json {   \"metric\": \"COUNT\",   \"name\": null } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param monitor_id: The unique monitor identifier (base64) (required)
+        :type monitor_id: str
+        :param update_monitor_request: The monitor fields to change. Omitted fields keep their stored values. (required)
+        :type update_monitor_request: UpdateMonitorRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_monitor_serialize(
+            monitor_id=monitor_id,
+            update_monitor_request=update_monitor_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Monitor",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "ForbiddenProblem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def update_monitor_with_http_info(
+        self,
+        monitor_id: Annotated[StrictStr, Field(description="The unique monitor identifier (base64)")],
+        update_monitor_request: Annotated[UpdateMonitorRequest, Field(description="The monitor fields to change. Omitted fields keep their stored values.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[Monitor]:
+        """Update a monitor
+
+        Change a monitor's configuration in place, for any monitor type. Send only the fields to change. The response is the monitor after the change, in the shape `GET /v2/monitors/{monitor_id}` returns.  **Payload Requirements** - At least one field. An omitted field keeps its stored value. - `null` clears `notes`, `downtime` and `scheduled_runtime`. A cleared   `scheduled_runtime` is the disabled schedule a new monitor gets.   `null` is rejected on every other field. - `notification_configs`, `filters` and `model_versions` replace the   stored lists, and `[]` removes every entry when a `GET` shows any.   `baseline_config` replaces the whole comparison dataset. In   `filters`, `model_versions` and `baseline_config`, a list or window   equal to the one a `GET` returns is not a change and keeps what is   stored. A changed list keeps each entry sent as a `GET` shows it as   stored and removes each stored filter it does not send, including one   a `GET` does not show. - A field sent with the value the monitor already has is not a change.   Sending back the updatable fields a `GET` returned changes none of   them and returns `200`. Remove the read-only fields first, such as   `id`, `status` and the `url` of each `WEBHOOK` entry in   `notification_configs`. - Each changed field must meet the rule documented on it, the same rule   `POST /v2/monitors` applies. Stored fields the request does not   change are not checked again, and neither are the entries and the   window of a changed list or comparison dataset that a `GET` shows. - `manual_evaluation_enabled: true` cannot be combined with an enabled   schedule or with downtime, whether stored or sent in the same   request, so clear them in the same request. Notes that use   `{{threshold2.*}}` variables require a range threshold, so a change   to a single threshold must also send `notes` without them. - `type`, `project_id`, `metric`, `dimension`, `environment`,   `custom_metric_id`, `positive_class_value` and   `metric_at_ranking_k_value` are fixed when the monitor is created and   are rejected. Unknown fields and system-managed fields (`id`,   `status`, `created_at` and so on) are rejected too. - `model_versions` is rejected on `TRACING` monitors, and   `baseline_config` on monitors without a comparison dataset.   `baseline_config` cannot switch between `MODEL_BASELINE` and   `CUSTOM_BASELINE`. - `INTEGRATION` and `WEBHOOK` destinations require a plan with alert   integrations and must belong to the project's organization. Turning   notifications back on for a monitor that has one also requires alert   integrations. - Monitors on Arize demo projects cannot be changed.  A plan without monitors can still send `notifications_enabled: false` on its own to stop a monitor's notifications. Any other change returns `403`.  Structural problems and fields that cannot be changed return `400`. Values that break a rule above, including a field that does not apply to the monitor and a change of `baseline_config.type`, return `422`. A monitor that does not exist, was deleted, or that the caller cannot read, by itself or through its project, returns `404`, as does a destination that does not exist or that the caller cannot read. A caller who can read the monitor but cannot update it gets `403`.  A request changes nothing and returns `409` when the monitor's `updated_at` changed after the request read it. A change saved through this endpoint, the Arize app's monitor editor, or the model's monitor settings updates `updated_at`. A request that sends `notification_configs` also returns `409` when the monitor's destinations changed in that time, and one that sends `filters`, `model_versions` or `baseline_config` when its filters or comparison dataset did. A request that returned `409` can be sent again.  **Valid example** ```json {   \"name\": \"Root span latency p95 (production)\",   \"threshold\": { \"type\": \"MANUAL_SINGLE\", \"operator\": \"GREATER_THAN\", \"value\": 2500 },   \"downtime\": null } ```  **Invalid example** (a field fixed at creation, and `null` on a field that cannot be cleared) ```json {   \"metric\": \"COUNT\",   \"name\": null } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param monitor_id: The unique monitor identifier (base64) (required)
+        :type monitor_id: str
+        :param update_monitor_request: The monitor fields to change. Omitted fields keep their stored values. (required)
+        :type update_monitor_request: UpdateMonitorRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_monitor_serialize(
+            monitor_id=monitor_id,
+            update_monitor_request=update_monitor_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Monitor",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "ForbiddenProblem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def update_monitor_without_preload_content(
+        self,
+        monitor_id: Annotated[StrictStr, Field(description="The unique monitor identifier (base64)")],
+        update_monitor_request: Annotated[UpdateMonitorRequest, Field(description="The monitor fields to change. Omitted fields keep their stored values.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Update a monitor
+
+        Change a monitor's configuration in place, for any monitor type. Send only the fields to change. The response is the monitor after the change, in the shape `GET /v2/monitors/{monitor_id}` returns.  **Payload Requirements** - At least one field. An omitted field keeps its stored value. - `null` clears `notes`, `downtime` and `scheduled_runtime`. A cleared   `scheduled_runtime` is the disabled schedule a new monitor gets.   `null` is rejected on every other field. - `notification_configs`, `filters` and `model_versions` replace the   stored lists, and `[]` removes every entry when a `GET` shows any.   `baseline_config` replaces the whole comparison dataset. In   `filters`, `model_versions` and `baseline_config`, a list or window   equal to the one a `GET` returns is not a change and keeps what is   stored. A changed list keeps each entry sent as a `GET` shows it as   stored and removes each stored filter it does not send, including one   a `GET` does not show. - A field sent with the value the monitor already has is not a change.   Sending back the updatable fields a `GET` returned changes none of   them and returns `200`. Remove the read-only fields first, such as   `id`, `status` and the `url` of each `WEBHOOK` entry in   `notification_configs`. - Each changed field must meet the rule documented on it, the same rule   `POST /v2/monitors` applies. Stored fields the request does not   change are not checked again, and neither are the entries and the   window of a changed list or comparison dataset that a `GET` shows. - `manual_evaluation_enabled: true` cannot be combined with an enabled   schedule or with downtime, whether stored or sent in the same   request, so clear them in the same request. Notes that use   `{{threshold2.*}}` variables require a range threshold, so a change   to a single threshold must also send `notes` without them. - `type`, `project_id`, `metric`, `dimension`, `environment`,   `custom_metric_id`, `positive_class_value` and   `metric_at_ranking_k_value` are fixed when the monitor is created and   are rejected. Unknown fields and system-managed fields (`id`,   `status`, `created_at` and so on) are rejected too. - `model_versions` is rejected on `TRACING` monitors, and   `baseline_config` on monitors without a comparison dataset.   `baseline_config` cannot switch between `MODEL_BASELINE` and   `CUSTOM_BASELINE`. - `INTEGRATION` and `WEBHOOK` destinations require a plan with alert   integrations and must belong to the project's organization. Turning   notifications back on for a monitor that has one also requires alert   integrations. - Monitors on Arize demo projects cannot be changed.  A plan without monitors can still send `notifications_enabled: false` on its own to stop a monitor's notifications. Any other change returns `403`.  Structural problems and fields that cannot be changed return `400`. Values that break a rule above, including a field that does not apply to the monitor and a change of `baseline_config.type`, return `422`. A monitor that does not exist, was deleted, or that the caller cannot read, by itself or through its project, returns `404`, as does a destination that does not exist or that the caller cannot read. A caller who can read the monitor but cannot update it gets `403`.  A request changes nothing and returns `409` when the monitor's `updated_at` changed after the request read it. A change saved through this endpoint, the Arize app's monitor editor, or the model's monitor settings updates `updated_at`. A request that sends `notification_configs` also returns `409` when the monitor's destinations changed in that time, and one that sends `filters`, `model_versions` or `baseline_config` when its filters or comparison dataset did. A request that returned `409` can be sent again.  **Valid example** ```json {   \"name\": \"Root span latency p95 (production)\",   \"threshold\": { \"type\": \"MANUAL_SINGLE\", \"operator\": \"GREATER_THAN\", \"value\": 2500 },   \"downtime\": null } ```  **Invalid example** (a field fixed at creation, and `null` on a field that cannot be cleared) ```json {   \"metric\": \"COUNT\",   \"name\": null } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param monitor_id: The unique monitor identifier (base64) (required)
+        :type monitor_id: str
+        :param update_monitor_request: The monitor fields to change. Omitted fields keep their stored values. (required)
+        :type update_monitor_request: UpdateMonitorRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_monitor_serialize(
+            monitor_id=monitor_id,
+            update_monitor_request=update_monitor_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "Monitor",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "ForbiddenProblem",
+            '404': "Problem",
+            '409': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _update_monitor_serialize(
+        self,
+        monitor_id,
+        update_monitor_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if monitor_id is not None:
+            _path_params['monitor_id'] = monitor_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if update_monitor_request is not None:
+            _body_params = update_monitor_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v2/monitors/{monitor_id}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

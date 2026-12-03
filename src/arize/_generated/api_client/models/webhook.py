@@ -34,7 +34,7 @@ class Webhook(BaseModel):
     name: Optional[Annotated[str, Field(strict=True, max_length=255)]] = Field(default=None, description="Name of the webhook (unique within the organization)")
     description: Optional[StrictStr] = Field(default=None, description="A brief description of the webhook's purpose. Defaults to an empty string.")
     url: Optional[StrictStr] = Field(default=None, description="The HTTPS endpoint events are delivered to")
-    auth_type: Optional[WebhookAuthType] = Field(default=None, description="How deliveries from this webhook are authenticated. Fixed at creation.")
+    auth_type: Optional[Annotated[WebhookAuthType | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="How deliveries from this webhook are authenticated. Fixed at creation.")
     signing_secret_hint: Optional[StrictStr] = Field(default=None, description="Redacted hint of the signing secret (e.g. `whsec_…abcd`), useful for identifying which secret the webhook uses. Present only for `HMAC_SHA256` webhooks. The full secret is returned exactly once, in the create response, and cannot be retrieved afterwards. ")
     timeout_ms: Optional[Annotated[int, Field(le=60000, strict=True, ge=1000)]] = Field(default=None, description="How long a delivery request may run before it is abandoned, in milliseconds. Defaults to 30000.")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp for when the webhook was created")

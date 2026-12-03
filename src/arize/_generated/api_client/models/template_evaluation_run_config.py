@@ -29,7 +29,7 @@ class TemplateEvaluationRunConfig(BaseModel):
     """
     Configuration for running a template-based LLM evaluator against each dataset example.
     """ # noqa: E501
-    input_modes: Optional[Dict[str, EvaluatorInputMode]] = Field(default=None, description="Input mode for each mapped evaluator variable.")
+    input_modes: Optional[Dict[str, Annotated[EvaluatorInputMode | StrictStr, Field(union_mode="left_to_right")]]] = Field(default=None, description="Input mode for each mapped evaluator variable.")
     experiment_type: Optional[StrictStr] = Field(default=None, description="Discriminator. Must be `\"TEMPLATE_EVALUATION\"`.")
     ai_integration_id: Optional[StrictStr] = Field(default=None, description="AI integration identifier (base64). The LLM that judges each example.")
     model_name: Optional[StrictStr] = Field(default=None, description="Model name (e.g. `gpt-4o`). Falls back to the integration's default if omitted.")

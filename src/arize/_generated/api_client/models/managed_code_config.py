@@ -30,11 +30,11 @@ class ManagedCodeConfig(BaseModel):
     """
     ManagedCodeConfig
     """ # noqa: E501
-    data_granularity: Optional[DataGranularity] = Field(default=None, description="Data granularity level for evaluation. When omitted or null, no granularity filter is applied (span-level evaluation is used by default on the server). ")
+    data_granularity: Optional[Annotated[DataGranularity | StrictStr, Field(union_mode="left_to_right")]] = Field(default=None, description="Data granularity level for evaluation. When omitted or null, no granularity filter is applied (span-level evaluation is used by default on the server). ")
     query_filter: Optional[StrictStr] = Field(default=None, description="Optional filter query over the chosen data granularity. When omitted or null, no filter is applied. ")
     type: Optional[StrictStr] = Field(default=None, description="Discriminator identifying this as a managed (built-in) code evaluator")
     name: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="Eval column name. Must match ^[a-zA-Z0-9_\\s\\-&()]+$")
-    managed_evaluator: Optional[ManagedCodeEvaluator] = None
+    managed_evaluator: Optional[Annotated[ManagedCodeEvaluator | StrictStr, Field(union_mode="left_to_right")]] = None
     variables: Optional[List[StrictStr]] = Field(default=None, description="Dataset columns or span attributes passed into the evaluator (order and count must match the managed evaluator's requirements). ")
     static_params: Optional[List[StaticParam]] = Field(default=None, description="Static parameters for the managed evaluator (see registry `args`). When omitted, the registry's required arguments must be satisfied by defaults on the evaluator class; otherwise validation fails with 400. If the registry has no args, omitting this field is equivalent to an empty list. ")
     __properties: ClassVar[List[str]] = ["data_granularity", "query_filter", "type", "name", "managed_evaluator", "variables", "static_params"]

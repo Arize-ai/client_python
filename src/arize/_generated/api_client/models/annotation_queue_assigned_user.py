@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from typing import Annotated
+from pydantic import Field, StrictStr
 import pprint
 import re  # noqa: F401
 import json
@@ -29,7 +31,7 @@ class AnnotationQueueAssignedUser(BaseModel):
     A user assigned to a record with their completion status
     """ # noqa: E501
     user: Optional[AnnotatorUser] = None
-    completion_status: Optional[AnnotationQueueCompletionStatus] = None
+    completion_status: Optional[Annotated[AnnotationQueueCompletionStatus | StrictStr, Field(union_mode="left_to_right")]] = None
     __properties: ClassVar[List[str]] = ["user", "completion_status"]
 
     model_config = ConfigDict(

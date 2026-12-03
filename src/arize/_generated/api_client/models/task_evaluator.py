@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from typing import Annotated
 import pprint
 import re  # noqa: F401
 import json
@@ -28,7 +29,7 @@ class TaskEvaluator(BaseModel):
     """
     TaskEvaluator
     """ # noqa: E501
-    input_modes: Optional[Dict[str, EvaluatorInputMode]] = Field(default=None, description="Input mode for each mapped evaluator variable.")
+    input_modes: Optional[Dict[str, Annotated[EvaluatorInputMode | StrictStr, Field(union_mode="left_to_right")]]] = Field(default=None, description="Input mode for each mapped evaluator variable.")
     evaluator_id: Optional[StrictStr] = Field(default=None, description="Evaluator identifier (base64).")
     evaluator_name: Optional[StrictStr] = Field(default=None, description="The name of the attached evaluator.")
     evaluator_version_id: Optional[StrictStr] = Field(default=None, description="The evaluator version this attachment is pinned to (base64). Null is the default and means the attachment is not pinned, so it runs the evaluator's latest version. ")

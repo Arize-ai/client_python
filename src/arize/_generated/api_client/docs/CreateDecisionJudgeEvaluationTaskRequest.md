@@ -1,13 +1,15 @@
 # CreateDecisionJudgeEvaluationTaskRequest
 
-Request body for creating a `DECISION_JUDGE_EVALUATION` task. Requires `project_id` and at least one Decision Judge evaluator. The task evaluates single spans, so only the span shape (`query_filter`, per-evaluator `column_mappings`/`query_filter`) is accepted. `dataset_id`, `experiment_ids`, `query_filters` and `query_mappings` return 422. Returns 403 when Decision Judge evaluators are not enabled for the account. 
+Request body for creating a `DECISION_JUDGE_EVALUATION` task. Requires at least one Decision Judge evaluator and exactly one of `project_id` or `dataset_id`. Dataset tasks require `experiment_ids`. The task evaluates single spans, so only the span shape (`query_filter`, per-evaluator `column_mappings`/`query_filter`) is accepted. `query_filters` and `query_mappings` return 422. Returns 403 when Decision Judge evaluators are not enabled for the account. 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **str** | Task name | 
-**project_id** | **str** | Project identifier (base64). Decision Judge tasks run on the spans of a project. Datasets are not supported.  | 
+**project_id** | **str** | Project identifier (base64). Required when &#x60;dataset_id&#x60; is not provided. Mutually exclusive with &#x60;dataset_id&#x60;.  | [optional] 
+**dataset_id** | **str** | Dataset identifier (base64). Required when &#x60;project_id&#x60; is not provided. Mutually exclusive with &#x60;project_id&#x60;.  | [optional] 
+**experiment_ids** | **List[str]** | Experiment identifiers (base64). Required when &#x60;dataset_id&#x60; is provided and omitted for project-based tasks.  | [optional] 
 **sampling_rate** | **float** | Sampling rate between 0 and 1. | [optional] 
 **is_continuous** | **bool** | Whether the task runs continuously on incoming spans. | [optional] 
 **query_filter** | **str** | Task-level query filter applied to all evaluated spans. | [optional] 
