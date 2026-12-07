@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.69.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.68.0...arize-python-sdk/v8.69.0) (2026-12-07)
+
+
+### 🎁 New Features
+
+* **alignment tasks:** add the alignment sub-client to create, get and list alignment tasks, and to create and list alignment runs.([#97675](https://github.com/Arize-ai/arize/issues/97675)) ([2dc4783](https://github.com/Arize-ai/arize/commit/2dc478343280eda28d8b1a75e16d521af896f68e))
+
 ## [8.68.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.67.0...arize-python-sdk/v8.68.0) (2026-12-03)
 
 

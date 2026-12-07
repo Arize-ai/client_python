@@ -136,6 +136,12 @@
     - [Get a Dashboard Widget](#get-a-dashboard-widget)
     - [Update a Dashboard Widget](#update-a-dashboard-widget)
     - [Delete a Dashboard Widget](#delete-a-dashboard-widget)
+  - [Operations on Alignment](#operations-on-alignment)
+    - [List Alignment Tasks](#list-alignment-tasks)
+    - [Create an Alignment Task](#create-an-alignment-task)
+    - [Get an Alignment Task](#get-an-alignment-task)
+    - [Create an Alignment Run](#create-an-alignment-run)
+    - [List Alignment Runs](#list-alignment-runs)
   - [Operations on Annotation Configs](#operations-on-annotation-configs)
     - [List Annotation Configs](#list-annotation-configs)
     - [Create an Annotation Config](#create-an-annotation-config)
@@ -2208,6 +2214,94 @@ client.dashboards.delete_widget(
     dashboard_id="<dashboard-id>",
     widget_id="<widget-id>",
 )
+```
+
+## Operations on Alignment
+
+Use `client.alignment` to measure how closely an evaluator's labels match human annotations on a dataset. An alignment task names the dataset, the judge label column, the annotation column and the alignment function. An alignment run is one score computed with that task for one evaluator version over one dataset version.
+
+> **Note:** Alignment is an **alpha** endpoint and may change without notice.
+
+### List Alignment Tasks
+
+```python
+resp = client.alignment.list_tasks(
+    dataset_id="<dataset-id>",
+    limit=..., # Optional, defaults to 50
+    cursor=..., # Optional
+)
+tasks = resp.alignment_tasks
+```
+
+### Create an Alignment Task
+
+Creating a task is an upsert on the (dataset, judge label column, annotation column, alignment function) tuple; the name does not affect identity. Passing a new name for an existing tuple returns the existing task with its original name rather than renaming it.
+
+```python
+from arize.alignment.types import AlignmentFunction
+
+task = client.alignment.create_task(
+    dataset_id="<dataset-id>",
+    name="Hallucination judge alignment",
+    judge_label_column="eval.hallucination.label",
+    annotation_column="annotation.hallucination.label",
+    alignment_function=AlignmentFunction.EXACT_MATCH, # Optional, defaults to EXACT_MATCH
+)
+```
+
+### Get an Alignment Task
+
+```python
+task = client.alignment.get_task(alignment_task_id="<alignment-task-id>")
+```
+
+### Create an Alignment Run
+
+Scoring is synchronous, so the returned run already carries its `score`.
+
+- A null `score` means no row had both a judge label and a human annotation, so nothing was measured. A null `score` is not the same as 0: 0 means rows were compared and none agreed. Never treat a null `score` as 0. In Python, null is `None`.
+- Read `score` together with `comparable_row_count`: a high `score` over a small `comparable_row_count` is not meaningful.
+- A `FAILED` run always has a null `score`, a null `comparable_row_count` and a `failed_reason`. It is still a successfully created run, not a request error, so check `status` on every run.
+- Runs are immutable; scoring again creates a new run.
+- Scores are comparable only within one alignment task; a different column pair is a different scale.
+
+```python
+from arize.alignment.types import (
+    AlignmentPredictedEntity,
+    AlignmentPredictedEntityType,
+    AlignmentRunStatus,
+)
+
+run = client.alignment.create_run(
+    alignment_task_id=task.id,
+    evaluator_version_id="<evaluator-version-id>",
+    dataset_version_id="<dataset-version-id>",
+    predicted_entity=AlignmentPredictedEntity(
+        id="<dataset-version-id>",
+        entity_type=AlignmentPredictedEntityType.DATASET_VERSION,
+    ),
+)
+
+if run.status == AlignmentRunStatus.FAILED:
+    print(run.failed_reason)
+elif run.score is None:
+    print("Nothing to compare: no row had both a judge label and an annotation")
+else:
+    print(f"{run.score:.2%} agreement over {run.comparable_row_count} rows")
+```
+
+### List Alignment Runs
+
+Keep `evaluator_id` identical across a pagination sequence: a cursor records only a position, so changing the filter mid-sequence silently returns the new filter's results.
+
+```python
+resp = client.alignment.list_runs(
+    alignment_task_id="<alignment-task-id>",
+    evaluator_id=..., # Optional, only runs that scored this evaluator's versions
+    limit=..., # Optional, defaults to 50
+    cursor=..., # Optional
+)
+runs = resp.alignment_runs
 ```
 
 ## Operations on Annotation Configs

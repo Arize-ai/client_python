@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**delete_integration**](IntegrationsApi.md#delete_integration) | **DELETE** /v2/integrations/{integration_id} | Delete an integration
 [**get_integration**](IntegrationsApi.md#get_integration) | **GET** /v2/integrations/{integration_id} | Get an integration
 [**list_integrations**](IntegrationsApi.md#list_integrations) | **GET** /v2/integrations | List integrations
+[**test_integration**](IntegrationsApi.md#test_integration) | **POST** /v2/integrations/{integration_id}/test | Test an integration
 [**update_integration**](IntegrationsApi.md#update_integration) | **PATCH** /v2/integrations/{integration_id} | Update an integration
 
 
@@ -348,10 +349,10 @@ Use `provider` to return only `LLM` integrations of one provider.
 Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations.
 `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only
 by Decision Judge evaluators and also require an explicit provider filter.
-A page can hold fewer than `limit` integrations while
-`pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot
-be read is skipped but still advances the cursor. Keep following
-`next_cursor` until `has_more` is `false`.
+A page can contain fewer than `limit` integrations, or none, while
+`pagination.has_more` is `true`. Integrations with missing or invalid
+required provider configuration may be omitted. Follow `next_cursor`
+until `has_more` is `false`.
 
 Integrations are owned at the account level but carry visibility scopings
 (account-wide, organization, or space). `space_id` / `space_name` filter
@@ -449,6 +450,130 @@ Name | Type | Description  | Notes
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **test_integration**
+> TriggerIntegrationTestResponse test_integration(integration_id, trigger_integration_test_request)
+
+Test an integration
+
+Send a small test request to the integration's provider using the
+integration's saved credentials and configuration, and report the outcome.
+Use this to verify an integration works before relying on it. Only
+`LLM` integrations can be tested; any other integration type returns `404`.
+
+A 200 response means the test ran — check `success` and `error_message`
+in the body for the provider's actual outcome. A 404 means the
+integration or space was not found, or the integration is not available
+in that space. A 403 means you do not have permission to run models in
+the space.
+
+**Payload Requirements**
+- `space_id` and `model` are required.
+- `model` must be 1 to 256 characters.
+- No other fields are accepted. The integration's stored credentials and
+  configuration are used by the server and cannot be overridden or
+  returned; requests that include fields such as `api_key` or `base_url`
+  are rejected with a 422.
+
+**Valid example**
+```json
+{
+  "space_id": "U3BhY2U6MTIzOmFiYw==",
+  "model": "gpt-4o"
+}
+```
+
+**Invalid example** (credentials cannot be supplied)
+```json
+{
+  "space_id": "U3BhY2U6MTIzOmFiYw==",
+  "model": "gpt-4o",
+  "api_key": "sk-..."
+}
+```
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.trigger_integration_test_request import TriggerIntegrationTestRequest
+from arize._generated.api_client.models.trigger_integration_test_response import TriggerIntegrationTestResponse
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.IntegrationsApi(api_client)
+    integration_id = 'TGxtSW50ZWdyYXRpb246MTI6YUJjRA==' # str | The unique integration identifier.
+    trigger_integration_test_request = {"space_id":"U3BhY2U6MTIzOmFiYw==","model":"gpt-4o"} # TriggerIntegrationTestRequest | Body containing the space and model to test the integration with
+
+    try:
+        # Test an integration
+        api_response = api_instance.test_integration(integration_id, trigger_integration_test_request)
+        print("The response of IntegrationsApi->test_integration:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling IntegrationsApi->test_integration: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **integration_id** | **str**| The unique integration identifier. | 
+ **trigger_integration_test_request** | [**TriggerIntegrationTestRequest**](TriggerIntegrationTestRequest.md)| Body containing the space and model to test the integration with | 
+
+### Return type
+
+[**TriggerIntegrationTestResponse**](TriggerIntegrationTestResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | The outcome of the test request |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

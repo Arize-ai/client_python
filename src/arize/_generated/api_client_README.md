@@ -160,6 +160,7 @@ Class | Method | HTTP request | Description
 *IntegrationsApi* | [**delete_integration**](arize/_generated/api_client/docs/IntegrationsApi.md#delete_integration) | **DELETE** /v2/integrations/{integration_id} | Delete an integration
 *IntegrationsApi* | [**get_integration**](arize/_generated/api_client/docs/IntegrationsApi.md#get_integration) | **GET** /v2/integrations/{integration_id} | Get an integration
 *IntegrationsApi* | [**list_integrations**](arize/_generated/api_client/docs/IntegrationsApi.md#list_integrations) | **GET** /v2/integrations | List integrations
+*IntegrationsApi* | [**test_integration**](arize/_generated/api_client/docs/IntegrationsApi.md#test_integration) | **POST** /v2/integrations/{integration_id}/test | Test an integration
 *IntegrationsApi* | [**update_integration**](arize/_generated/api_client/docs/IntegrationsApi.md#update_integration) | **PATCH** /v2/integrations/{integration_id} | Update an integration
 *MonitorsApi* | [**add_monitor_tags**](arize/_generated/api_client/docs/MonitorsApi.md#add_monitor_tags) | **POST** /v2/monitors/{monitor_id}/tags | Attach tags to a monitor
 *MonitorsApi* | [**create_monitor**](arize/_generated/api_client/docs/MonitorsApi.md#create_monitor) | **POST** /v2/monitors | Create a monitor
@@ -776,6 +777,8 @@ Class | Method | HTTP request | Description
  - [TracingFilterInput](arize/_generated/api_client/docs/TracingFilterInput.md)
  - [TracingMonitor](arize/_generated/api_client/docs/TracingMonitor.md)
  - [TriggerEvaluationTaskRunRequest](arize/_generated/api_client/docs/TriggerEvaluationTaskRunRequest.md)
+ - [TriggerIntegrationTestRequest](arize/_generated/api_client/docs/TriggerIntegrationTestRequest.md)
+ - [TriggerIntegrationTestResponse](arize/_generated/api_client/docs/TriggerIntegrationTestResponse.md)
  - [TriggerRunExperimentTaskRunRequest](arize/_generated/api_client/docs/TriggerRunExperimentTaskRunRequest.md)
  - [TriggerTaskRunRequest](arize/_generated/api_client/docs/TriggerTaskRunRequest.md)
  - [TypeSafeAiConfig](arize/_generated/api_client/docs/TypeSafeAiConfig.md)

@@ -564,6 +564,8 @@ __all__ = [
     "TracingFilterInput",
     "TracingMonitor",
     "TriggerEvaluationTaskRunRequest",
+    "TriggerIntegrationTestRequest",
+    "TriggerIntegrationTestResponse",
     "TriggerRunExperimentTaskRunRequest",
     "TriggerTaskRunRequest",
     "TypeSafeAiConfig",
@@ -1202,6 +1204,8 @@ from arize._generated.api_client.models.tracing_data_quality_metric import Traci
 from arize._generated.api_client.models.tracing_filter_input import TracingFilterInput as TracingFilterInput
 from arize._generated.api_client.models.tracing_monitor import TracingMonitor as TracingMonitor
 from arize._generated.api_client.models.trigger_evaluation_task_run_request import TriggerEvaluationTaskRunRequest as TriggerEvaluationTaskRunRequest
+from arize._generated.api_client.models.trigger_integration_test_request import TriggerIntegrationTestRequest as TriggerIntegrationTestRequest
+from arize._generated.api_client.models.trigger_integration_test_response import TriggerIntegrationTestResponse as TriggerIntegrationTestResponse
 from arize._generated.api_client.models.trigger_run_experiment_task_run_request import TriggerRunExperimentTaskRunRequest as TriggerRunExperimentTaskRunRequest
 from arize._generated.api_client.models.trigger_task_run_request import TriggerTaskRunRequest as TriggerTaskRunRequest
 from arize._generated.api_client.models.type_safe_ai_config import TypeSafeAiConfig as TypeSafeAiConfig

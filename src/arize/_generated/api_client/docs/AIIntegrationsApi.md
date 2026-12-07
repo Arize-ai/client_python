@@ -16,6 +16,8 @@ Method | HTTP request | Description
 
 Create an AI integration
 
+<Warning>This endpoint is deprecated and will be removed. Use `POST /v2/integrations` with `type: LLM` to migrate.</Warning>
+
 Create a new AI integration for an external LLM provider.
 
 **Payload Requirements**
@@ -136,6 +138,8 @@ Name | Type | Description  | Notes
 
 Delete an AI integration
 
+<Warning>This endpoint is deprecated and will be removed. Use `DELETE /v2/integrations/{integration_id}` to migrate.</Warning>
+
 Delete an AI integration by its ID. This operation is irreversible.
 
 <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
@@ -218,6 +222,8 @@ void (empty response body)
 > AiIntegration get_ai_integration(integration_id)
 
 Get an AI integration
+
+<Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations/{integration_id}` to migrate.</Warning>
 
 Get a specific AI integration by its ID.
 
@@ -303,6 +309,8 @@ Name | Type | Description  | Notes
 > ListAiIntegrationsResponse list_ai_integrations(space_id=space_id, space_name=space_name, name=name, provider=provider, limit=limit, cursor=cursor)
 
 List AI integrations
+
+<Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations?type=LLM` to migrate.</Warning>
 
 List AI integrations the user has access to.
 
@@ -405,6 +413,8 @@ Name | Type | Description  | Notes
 > AiIntegration update_ai_integration(integration_id, update_ai_integration_request)
 
 Update an AI integration
+
+<Warning>This endpoint is deprecated and will be removed. Use `PATCH /v2/integrations/{integration_id}` with `type: LLM` to migrate.</Warning>
 
 Update an AI integration's configuration. At least one field must be provided.
 Omitted fields are left unchanged.

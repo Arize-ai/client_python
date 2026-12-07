@@ -565,6 +565,8 @@ arize/_generated/api_client/docs/TracingDataQualityMetric.md
 arize/_generated/api_client/docs/TracingFilterInput.md
 arize/_generated/api_client/docs/TracingMonitor.md
 arize/_generated/api_client/docs/TriggerEvaluationTaskRunRequest.md
+arize/_generated/api_client/docs/TriggerIntegrationTestRequest.md
+arize/_generated/api_client/docs/TriggerIntegrationTestResponse.md
 arize/_generated/api_client/docs/TriggerRunExperimentTaskRunRequest.md
 arize/_generated/api_client/docs/TriggerTaskRunRequest.md
 arize/_generated/api_client/docs/TypeSafeAiConfig.md
@@ -1165,6 +1167,8 @@ arize/_generated/api_client/models/tracing_data_quality_metric.py
 arize/_generated/api_client/models/tracing_filter_input.py
 arize/_generated/api_client/models/tracing_monitor.py
 arize/_generated/api_client/models/trigger_evaluation_task_run_request.py
+arize/_generated/api_client/models/trigger_integration_test_request.py
+arize/_generated/api_client/models/trigger_integration_test_response.py
 arize/_generated/api_client/models/trigger_run_experiment_task_run_request.py
 arize/_generated/api_client/models/trigger_task_run_request.py
 arize/_generated/api_client/models/type_safe_ai_config.py
@@ -1501,6 +1505,8 @@ arize/_generated/api_client/test/test_traces_api.py
 arize/_generated/api_client/test/test_tracing_attribute_category.py
 arize/_generated/api_client/test/test_tracing_attribute_input.py
 arize/_generated/api_client/test/test_tracing_filter_input.py
+arize/_generated/api_client/test/test_trigger_integration_test_request.py
+arize/_generated/api_client/test/test_trigger_integration_test_response.py
 arize/_generated/api_client/test/test_type_safe_ai_config.py
 arize/_generated/api_client/test/test_update_bar_chart_widget_request.py
 arize/_generated/api_client/test/test_update_custom_baseline_window_input.py

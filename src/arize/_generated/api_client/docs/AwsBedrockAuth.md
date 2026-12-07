@@ -7,7 +7,7 @@ AWS Bedrock auth settings, discriminated by `auth_type`.
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **auth_type** | **str** | Discriminator identifying proxy auth. | 
-**role_arn** | **str** | AWS IAM role ARN Arize assumes for cross-account access. | 
+**role_arn** | **str** | AWS IAM role ARN Arize assumes for cross-account access. An empty string indicates that a customer-operated deployment uses its own AWS identity. | 
 **external_id** | **str** | External ID on the assume-role policy. Null when not set. | 
 **base_url** | **str** | Proxy URL requests are forwarded to. | 
 **has_api_key** | **bool** | Whether a bearer token is configured (the token itself is never returned). Always true for integrations created through this API; may be false for integrations created through the Arize UI without a token. | 

@@ -24,6 +24,8 @@ from arize._generated.api_client.models.integration import Integration
 from arize._generated.api_client.models.integration_type import IntegrationType
 from arize._generated.api_client.models.list_integrations_response import ListIntegrationsResponse
 from arize._generated.api_client.models.llm_integration_provider import LlmIntegrationProvider
+from arize._generated.api_client.models.trigger_integration_test_request import TriggerIntegrationTestRequest
+from arize._generated.api_client.models.trigger_integration_test_response import TriggerIntegrationTestResponse
 from arize._generated.api_client.models.update_integration_request import UpdateIntegrationRequest
 
 from arize._generated.api_client.api_client import ApiClient, RequestSerialized
@@ -918,7 +920,7 @@ class IntegrationsApi:
     ) -> ListIntegrationsResponse:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can contain fewer than `limit` integrations, or none, while `pagination.has_more` is `true`. Integrations with missing or invalid required provider configuration may be omitted. Follow `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
@@ -1014,7 +1016,7 @@ class IntegrationsApi:
     ) -> ApiResponse[ListIntegrationsResponse]:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can contain fewer than `limit` integrations, or none, while `pagination.has_more` is `true`. Integrations with missing or invalid required provider configuration may be omitted. Follow `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
@@ -1110,7 +1112,7 @@ class IntegrationsApi:
     ) -> RESTResponseType:
         """List integrations
 
-        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can hold fewer than `limit` integrations while `pagination.has_more` is `true`, because a `CLOUDFLARE` row that cannot be read is skipped but still advances the cursor. Keep following `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List integrations the user has access to, ordered by creation time (newest first). The default list covers `LLM` and `AGENT` integrations only; pass `?type=EVALUATOR` to retrieve evaluator integrations. `EVALUATOR` is excluded from the default list to keep the cursor contract stable — it is a distinct, feature-flagged surface whose inclusion would shift existing type ranks and invalidate in-flight cursors. Each item carries its `type` (and, for `LLM`, `config.provider`) for client-side discrimination. An invalid `type` or pagination `cursor` returns `400`; a cursor is only valid for the query parameters it was issued with.  Use `provider` to return only `LLM` integrations of one provider. Pass `provider=AZURE_OPEN_AI` to list Azure OpenAI integrations. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators and also require an explicit provider filter. A page can contain fewer than `limit` integrations, or none, while `pagination.has_more` is `true`. Integrations with missing or invalid required provider configuration may be omitted. Follow `next_cursor` until `has_more` is `false`.  Integrations are owned at the account level but carry visibility scopings (account-wide, organization, or space). `space_id` / `space_name` filter the list to integrations visible in a given space. The list contains only the types the caller has permission to read. When no type is readable the request fails with `403` — or `404` when a `space_id` filter references a space outside the caller's visibility.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param type: Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
         :type type: IntegrationType
@@ -1259,6 +1261,314 @@ class IntegrationsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v2/integrations',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def test_integration(
+        self,
+        integration_id: Annotated[StrictStr, Field(description="The unique integration identifier.")],
+        trigger_integration_test_request: Annotated[TriggerIntegrationTestRequest, Field(description="Body containing the space and model to test the integration with")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> TriggerIntegrationTestResponse:
+        """Test an integration
+
+        Send a small test request to the integration's provider using the integration's saved credentials and configuration, and report the outcome. Use this to verify an integration works before relying on it. Only `LLM` integrations can be tested; any other integration type returns `404`.  A 200 response means the test ran — check `success` and `error_message` in the body for the provider's actual outcome. A 404 means the integration or space was not found, or the integration is not available in that space. A 403 means you do not have permission to run models in the space.  **Payload Requirements** - `space_id` and `model` are required. - `model` must be 1 to 256 characters. - No other fields are accepted. The integration's stored credentials and   configuration are used by the server and cannot be overridden or   returned; requests that include fields such as `api_key` or `base_url`   are rejected with a 422.  **Valid example** ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\" } ```  **Invalid example** (credentials cannot be supplied) ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\",   \"api_key\": \"sk-...\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param integration_id: The unique integration identifier. (required)
+        :type integration_id: str
+        :param trigger_integration_test_request: Body containing the space and model to test the integration with (required)
+        :type trigger_integration_test_request: TriggerIntegrationTestRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._test_integration_serialize(
+            integration_id=integration_id,
+            trigger_integration_test_request=trigger_integration_test_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TriggerIntegrationTestResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def test_integration_with_http_info(
+        self,
+        integration_id: Annotated[StrictStr, Field(description="The unique integration identifier.")],
+        trigger_integration_test_request: Annotated[TriggerIntegrationTestRequest, Field(description="Body containing the space and model to test the integration with")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[TriggerIntegrationTestResponse]:
+        """Test an integration
+
+        Send a small test request to the integration's provider using the integration's saved credentials and configuration, and report the outcome. Use this to verify an integration works before relying on it. Only `LLM` integrations can be tested; any other integration type returns `404`.  A 200 response means the test ran — check `success` and `error_message` in the body for the provider's actual outcome. A 404 means the integration or space was not found, or the integration is not available in that space. A 403 means you do not have permission to run models in the space.  **Payload Requirements** - `space_id` and `model` are required. - `model` must be 1 to 256 characters. - No other fields are accepted. The integration's stored credentials and   configuration are used by the server and cannot be overridden or   returned; requests that include fields such as `api_key` or `base_url`   are rejected with a 422.  **Valid example** ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\" } ```  **Invalid example** (credentials cannot be supplied) ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\",   \"api_key\": \"sk-...\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param integration_id: The unique integration identifier. (required)
+        :type integration_id: str
+        :param trigger_integration_test_request: Body containing the space and model to test the integration with (required)
+        :type trigger_integration_test_request: TriggerIntegrationTestRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._test_integration_serialize(
+            integration_id=integration_id,
+            trigger_integration_test_request=trigger_integration_test_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TriggerIntegrationTestResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def test_integration_without_preload_content(
+        self,
+        integration_id: Annotated[StrictStr, Field(description="The unique integration identifier.")],
+        trigger_integration_test_request: Annotated[TriggerIntegrationTestRequest, Field(description="Body containing the space and model to test the integration with")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Test an integration
+
+        Send a small test request to the integration's provider using the integration's saved credentials and configuration, and report the outcome. Use this to verify an integration works before relying on it. Only `LLM` integrations can be tested; any other integration type returns `404`.  A 200 response means the test ran — check `success` and `error_message` in the body for the provider's actual outcome. A 404 means the integration or space was not found, or the integration is not available in that space. A 403 means you do not have permission to run models in the space.  **Payload Requirements** - `space_id` and `model` are required. - `model` must be 1 to 256 characters. - No other fields are accepted. The integration's stored credentials and   configuration are used by the server and cannot be overridden or   returned; requests that include fields such as `api_key` or `base_url`   are rejected with a 422.  **Valid example** ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\" } ```  **Invalid example** (credentials cannot be supplied) ```json {   \"space_id\": \"U3BhY2U6MTIzOmFiYw==\",   \"model\": \"gpt-4o\",   \"api_key\": \"sk-...\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+
+        :param integration_id: The unique integration identifier. (required)
+        :type integration_id: str
+        :param trigger_integration_test_request: Body containing the space and model to test the integration with (required)
+        :type trigger_integration_test_request: TriggerIntegrationTestRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._test_integration_serialize(
+            integration_id=integration_id,
+            trigger_integration_test_request=trigger_integration_test_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "TriggerIntegrationTestResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '422': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _test_integration_serialize(
+        self,
+        integration_id,
+        trigger_integration_test_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if integration_id is not None:
+            _path_params['integration_id'] = integration_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if trigger_integration_test_request is not None:
+            _body_params = trigger_integration_test_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v2/integrations/{integration_id}/test',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

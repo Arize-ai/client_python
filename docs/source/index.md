@@ -15,6 +15,7 @@ config
 :caption: Resource Operations
 
 ai_integrations
+alignment
 annotation_configs
 annotation_queues
 api_keys

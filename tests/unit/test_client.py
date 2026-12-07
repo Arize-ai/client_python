@@ -242,6 +242,7 @@ class TestArizeClientProperties:
             "ml",
             "projects",
             "spans",
+            "alignment",
             "annotation_configs",
             "organizations",
             "spaces",

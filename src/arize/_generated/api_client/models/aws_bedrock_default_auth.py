@@ -27,7 +27,7 @@ class AwsBedrockDefaultAuth(BaseModel):
     Role-assumption auth for AWS Bedrock: Arize assumes the provided IAM role to call Bedrock. The role ARN and external ID are not secrets and are returned on read.
     """ # noqa: E501
     auth_type: Optional[StrictStr] = Field(default=None, description="Discriminator identifying role-assumption auth.")
-    role_arn: Optional[StrictStr] = Field(default=None, description="AWS IAM role ARN Arize assumes for cross-account access.")
+    role_arn: Optional[StrictStr] = Field(default=None, description="AWS IAM role ARN Arize assumes for cross-account access. An empty string indicates that a customer-operated deployment uses its own AWS identity.")
     external_id: Optional[StrictStr] = Field(default=None, description="External ID on the assume-role policy. Null when not set.")
     base_url: Optional[StrictStr] = Field(default=None, description="Custom Bedrock endpoint URL. Null when not set.")
     __properties: ClassVar[List[str]] = ["auth_type", "role_arn", "external_id", "base_url"]

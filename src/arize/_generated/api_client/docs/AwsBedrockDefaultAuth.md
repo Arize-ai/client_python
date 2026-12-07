@@ -7,7 +7,7 @@ Role-assumption auth for AWS Bedrock: Arize assumes the provided IAM role to cal
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **auth_type** | **str** | Discriminator identifying role-assumption auth. | 
-**role_arn** | **str** | AWS IAM role ARN Arize assumes for cross-account access. | 
+**role_arn** | **str** | AWS IAM role ARN Arize assumes for cross-account access. An empty string indicates that a customer-operated deployment uses its own AWS identity. | 
 **external_id** | **str** | External ID on the assume-role policy. Null when not set. | 
 **base_url** | **str** | Custom Bedrock endpoint URL. Null when not set. | 
 

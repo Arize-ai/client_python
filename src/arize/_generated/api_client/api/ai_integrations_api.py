@@ -60,9 +60,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> AiIntegration:
-        """Create an AI integration
+        """(Deprecated) Create an AI integration
 
-        Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `POST /v2/integrations` with `type: LLM` to migrate.</Warning>  Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param create_ai_integration_request: Body containing AI integration creation parameters (required)
         :type create_ai_integration_request: CreateAiIntegrationRequest
@@ -87,6 +87,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("POST /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._create_ai_integration_serialize(
             create_ai_integration_request=create_ai_integration_request,
@@ -134,9 +135,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[AiIntegration]:
-        """Create an AI integration
+        """(Deprecated) Create an AI integration
 
-        Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `POST /v2/integrations` with `type: LLM` to migrate.</Warning>  Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param create_ai_integration_request: Body containing AI integration creation parameters (required)
         :type create_ai_integration_request: CreateAiIntegrationRequest
@@ -161,6 +162,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("POST /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._create_ai_integration_serialize(
             create_ai_integration_request=create_ai_integration_request,
@@ -208,9 +210,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Create an AI integration
+        """(Deprecated) Create an AI integration
 
-        Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `POST /v2/integrations` with `type: LLM` to migrate.</Warning>  Create a new AI integration for an external LLM provider.  **Payload Requirements** - `name` and `provider` are required. - The integration name must be unique within the account. - `provider` must be one of: `OPEN_AI`, `AZURE_OPEN_AI`, `AWS_BEDROCK`, `VERTEX_AI`, `ANTHROPIC`, `NVIDIA_NIM`, `GEMINI`, `CUSTOM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, `DEEP_SEEK`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`. - If `scopings` is omitted, the integration defaults to account-wide visibility. - `enable_default_models` defaults to `false` if not provided. - `function_calling_enabled` defaults to `true` if not provided. - `auth_type` defaults to `DEFAULT` if not provided. - For `AWS_BEDROCK` provider, `provider_metadata` must include `role_arn`. - For `VERTEX_AI` provider, `provider_metadata` must include `project_id`, `location`, and `project_access_label`. - `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They require `api_key`. A `base_url`, a non-empty `model_names` or `headers`, `enable_default_models: true`, `function_calling_enabled: true`, or an `auth_type` other than `DEFAULT` returns `422`. Creating one returns `400` when this deployment has not enabled the provider. That is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`. - For `CLOUDFLARE` provider, `provider_metadata` must be `{\"kind\": \"CLOUDFLARE\", \"account_id\": \"<32-character account ID>\"}`.  **Valid example** ```json {   \"name\": \"Production OpenAI\",   \"provider\": \"OPEN_AI\",   \"api_key\": \"sk-abc123...\",   \"model_names\": [\"gpt-4\", \"gpt-4o\"],   \"enable_default_models\": true } ```  **Invalid example** (missing required `provider`) ```json {   \"name\": \"My Integration\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param create_ai_integration_request: Body containing AI integration creation parameters (required)
         :type create_ai_integration_request: CreateAiIntegrationRequest
@@ -235,6 +237,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("POST /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._create_ai_integration_serialize(
             create_ai_integration_request=create_ai_integration_request,
@@ -356,9 +359,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Delete an AI integration
+        """(Deprecated) Delete an AI integration
 
-        Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `DELETE /v2/integrations/{integration_id}` to migrate.</Warning>  Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -383,6 +386,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("DELETE /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._delete_ai_integration_serialize(
             integration_id=integration_id,
@@ -428,9 +432,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Delete an AI integration
+        """(Deprecated) Delete an AI integration
 
-        Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `DELETE /v2/integrations/{integration_id}` to migrate.</Warning>  Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -455,6 +459,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("DELETE /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._delete_ai_integration_serialize(
             integration_id=integration_id,
@@ -500,9 +505,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Delete an AI integration
+        """(Deprecated) Delete an AI integration
 
-        Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `DELETE /v2/integrations/{integration_id}` to migrate.</Warning>  Delete an AI integration by its ID. This operation is irreversible.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -527,6 +532,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("DELETE /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._delete_ai_integration_serialize(
             integration_id=integration_id,
@@ -632,9 +638,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> AiIntegration:
-        """Get an AI integration
+        """(Deprecated) Get an AI integration
 
-        Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations/{integration_id}` to migrate.</Warning>  Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -659,6 +665,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._get_ai_integration_serialize(
             integration_id=integration_id,
@@ -703,9 +710,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[AiIntegration]:
-        """Get an AI integration
+        """(Deprecated) Get an AI integration
 
-        Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations/{integration_id}` to migrate.</Warning>  Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -730,6 +737,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._get_ai_integration_serialize(
             integration_id=integration_id,
@@ -774,9 +782,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Get an AI integration
+        """(Deprecated) Get an AI integration
 
-        Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations/{integration_id}` to migrate.</Warning>  Get a specific AI integration by its ID.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -801,6 +809,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._get_ai_integration_serialize(
             integration_id=integration_id,
@@ -911,9 +920,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ListAiIntegrationsResponse:
-        """List AI integrations
+        """(Deprecated) List AI integrations
 
-        List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations?type=LLM` to migrate.</Warning>  List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -948,6 +957,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._list_ai_integrations_serialize(
             space_id=space_id,
@@ -1003,9 +1013,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ListAiIntegrationsResponse]:
-        """List AI integrations
+        """(Deprecated) List AI integrations
 
-        List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations?type=LLM` to migrate.</Warning>  List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1040,6 +1050,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._list_ai_integrations_serialize(
             space_id=space_id,
@@ -1095,9 +1106,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """List AI integrations
+        """(Deprecated) List AI integrations
 
-        List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `GET /v2/integrations?type=LLM` to migrate.</Warning>  List AI integrations the user has access to.  Use `provider` to return only integrations of one provider. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators. They are returned only when `provider` names them; a request without `provider` returns every other provider.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1132,6 +1143,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/ai-integrations is deprecated.", DeprecationWarning)
 
         _param = self._list_ai_integrations_serialize(
             space_id=space_id,
@@ -1271,9 +1283,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> AiIntegration:
-        """Update an AI integration
+        """(Deprecated) Update an AI integration
 
-        Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `PATCH /v2/integrations/{integration_id}` with `type: LLM` to migrate.</Warning>  Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -1300,6 +1312,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("PATCH /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._update_ai_integration_serialize(
             integration_id=integration_id,
@@ -1349,9 +1362,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[AiIntegration]:
-        """Update an AI integration
+        """(Deprecated) Update an AI integration
 
-        Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `PATCH /v2/integrations/{integration_id}` with `type: LLM` to migrate.</Warning>  Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -1378,6 +1391,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("PATCH /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._update_ai_integration_serialize(
             integration_id=integration_id,
@@ -1427,9 +1441,9 @@ class AIIntegrationsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Update an AI integration
+        """(Deprecated) Update an AI integration
 
-        Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        <Warning>This endpoint is deprecated and will be removed. Use `PATCH /v2/integrations/{integration_id}` with `type: LLM` to migrate.</Warning>  Update an AI integration's configuration. At least one field must be provided. Omitted fields are left unchanged.  **Payload Requirements** - At least one of the updatable fields must be provided. - `name`, if provided, must be unique within the account. - `api_key` can be set to `null` to remove the existing key, or omitted to keep it unchanged. - To change `base_url`, re-enter or remove every stored API key, custom header value, and OAuth client secret. Otherwise, the request returns `422`. - `scopings`, if provided, replaces all existing scoping rules. - `provider_metadata`, if provided, replaces existing metadata. Set to `null` to remove. - For `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations (used only by Decision Judge evaluators), the same fields as on create return `422`, and `api_key` cannot be set to `null`. The provider cannot be changed. For `CLOUDFLARE`, `provider_metadata` must be a `CLOUDFLARE` kind and cannot be removed.  **Valid example** ```json {   \"name\": \"Updated Integration\",   \"model_names\": [\"gpt-4o\", \"gpt-4o-mini\"] } ```  **Invalid example** (empty body) ```json {} ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
 
         :param integration_id: The unique AI integration identifier (base64) (required)
         :type integration_id: str
@@ -1456,6 +1470,7 @@ class AIIntegrationsApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("PATCH /v2/ai-integrations/{integration_id} is deprecated.", DeprecationWarning)
 
         _param = self._update_ai_integration_serialize(
             integration_id=integration_id,

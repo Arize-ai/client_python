@@ -12,6 +12,7 @@ from arize.config import SDKConfiguration
 
 if TYPE_CHECKING:
     from arize.ai_integrations.client import AiIntegrationsClient
+    from arize.alignment.client import AlignmentClient
     from arize.annotation_configs.client import AnnotationConfigsClient
     from arize.annotation_queues.client import AnnotationQueuesClient
     from arize.api_keys.client import ApiKeysClient
@@ -88,6 +89,10 @@ class ArizeClient(LazySubclientsMixin):
         "ai_integrations": (
             "arize.ai_integrations.client",
             "AiIntegrationsClient",
+        ),
+        "alignment": (
+            "arize.alignment.client",
+            "AlignmentClient",
         ),
         "integrations": (
             "arize.integrations.client",
@@ -452,6 +457,11 @@ class ArizeClient(LazySubclientsMixin):
     def traces(self) -> TracesClient:
         """Access the traces client for listing traces (lazy-loaded)."""
         return cast("TracesClient", self.__getattr__("traces"))
+
+    @property
+    def alignment(self) -> AlignmentClient:
+        """Access the alignment client for alignment task and run operations (alpha)."""
+        return cast("AlignmentClient", self.__getattr__("alignment"))
 
     @property
     def annotation_configs(self) -> AnnotationConfigsClient:

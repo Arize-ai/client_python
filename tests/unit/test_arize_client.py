@@ -115,6 +115,7 @@ class TestLazyLoadingRealSubclients:
             ("ml", "arize.ml.client.MLModelsClient"),
             ("projects", "arize.projects.client.ProjectsClient"),
             ("spans", "arize.spans.client.SpansClient"),
+            ("alignment", "arize.alignment.client.AlignmentClient"),
             (
                 "annotation_configs",
                 "arize.annotation_configs.client.AnnotationConfigsClient",

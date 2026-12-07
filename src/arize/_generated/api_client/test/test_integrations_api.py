@@ -54,6 +54,13 @@ class TestIntegrationsApi(unittest.TestCase):
         """
         pass
 
+    def test_test_integration(self) -> None:
+        """Test case for test_integration
+
+        Test an integration
+        """
+        pass
+
     def test_update_integration(self) -> None:
         """Test case for update_integration
 
