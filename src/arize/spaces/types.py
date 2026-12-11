@@ -20,11 +20,17 @@ from arize._generated.api_client.models.custom_role_assignment import (
 from arize._generated.api_client.models.custom_role_assignment_request import (
     CustomRoleAssignmentRequest,
 )
+from arize._generated.api_client.models.custom_role_lineage_entry import (
+    CustomRoleLineageEntry,
+)
 from arize._generated.api_client.models.default_agent_runtime import (
     DefaultAgentRuntime,
 )
 from arize._generated.api_client.models.default_llm_integration import (
     DefaultLLMIntegration,
+)
+from arize._generated.api_client.models.list_space_users_response import (
+    ListSpaceUsersResponse,
 )
 from arize._generated.api_client.models.list_spaces_response import (
     ListSpacesResponse,
@@ -35,11 +41,25 @@ from arize._generated.api_client.models.predefined_role_assignment import (
 from arize._generated.api_client.models.predefined_role_assignment_request import (
     PredefinedRoleAssignmentRequest,
 )
+from arize._generated.api_client.models.predefined_role_lineage_entry import (
+    PredefinedRoleLineageEntry,
+)
+from arize._generated.api_client.models.predefined_role_lineage_entry_name import (
+    PredefinedRoleLineageEntryName,
+)
+from arize._generated.api_client.models.role_lineage_entry import (
+    RoleLineageEntry,
+)
+from arize._generated.api_client.models.role_resource_type import (
+    RoleResourceType,
+)
 from arize._generated.api_client.models.space import Space
 from arize._generated.api_client.models.space_role_assignment import (
     SpaceRoleAssignment,
 )
+from arize._generated.api_client.models.space_user import SpaceUser
 from arize._generated.api_client.models.user_space_role import UserSpaceRole
+from arize._generated.api_client.models.user_type import UserType
 from arize.utils.response import (
     ResponseRole,
     UnfamiliarPredefinedRole,
@@ -114,14 +134,22 @@ class SpaceMembership(BaseModel):
 
 __all__ = [
     "AddSpaceUserRequest",
+    "CustomRoleLineageEntry",
     "CustomSpaceRole",
     "DefaultAgentRuntime",
     "DefaultLLMIntegration",
+    "ListSpaceUsersResponse",
     "ListSpacesResponse",
+    "PredefinedRoleLineageEntry",
+    "PredefinedRoleLineageEntryName",
     "PredefinedSpaceRole",
+    "RoleLineageEntry",
+    "RoleResourceType",
     "Space",
     "SpaceMembership",
     "SpaceRoleAssignment",
+    "SpaceUser",
     "UnfamiliarPredefinedRole",
     "UserSpaceRole",
+    "UserType",
 ]

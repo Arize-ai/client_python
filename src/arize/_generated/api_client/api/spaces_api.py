@@ -21,10 +21,12 @@ from typing import Optional
 from typing_extensions import Annotated
 from arize._generated.api_client.models.add_space_user_request import AddSpaceUserRequest
 from arize._generated.api_client.models.create_space_request import CreateSpaceRequest
+from arize._generated.api_client.models.list_space_users_response import ListSpaceUsersResponse
 from arize._generated.api_client.models.list_spaces_response import ListSpacesResponse
 from arize._generated.api_client.models.space import Space
 from arize._generated.api_client.models.space_membership import SpaceMembership
 from arize._generated.api_client.models.update_space_request import UpdateSpaceRequest
+from arize._generated.api_client.models.user_type import UserType
 
 from arize._generated.api_client.api_client import ApiClient, RequestSerialized
 from arize._generated.api_client.api_response import ApiResponse
@@ -1183,6 +1185,334 @@ class SpacesApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v2/spaces/{space_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def list_space_users(
+        self,
+        space_id: Annotated[StrictStr, Field(description="The unique space identifier (base64)")],
+        limit: Annotated[Optional[Annotated[int, Field(le=100, strict=True, ge=1)]], Field(description="Maximum items to return. Defaults to 50 if omitted; maximum is 100.")] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. ")] = None,
+        user_type: Annotated[Optional[UserType], Field(description="Filter by human or bot user type.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ListSpaceUsersResponse:
+        """List users in a space
+
+        List users with direct or inherited access to the space. Unverified users with existing role assignments have status `EXPIRED`. A managed-agent role bound to the space appears as a custom role for a bot.  Each user's `roles` array contains the assignments that grant access to this space. Direct assignments include custom roles and the predefined Space Admin, Space Member, Space Read-Only, and Space Annotator roles. Inherited assignments include account and organization admin roles and, for public spaces, predefined roles from the parent organization. Each entry's `resource_type` identifies the source of access.  Results are ordered by creation time, oldest first, with user ID as a tiebreaker, and the opaque cursor tracks both values. A page can contain fewer users than the requested limit even when more pages are available.  **Pagination**: - Uses cursor-based pagination with opaque cursor tokens. - Results are limited to `limit` (default 50, max 100). - When more results are available, `pagination.has_more` is `true` and   `pagination.next_cursor` contains an opaque token to pass as the   `cursor` parameter on the next request.  **Authorization** Requires space read access and permission to read users (`USER_READ`). A space that does not exist or that the caller cannot read returns `404`. A caller who can read the space but lacks `USER_READ` receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+        :param space_id: The unique space identifier (base64) (required)
+        :type space_id: str
+        :param limit: Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+        :type limit: int
+        :param cursor: Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. 
+        :type cursor: str
+        :param user_type: Filter by human or bot user type.
+        :type user_type: UserType
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_space_users_serialize(
+            space_id=space_id,
+            limit=limit,
+            cursor=cursor,
+            user_type=user_type,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListSpaceUsersResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def list_space_users_with_http_info(
+        self,
+        space_id: Annotated[StrictStr, Field(description="The unique space identifier (base64)")],
+        limit: Annotated[Optional[Annotated[int, Field(le=100, strict=True, ge=1)]], Field(description="Maximum items to return. Defaults to 50 if omitted; maximum is 100.")] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. ")] = None,
+        user_type: Annotated[Optional[UserType], Field(description="Filter by human or bot user type.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ListSpaceUsersResponse]:
+        """List users in a space
+
+        List users with direct or inherited access to the space. Unverified users with existing role assignments have status `EXPIRED`. A managed-agent role bound to the space appears as a custom role for a bot.  Each user's `roles` array contains the assignments that grant access to this space. Direct assignments include custom roles and the predefined Space Admin, Space Member, Space Read-Only, and Space Annotator roles. Inherited assignments include account and organization admin roles and, for public spaces, predefined roles from the parent organization. Each entry's `resource_type` identifies the source of access.  Results are ordered by creation time, oldest first, with user ID as a tiebreaker, and the opaque cursor tracks both values. A page can contain fewer users than the requested limit even when more pages are available.  **Pagination**: - Uses cursor-based pagination with opaque cursor tokens. - Results are limited to `limit` (default 50, max 100). - When more results are available, `pagination.has_more` is `true` and   `pagination.next_cursor` contains an opaque token to pass as the   `cursor` parameter on the next request.  **Authorization** Requires space read access and permission to read users (`USER_READ`). A space that does not exist or that the caller cannot read returns `404`. A caller who can read the space but lacks `USER_READ` receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+        :param space_id: The unique space identifier (base64) (required)
+        :type space_id: str
+        :param limit: Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+        :type limit: int
+        :param cursor: Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. 
+        :type cursor: str
+        :param user_type: Filter by human or bot user type.
+        :type user_type: UserType
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_space_users_serialize(
+            space_id=space_id,
+            limit=limit,
+            cursor=cursor,
+            user_type=user_type,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListSpaceUsersResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def list_space_users_without_preload_content(
+        self,
+        space_id: Annotated[StrictStr, Field(description="The unique space identifier (base64)")],
+        limit: Annotated[Optional[Annotated[int, Field(le=100, strict=True, ge=1)]], Field(description="Maximum items to return. Defaults to 50 if omitted; maximum is 100.")] = None,
+        cursor: Annotated[Optional[StrictStr], Field(description="Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. ")] = None,
+        user_type: Annotated[Optional[UserType], Field(description="Filter by human or bot user type.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List users in a space
+
+        List users with direct or inherited access to the space. Unverified users with existing role assignments have status `EXPIRED`. A managed-agent role bound to the space appears as a custom role for a bot.  Each user's `roles` array contains the assignments that grant access to this space. Direct assignments include custom roles and the predefined Space Admin, Space Member, Space Read-Only, and Space Annotator roles. Inherited assignments include account and organization admin roles and, for public spaces, predefined roles from the parent organization. Each entry's `resource_type` identifies the source of access.  Results are ordered by creation time, oldest first, with user ID as a tiebreaker, and the opaque cursor tracks both values. A page can contain fewer users than the requested limit even when more pages are available.  **Pagination**: - Uses cursor-based pagination with opaque cursor tokens. - Results are limited to `limit` (default 50, max 100). - When more results are available, `pagination.has_more` is `true` and   `pagination.next_cursor` contains an opaque token to pass as the   `cursor` parameter on the next request.  **Authorization** Requires space read access and permission to read users (`USER_READ`). A space that does not exist or that the caller cannot read returns `404`. A caller who can read the space but lacks `USER_READ` receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+        :param space_id: The unique space identifier (base64) (required)
+        :type space_id: str
+        :param limit: Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+        :type limit: int
+        :param cursor: Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it. 
+        :type cursor: str
+        :param user_type: Filter by human or bot user type.
+        :type user_type: UserType
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_space_users_serialize(
+            space_id=space_id,
+            limit=limit,
+            cursor=cursor,
+            user_type=user_type,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListSpaceUsersResponse",
+            '400': "Problem",
+            '401': "Problem",
+            '403': "Problem",
+            '404': "Problem",
+            '429': "Problem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_space_users_serialize(
+        self,
+        space_id,
+        limit,
+        cursor,
+        user_type,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if space_id is not None:
+            _path_params['space_id'] = space_id
+        # process the query parameters
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        if cursor is not None:
+            
+            _query_params.append(('cursor', cursor))
+            
+        if user_type is not None:
+            
+            _query_params.append(('user_type', user_type.value))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearerAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/spaces/{space_id}/users',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

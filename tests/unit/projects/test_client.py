@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import logging
 from unittest.mock import Mock, create_autospec, patch
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from urllib3.response import HTTPResponse
 
-from arize._generated.api_client import ProjectsApi
+from arize._generated.api_client import ApiClient, Configuration, ProjectsApi
+from arize._generated.api_client.rest import RESTResponse
 from arize.projects.client import ProjectsClient
+from arize.projects.types import ProjectType
 
 
 @pytest.fixture
@@ -82,6 +86,7 @@ class TestProjectsClientList:
             name="my-project",
             limit=25,
             cursor="cursor-xyz",
+            project_type=None,
         )
 
     def test_list_with_space_name(
@@ -101,6 +106,7 @@ class TestProjectsClientList:
             name="my-project",
             limit=25,
             cursor="cursor-xyz",
+            project_type=None,
         )
 
     def test_list_defaults(
@@ -115,6 +121,7 @@ class TestProjectsClientList:
             name=None,
             limit=50,
             cursor=None,
+            project_type=None,
         )
 
     def test_list_returns_api_response(
@@ -293,3 +300,56 @@ class TestProjectsClientUpdate:
             "BETA" in record.message and "projects.update" in record.message
             for record in caplog.records
         )
+
+
+@pytest.mark.unit
+def test_list_forwards_project_type(
+    projects_client: ProjectsClient, mock_api: Mock
+) -> None:
+    """Forward the public enum with the page cursor."""
+    projects_client.list(project_type=ProjectType.HARNESS, cursor="next")
+    assert (
+        mock_api.list_projects.call_args.kwargs["project_type"]
+        == ProjectType.HARNESS
+    )
+    assert mock_api.list_projects.call_args.kwargs["cursor"] == "next"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "project_type",
+    [
+        ProjectType.APPLICATION,
+        ProjectType.HARNESS,
+        ProjectType.EXPERIMENT,
+        None,
+    ],
+)
+def test_list_serializes_project_type_in_request_url(
+    project_type: ProjectType | None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    generated_client = ApiClient(Configuration(host="https://api.example.com"))
+    projects_client = ProjectsClient(
+        sdk_config=Mock(), generated_client=generated_client
+    )
+    request_urls: list[str] = []
+
+    def request(method: str, url: str, **_kwargs: object) -> RESTResponse:
+        request_urls.append(url)
+        return RESTResponse(
+            HTTPResponse(
+                body=b'{"projects":[],"pagination":{"has_more":false}}',
+                status=200,
+                headers={"content-type": "application/json"},
+            )
+        )
+
+    monkeypatch.setattr(generated_client.rest_client, "request", request)
+    projects_client.list(project_type=project_type)
+
+    query = parse_qs(urlsplit(request_urls[0]).query, keep_blank_values=True)
+    if project_type is None:
+        assert "project_type" not in query
+    else:
+        assert query["project_type"] == [project_type.value]

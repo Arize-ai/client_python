@@ -20,7 +20,7 @@ from typing_extensions import Self
 
 class RoleBindingResourceType(str, Enum):
     """
-    Resource type for the binding. Only `SPACE` and `PROJECT` are supported for single-binding CRUD. `resource_id` must encode the same resource type. 
+    Resource type for the binding. `resource_id` must encode the same resource type.
     """
 
     """
@@ -28,6 +28,8 @@ class RoleBindingResourceType(str, Enum):
     """
     SPACE = 'SPACE'
     PROJECT = 'PROJECT'
+    PROMPT = 'PROMPT'
+    DATASET = 'DATASET'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

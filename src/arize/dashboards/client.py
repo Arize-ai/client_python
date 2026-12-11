@@ -181,7 +181,7 @@ class DashboardsClient:
         """
         return self._api.get_dashboard(dashboard_id=dashboard_id)
 
-    @prerelease_endpoint(key="dashboards.update", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="dashboards.update", stage=ReleaseStage.BETA)
     def update(
         self,
         *,
@@ -379,7 +379,7 @@ class DashboardsClient:
         )  # type: ignore[return-value]
 
     @prerelease_endpoint(
-        key="dashboards.update_widget", stage=ReleaseStage.ALPHA
+        key="dashboards.update_widget", stage=ReleaseStage.BETA
     )
     def update_widget(
         self,

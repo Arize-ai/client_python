@@ -16,7 +16,7 @@ from arize.utils.resolve import (
 if TYPE_CHECKING:
     from arize._generated.api_client.api_client import ApiClient
     from arize.config import SDKConfiguration
-    from arize.projects.types import ListProjectsResponse, Project
+    from arize.projects.types import ListProjectsResponse, Project, ProjectType
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +58,7 @@ class ProjectsClient:
         space: str | None = None,
         limit: int = DEFAULT_LIST_LIMIT,
         cursor: str | None = None,
+        project_type: ProjectType | None = None,
     ) -> ListProjectsResponse:
         """List projects the user has access to.
 
@@ -72,6 +73,7 @@ class ProjectsClient:
             limit: Maximum number of projects to return. The server may enforce
                 an upper bound.
             cursor: Opaque pagination cursor from a previous response.
+            project_type: Optional project type filter. Omitting it includes all types.
 
         Returns:
             A paginated project list response from the Arize REST API.
@@ -86,6 +88,7 @@ class ProjectsClient:
             name=name,
             limit=limit,
             cursor=cursor,
+            project_type=project_type,
         )
 
     @prerelease_endpoint(key="projects.create", stage=ReleaseStage.BETA)

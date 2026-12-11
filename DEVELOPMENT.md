@@ -81,7 +81,7 @@ above for a full multi-transport configuration.
 
 ### Per-module notes
 
-- **Evaluators** (`test_evaluators_flows.py`): Templates use an **AI integration** in the test space (the first integration from `ai_integrations.list`). That integration must have **working provider credentials** (for the default model in the tests, an OpenAI integration needs a real OpenAI API key configured **on the integration in Arize**). The API also requires the template body to include at least one f-string-style placeholder (e.g. `{output}`), not `{{...}}`. If the space has no integrations, those tests skip. See the module docstring in that file for details.
+- **Evaluators** (`test_evaluators_flows.py`): Templates use an **AI integration** in the test space (the first LLM integration returned by `client.integrations.list`). That integration must have **working provider credentials** (for the default model in the tests, an OpenAI integration needs a real OpenAI API key configured **on the integration in Arize**). The API also requires the template body to include at least one f-string-style placeholder (e.g. `{output}`), not `{{...}}`. If the space has no integrations, those tests skip. See the module docstring in that file for details.
 
 - **Projects** (`test_projects_flows.py`): Cleanup calls `projects.delete` when permitted. If the key cannot delete projects, delete is ignored so assertions can still pass; test projects may remain in the space.
 

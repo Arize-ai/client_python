@@ -244,6 +244,7 @@ __all__ = [
     "CustomOauth2ClientCredentialsAuth",
     "CustomRoleAssignment",
     "CustomRoleAssignmentRequest",
+    "CustomRoleLineageEntry",
     "CustomUserRoleAssignment",
     "CustomUserRoleAssignmentRequest",
     "Dashboard",
@@ -381,6 +382,7 @@ __all__ = [
     "ListExperimentsResponse",
     "ListIntegrationsResponse",
     "ListMonitorsResponse",
+    "ListOrganizationUsersResponse",
     "ListOrganizationsResponse",
     "ListProjectsResponse",
     "ListPromptVersionsResponse",
@@ -390,6 +392,7 @@ __all__ = [
     "ListRolesResponse",
     "ListSamlIdentityProvidersResponse",
     "ListSamlRoleMappingsResponse",
+    "ListSpaceUsersResponse",
     "ListSpacesResponse",
     "ListSpansRequest",
     "ListSpansResponse",
@@ -449,6 +452,7 @@ __all__ = [
     "OrganizationRoleAssignment",
     "OrganizationRoleAssignmentRequest",
     "OrganizationRoleAssignmentType",
+    "OrganizationUser",
     "PaginationMetadata",
     "PerformanceMetric",
     "PerformanceMetricInput",
@@ -460,6 +464,8 @@ __all__ = [
     "PivotTableWidget",
     "PredefinedRoleAssignment",
     "PredefinedRoleAssignmentRequest",
+    "PredefinedRoleLineageEntry",
+    "PredefinedRoleLineageEntryName",
     "PredefinedUserRoleAssignment",
     "PredefinedUserRoleAssignmentRequest",
     "Problem",
@@ -488,6 +494,8 @@ __all__ = [
     "Role",
     "RoleBinding",
     "RoleBindingResourceType",
+    "RoleLineageEntry",
+    "RoleResourceType",
     "RunConfiguration",
     "RunConfigurationRequest",
     "SamlDomainVerification",
@@ -513,6 +521,7 @@ __all__ = [
     "SpaceRoleAssignment",
     "SpaceRoleAssignmentRequest",
     "SpaceRoleAssignmentType",
+    "SpaceUser",
     "Span",
     "SpanContext",
     "SpanEvaluatorInput",
@@ -629,6 +638,7 @@ __all__ = [
     "UserRoleAssignmentType",
     "UserSpaceRole",
     "UserStatus",
+    "UserType",
     "VertexAiConfig",
     "Webhook",
     "WebhookAuthType",
@@ -884,6 +894,7 @@ from arize._generated.api_client.models.custom_metric_monitor import CustomMetri
 from arize._generated.api_client.models.custom_oauth2_client_credentials_auth import CustomOauth2ClientCredentialsAuth as CustomOauth2ClientCredentialsAuth
 from arize._generated.api_client.models.custom_role_assignment import CustomRoleAssignment as CustomRoleAssignment
 from arize._generated.api_client.models.custom_role_assignment_request import CustomRoleAssignmentRequest as CustomRoleAssignmentRequest
+from arize._generated.api_client.models.custom_role_lineage_entry import CustomRoleLineageEntry as CustomRoleLineageEntry
 from arize._generated.api_client.models.custom_user_role_assignment import CustomUserRoleAssignment as CustomUserRoleAssignment
 from arize._generated.api_client.models.custom_user_role_assignment_request import CustomUserRoleAssignmentRequest as CustomUserRoleAssignmentRequest
 from arize._generated.api_client.models.dashboard import Dashboard as Dashboard
@@ -1021,6 +1032,7 @@ from arize._generated.api_client.models.list_experiment_runs_response import Lis
 from arize._generated.api_client.models.list_experiments_response import ListExperimentsResponse as ListExperimentsResponse
 from arize._generated.api_client.models.list_integrations_response import ListIntegrationsResponse as ListIntegrationsResponse
 from arize._generated.api_client.models.list_monitors_response import ListMonitorsResponse as ListMonitorsResponse
+from arize._generated.api_client.models.list_organization_users_response import ListOrganizationUsersResponse as ListOrganizationUsersResponse
 from arize._generated.api_client.models.list_organizations_response import ListOrganizationsResponse as ListOrganizationsResponse
 from arize._generated.api_client.models.list_projects_response import ListProjectsResponse as ListProjectsResponse
 from arize._generated.api_client.models.list_prompt_versions_response import ListPromptVersionsResponse as ListPromptVersionsResponse
@@ -1030,6 +1042,7 @@ from arize._generated.api_client.models.list_role_bindings_response import ListR
 from arize._generated.api_client.models.list_roles_response import ListRolesResponse as ListRolesResponse
 from arize._generated.api_client.models.list_saml_identity_providers_response import ListSamlIdentityProvidersResponse as ListSamlIdentityProvidersResponse
 from arize._generated.api_client.models.list_saml_role_mappings_response import ListSamlRoleMappingsResponse as ListSamlRoleMappingsResponse
+from arize._generated.api_client.models.list_space_users_response import ListSpaceUsersResponse as ListSpaceUsersResponse
 from arize._generated.api_client.models.list_spaces_response import ListSpacesResponse as ListSpacesResponse
 from arize._generated.api_client.models.list_spans_request import ListSpansRequest as ListSpansRequest
 from arize._generated.api_client.models.list_spans_response import ListSpansResponse as ListSpansResponse
@@ -1089,6 +1102,7 @@ from arize._generated.api_client.models.organization_role import OrganizationRol
 from arize._generated.api_client.models.organization_role_assignment import OrganizationRoleAssignment as OrganizationRoleAssignment
 from arize._generated.api_client.models.organization_role_assignment_request import OrganizationRoleAssignmentRequest as OrganizationRoleAssignmentRequest
 from arize._generated.api_client.models.organization_role_assignment_type import OrganizationRoleAssignmentType as OrganizationRoleAssignmentType
+from arize._generated.api_client.models.organization_user import OrganizationUser as OrganizationUser
 from arize._generated.api_client.models.pagination_metadata import PaginationMetadata as PaginationMetadata
 from arize._generated.api_client.models.performance_metric import PerformanceMetric as PerformanceMetric
 from arize._generated.api_client.models.performance_metric_input import PerformanceMetricInput as PerformanceMetricInput
@@ -1100,6 +1114,8 @@ from arize._generated.api_client.models.pivot_table_column_create_request import
 from arize._generated.api_client.models.pivot_table_widget import PivotTableWidget as PivotTableWidget
 from arize._generated.api_client.models.predefined_role_assignment import PredefinedRoleAssignment as PredefinedRoleAssignment
 from arize._generated.api_client.models.predefined_role_assignment_request import PredefinedRoleAssignmentRequest as PredefinedRoleAssignmentRequest
+from arize._generated.api_client.models.predefined_role_lineage_entry import PredefinedRoleLineageEntry as PredefinedRoleLineageEntry
+from arize._generated.api_client.models.predefined_role_lineage_entry_name import PredefinedRoleLineageEntryName as PredefinedRoleLineageEntryName
 from arize._generated.api_client.models.predefined_user_role_assignment import PredefinedUserRoleAssignment as PredefinedUserRoleAssignment
 from arize._generated.api_client.models.predefined_user_role_assignment_request import PredefinedUserRoleAssignmentRequest as PredefinedUserRoleAssignmentRequest
 from arize._generated.api_client.models.problem import Problem as Problem
@@ -1128,6 +1144,8 @@ from arize._generated.api_client.models.response_format_type import ResponseForm
 from arize._generated.api_client.models.role import Role as Role
 from arize._generated.api_client.models.role_binding import RoleBinding as RoleBinding
 from arize._generated.api_client.models.role_binding_resource_type import RoleBindingResourceType as RoleBindingResourceType
+from arize._generated.api_client.models.role_lineage_entry import RoleLineageEntry as RoleLineageEntry
+from arize._generated.api_client.models.role_resource_type import RoleResourceType as RoleResourceType
 from arize._generated.api_client.models.run_configuration import RunConfiguration as RunConfiguration
 from arize._generated.api_client.models.run_configuration_request import RunConfigurationRequest as RunConfigurationRequest
 from arize._generated.api_client.models.saml_domain_verification import SamlDomainVerification as SamlDomainVerification
@@ -1153,6 +1171,7 @@ from arize._generated.api_client.models.space_membership import SpaceMembership 
 from arize._generated.api_client.models.space_role_assignment import SpaceRoleAssignment as SpaceRoleAssignment
 from arize._generated.api_client.models.space_role_assignment_request import SpaceRoleAssignmentRequest as SpaceRoleAssignmentRequest
 from arize._generated.api_client.models.space_role_assignment_type import SpaceRoleAssignmentType as SpaceRoleAssignmentType
+from arize._generated.api_client.models.space_user import SpaceUser as SpaceUser
 from arize._generated.api_client.models.span import Span as Span
 from arize._generated.api_client.models.span_context import SpanContext as SpanContext
 from arize._generated.api_client.models.span_evaluator_input import SpanEvaluatorInput as SpanEvaluatorInput
@@ -1269,6 +1288,7 @@ from arize._generated.api_client.models.user_role_assignment_request import User
 from arize._generated.api_client.models.user_role_assignment_type import UserRoleAssignmentType as UserRoleAssignmentType
 from arize._generated.api_client.models.user_space_role import UserSpaceRole as UserSpaceRole
 from arize._generated.api_client.models.user_status import UserStatus as UserStatus
+from arize._generated.api_client.models.user_type import UserType as UserType
 from arize._generated.api_client.models.vertex_ai_config import VertexAiConfig as VertexAiConfig
 from arize._generated.api_client.models.webhook import Webhook as Webhook
 from arize._generated.api_client.models.webhook_auth_type import WebhookAuthType as WebhookAuthType

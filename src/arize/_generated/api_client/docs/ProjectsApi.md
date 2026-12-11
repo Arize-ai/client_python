@@ -23,6 +23,7 @@ Attach one or more existing tags to a project.
 
 **Payload Requirements**
 - `tag_ids` is required and must contain between 1 and 100 tag IDs.
+- Invalid tag IDs, including IDs with invalid signatures, return `422`.
 - Every tag must already exist and belong to the same space as the
   project. A tag from another space returns `422`.
 - Attaching a tag that is already attached is idempotent, so the same
@@ -59,7 +60,7 @@ with `403` and no tags are attached.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -94,7 +95,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.ProjectsApi(api_client)
     project_id = 'TW9kZWw6MTIzOmFCY0Q=' # str | The unique project identifier (base64)
-    add_tags_request = {"tag_ids":["VGFnOjEyMzQ1","VGFnOjEyMzQ2"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
+    add_tags_request = {"tag_ids":["<tag-id-from-list-or-create>"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
 
     try:
         # Attach tags to a project
@@ -233,6 +234,7 @@ Name | Type | Description  | Notes
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
@@ -402,6 +404,7 @@ Name | Type | Description  | Notes
 **200** | A project object |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
@@ -424,7 +427,7 @@ Requires read access to the project. A caller who cannot read it receives
 Also requires permission to read tags on the project. A caller who can read the
 project but lacks that permission receives `403`.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -639,7 +642,7 @@ requested tag IDs.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

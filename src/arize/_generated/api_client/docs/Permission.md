@@ -74,6 +74,8 @@ A permission identifier following the pattern {RESOURCE}_{ACTION}. Auto-generate
 
 * `DATASET_READ` (value: `'DATASET_READ'`)
 
+* `DATASET_RESTRICT` (value: `'DATASET_RESTRICT'`)
+
 * `DATASET_UPDATE` (value: `'DATASET_UPDATE'`)
 
 * `DATASET_VIEW_CREATE` (value: `'DATASET_VIEW_CREATE'`)

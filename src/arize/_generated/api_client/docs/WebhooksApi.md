@@ -44,7 +44,7 @@ in this response — **the only time it is ever returned**. Store it
 securely: only a redacted hint is readable afterwards, and losing the
 secret means deleting and recreating the webhook.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -166,7 +166,7 @@ body validation (422), source access (404 or 403), source task type
 (422), webhook lookup (404), then duplicate subscription (409) and the
 per-source webhook limit (422).
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -257,7 +257,7 @@ Delete a webhook by its ID. The webhook stops receiving events and is
 detached from every prompt, evaluator, and monitor it was subscribed
 to. This operation is irreversible.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -352,7 +352,7 @@ tasks in restricted projects. Callers who can read the source
 `EXPERIMENT_EVAL_TASK_READ`) but lack the required permission receive
 a 403; sources the caller cannot read yield a 404.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -435,7 +435,7 @@ Get a webhook
 
 Get a specific webhook by its ID.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -522,7 +522,7 @@ Get a specific webhook subscription by its ID. A 404 is returned when
 the subscription does not exist, its source is not readable, or its
 webhook has since been deleted.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -608,7 +608,7 @@ List a webhook's delivery attempts
 List the webhook's delivery attempts, most recent first. Each event
 may have several attempts, since failed deliveries are retried.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -713,7 +713,7 @@ while `has_more` is still `true`. Keep paging until `has_more` is
 When filtering by source, a 404 is returned when the source does not
 exist or is not readable.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -813,7 +813,7 @@ Webhooks used as monitor notification channels are included — a
 webhook is an organization-level destination regardless of what it is
 attached to.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -915,7 +915,7 @@ A 503 means the test could not be sent; retry later.
 Test deliveries are not supported for `HMAC_SHA256` webhooks; those
 requests fail with a 400.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -1015,7 +1015,7 @@ Update a webhook by its ID. At least one field must be provided.
 - System-managed fields (`id`, `created_at`, `updated_at`) cannot be
   modified.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

@@ -1,5 +1,29 @@
 # Changelog
 
+## [8.70.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.69.0...arize-python-sdk/v8.70.0) (2026-12-10)
+
+
+### ⚠️ BREAKING CHANGES
+
+* **integrations:** `client.ai_integrations` is removed. Use `client.integrations`, which manages both LLM and agent integrations. See the [Integrations docs](https://arize.com/docs/api-clients/python/version-8/client-resources/integrations) for how to switch. ([#98637](https://github.com/Arize-ai/arize/pull/98637)) ([9418035](https://github.com/Arize-ai/arize/commit/9418035273ebdd492530a3468ed673dacb7918a2))
+
+  ```python
+  from arize.integrations.types import IntegrationType
+
+  client.integrations.create_openai_llm_integration(name="my-openai", api_key="sk-...")
+  client.integrations.get(integration="my-openai", integration_type=IntegrationType.LLM)
+  ```
+
+
+### 🎁 New Features
+
+* **resource restrictions:** list, restrict, and unrestrict are now stable ([#98689](https://github.com/Arize-ai/arize/pull/98689)) ([756684a](https://github.com/Arize-ai/arize/commit/756684af0608b22303d8131b61c733aeebd07309))
+* **status:** promoted Alignment, Dashboards, Datasets, Entity tags, Evaluator templates, Experiments, Integrations, Monitors, Tags, and Webhooks from alpha to beta. ([#98389](https://github.com/Arize-ai/arize/pull/98389)) ([4eadecb](https://github.com/Arize-ai/arize/commit/4eadecbcee3c2706f9bf145a2be57f944b4a3ac8))
+* **projects:** list takes `project_type` to filter by `APPLICATION`, `HARNESS`, or `EXPERIMENT`. ([#98353](https://github.com/Arize-ai/arize/pull/98353)) ([cd5002a](https://github.com/Arize-ai/arize/commit/cd5002a20eb92067939d7f33e000ada7d4d851bb))
+* **spaces:** new alpha `client.spaces.list_users` lists a space's users and the roles that give them access. ([#73418](https://github.com/Arize-ai/arize/pull/73418)) ([fcd0fbf](https://github.com/Arize-ai/arize/commit/fcd0fbf28bf4e8558bb49a89c81f36fa388fb6b9))
+* **role bindings:** bindings now support `PROMPT` resources. Pass the prompt's global ID as `resource_id`. ([#97928](https://github.com/Arize-ai/arize/pull/97928)) ([4e3e36d](https://github.com/Arize-ai/arize/commit/4e3e36dc21d7352352082e4d9fa42e55e4fb9b62))
+
+
 ## [8.69.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.68.0...arize-python-sdk/v8.69.0) (2026-12-07)
 
 

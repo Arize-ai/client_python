@@ -14,22 +14,37 @@ Method | HTTP request | Description
 
 Restrict a resource
 
-Mark a resource as restricted. Only space admins or users with the
-the correct permissions can perform this action. Idempotent.
+Mark a resource as restricted. Idempotent.
+
+Requires the restrict permission for the resource's type (`PROJECT_RESTRICT`,
+`DASHBOARD_RESTRICT`, or `PROMPT_RESTRICT`), granted on the resource's space or
+directly on the resource. Account and organization admins can restrict any
+resource in their scope. A caller who can read the resource but lacks the
+restrict permission gets `403`; a caller who cannot read it gets `404`.
 
 Returns `201` when the resource is newly restricted, or `200` with the
 existing restriction when the resource is already restricted. Restricting
 again does not change `created_at`.
 
 **Payload Requirements**
-- `resource_id`: The global ID for the resource.
+- `resource_id`: The global ID of the project, dashboard, or prompt, as returned
+  by that resource's API. Project IDs decode to a `Model:` prefix; this is
+  expected, and there is no separate `Project:` ID. Projects must be LLM tracing
+  projects.
 
 **Valid examples**
+
+A project:
 ```json
 { "resource_id": "TW9kZWw6MTIxOmFCY0Q=" }
 ```
+A dashboard:
 ```json
 { "resource_id": "RGFzaGJvYXJkOjQ1NjphQmNE" }
+```
+A prompt:
+```json
+{ "resource_id": "UHJvbXB0Ojc4OTphQmNE" }
 ```
 
 **Invalid example**
@@ -37,8 +52,6 @@ again does not change `created_at`.
 { "resource_id": "Not a valid global ID" }
 ```
 Returns 400 — `resource_id` is not a valid ID
-
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -126,7 +139,7 @@ Unrestrict a resource
 
 Remove restriction from a resource. Removing a restriction from a resource means that roles bound at other levels of the hierarchy (space, org, account) can grant access to the resource. Returns 404 if the resource is not restricted.
 
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
+Requires the same permissions as restricting the resource: `PROJECT_RESTRICT`, `DASHBOARD_RESTRICT`, or `PROMPT_RESTRICT` on the resource's space or directly on the resource, or account or organization admin. A caller who can read the resource but lacks the restrict permission gets `403`; a caller who cannot read it gets `404`.
 
 
 ### Example
@@ -209,8 +222,9 @@ List resource restrictions the caller is permitted to manage.
 
 List active resource restrictions the authenticated user is permitted to manage.
 A restriction is returned only if the caller can manage it — i.e. an account/org admin
-(via admin escalation), a holder of the correct permissions in the parent resource
-or a holder of the correct permissions granted directly on the resource.
+(via admin escalation), or a holder of the restrict permission for the resource's type
+(`PROJECT_RESTRICT`, `DASHBOARD_RESTRICT`, or `PROMPT_RESTRICT`) on the resource's
+space or directly on the resource.
 Restrictions the caller cannot manage are left out of the list, not reported as `403`.
 A `403` means the caller cannot use the API at all: developer access is disabled for the
 account, or the caller lacks developer permission and is not an account admin.
@@ -220,8 +234,6 @@ is `false`.
 
 Use the optional `resource_type` query param to filter to a single resource type.
 When omitted, restrictions of all supported types are returned in one merged list.
-
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

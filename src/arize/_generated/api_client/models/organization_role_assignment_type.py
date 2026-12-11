@@ -20,7 +20,7 @@ from typing_extensions import Self
 
 class OrganizationRoleAssignmentType(str, Enum):
     """
-    OrganizationRoleAssignmentType
+    Whether the assigned organization role is predefined or custom.
     """
 
     """

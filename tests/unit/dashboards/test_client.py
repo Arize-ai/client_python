@@ -370,12 +370,12 @@ class TestDashboardsClientUpdate:
 
         assert result is expected
 
-    def test_update_emits_alpha_prerelease_warning(
+    def test_update_emits_beta_prerelease_warning(
         self,
         dashboards_client: DashboardsClient,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """First call should emit the ALPHA prerelease warning."""
+        """First call should emit the BETA prerelease warning."""
         from arize import pre_releases
 
         pre_releases._WARNED.clear()
@@ -383,7 +383,7 @@ class TestDashboardsClientUpdate:
 
         dashboards_client.update(dashboard_id="dash-1", name="x")
 
-        _assert_prerelease_warning(caplog, "ALPHA", "dashboards.update")
+        _assert_prerelease_warning(caplog, "BETA", "dashboards.update")
 
 
 @pytest.mark.unit
@@ -619,12 +619,12 @@ class TestDashboardsClientUpdateWidget:
                 widget=UpdateTextWidgetRequest(title="Renamed"),
             )
 
-    def test_update_widget_emits_alpha_prerelease_warning(
+    def test_update_widget_emits_beta_prerelease_warning(
         self,
         dashboards_client: DashboardsClient,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """First call should emit the ALPHA prerelease warning."""
+        """First call should emit the BETA prerelease warning."""
         from arize import pre_releases
 
         pre_releases._WARNED.clear()
@@ -636,7 +636,7 @@ class TestDashboardsClientUpdateWidget:
             widget=UpdateTextWidgetRequest(title="Renamed"),
         )
 
-        _assert_prerelease_warning(caplog, "ALPHA", "dashboards.update_widget")
+        _assert_prerelease_warning(caplog, "BETA", "dashboards.update_widget")
 
 
 @pytest.mark.unit

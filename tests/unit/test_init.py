@@ -395,7 +395,6 @@ class TestMonkeyPatching:
         assert hasattr(models.ListRolesResponse, "to_df")
         assert hasattr(models.ListTasksResponse, "to_df")
         assert hasattr(models.ListTaskRunsResponse, "to_df")
-        assert hasattr(models.ListAiIntegrationsResponse, "to_df")
         assert hasattr(models.ListResourceRestrictionsResponse, "to_df")
 
     def test_to_df_attached_to_domain_response_types(self) -> None:
@@ -405,6 +404,7 @@ class TestMonkeyPatching:
             ListAnnotationConfigsResponse,
         )
         from arize.evaluators.types import ListEvaluatorVersionsResponse
+        from arize.integrations.types import ListIntegrationsResponse
         from arize.tasks.types import ListTasksResponse
         from arize.users.types import ListUsersResponse
 
@@ -412,6 +412,7 @@ class TestMonkeyPatching:
         assert hasattr(ListTasksResponse, "to_df")
         assert hasattr(ListEvaluatorVersionsResponse, "to_df")
         assert hasattr(ListAnnotationConfigsResponse, "to_df")
+        assert hasattr(ListIntegrationsResponse, "to_df")
 
     def test_domain_to_df_returns_dataframe(self) -> None:
         """Domain list-response to_df should return an empty DataFrame for empty lists."""
@@ -420,6 +421,7 @@ class TestMonkeyPatching:
             ListAnnotationConfigsResponse,
         )
         from arize.evaluators.types import ListEvaluatorVersionsResponse
+        from arize.integrations.types import ListIntegrationsResponse
         from arize.tasks.types import ListTasksResponse
         from arize.users.types import ListUsersResponse
 
@@ -432,6 +434,7 @@ class TestMonkeyPatching:
             (ListTasksResponse, "tasks"),
             (ListEvaluatorVersionsResponse, "evaluator_versions"),
             (ListAnnotationConfigsResponse, "annotation_configs"),
+            (ListIntegrationsResponse, "integrations"),
         ]:
             obj = Mock(spec=cls)
             setattr(obj, field, [])

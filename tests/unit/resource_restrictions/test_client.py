@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from unittest.mock import Mock, create_autospec, patch
 
 import pytest
@@ -121,27 +120,6 @@ class TestResourceRestrictionsClientList:
 
         assert result is mock_response
 
-    def test_list_emits_beta_prerelease_warning(
-        self,
-        resource_restrictions_client: ResourceRestrictionsClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        resource_restrictions_client.list(
-            resource_type=ResourceRestrictionType.PROJECT
-        )
-
-        assert any(
-            "BETA" in record.message
-            and "resource_restrictions.list" in record.message
-            for record in caplog.records
-        )
-
 
 @pytest.mark.unit
 class TestResourceRestrictionsClientRestrict:
@@ -184,31 +162,6 @@ class TestResourceRestrictionsClientRestrict:
             )
 
         assert result is mock_response
-
-    def test_restrict_emits_beta_prerelease_warning(
-        self,
-        resource_restrictions_client: ResourceRestrictionsClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        mock_response = Mock()
-        resource_restrictions_client._api.create_resource_restriction.return_value = mock_response
-
-        with patch(
-            "arize._generated.api_client.CreateResourceRestrictionRequest"
-        ):
-            resource_restrictions_client.restrict(resource_id="project-abc")
-
-        assert any(
-            "BETA" in record.message
-            and "resource_restrictions.restrict" in record.message
-            for record in caplog.records
-        )
 
 
 @pytest.mark.unit

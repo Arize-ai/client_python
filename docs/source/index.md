@@ -14,7 +14,6 @@ config
 :maxdepth: 1
 :caption: Resource Operations
 
-ai_integrations
 alignment
 annotation_configs
 annotation_queues

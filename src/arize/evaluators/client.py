@@ -272,7 +272,7 @@ class EvaluatorsClient:
         )
 
     @prerelease_endpoint(
-        key="evaluators.list_templates", stage=ReleaseStage.ALPHA
+        key="evaluators.list_templates", stage=ReleaseStage.BETA
     )
     def list_templates(self) -> ListEvaluatorTemplatesResponse:
         """List the built-in LLM-as-a-judge evaluator templates.
@@ -471,7 +471,8 @@ class EvaluatorsClient:
 
         Remote evaluators call a customer-hosted HTTP endpoint on each
         evaluation run. The endpoint must already exist as an ``EVALUATOR``
-        integration (see :meth:`arize.ai_integrations.AiIntegrationsClient`).
+        integration. Create it using ``POST /v2/integrations`` with
+        ``type: "EVALUATOR"`` and use the returned integration ID.
         Requires an Enterprise account.
 
         Args:

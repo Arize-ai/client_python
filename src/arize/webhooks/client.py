@@ -63,7 +63,7 @@ class WebhooksClient:
     # Webhook management
     # ------------------------------------------------------------------
 
-    @prerelease_endpoint(key="webhooks.list", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.list", stage=ReleaseStage.BETA)
     def list(
         self,
         *,
@@ -107,7 +107,7 @@ class WebhooksClient:
             cursor=cursor,
         )
 
-    @prerelease_endpoint(key="webhooks.get", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.get", stage=ReleaseStage.BETA)
     def get(self, *, webhook: str, organization: str | None = None) -> Webhook:
         """Get a webhook by ID or name.
 
@@ -134,7 +134,7 @@ class WebhooksClient:
         )
         return self._api.get_webhook(webhook_id=webhook_id)
 
-    @prerelease_endpoint(key="webhooks.create", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.create", stage=ReleaseStage.BETA)
     def create(
         self,
         *,
@@ -195,7 +195,7 @@ class WebhooksClient:
         )
         return self._api.create_webhook(create_webhook_request=body)
 
-    @prerelease_endpoint(key="webhooks.update", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.update", stage=ReleaseStage.BETA)
     def update(
         self,
         *,
@@ -270,7 +270,7 @@ class WebhooksClient:
             webhook_id=webhook_id, update_webhook_request=body
         )
 
-    @prerelease_endpoint(key="webhooks.delete", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.delete", stage=ReleaseStage.BETA)
     def delete(self, *, webhook: str, organization: str | None = None) -> None:
         """Delete a webhook by ID or name.
 
@@ -300,7 +300,7 @@ class WebhooksClient:
         )
         return self._api.delete_webhook(webhook_id=webhook_id)
 
-    @prerelease_endpoint(key="webhooks.test", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="webhooks.test", stage=ReleaseStage.BETA)
     def test(
         self, *, webhook: str, organization: str | None = None
     ) -> TestWebhookResponse:
@@ -334,7 +334,7 @@ class WebhooksClient:
         return self._api.test_webhook(webhook_id=webhook_id)
 
     @prerelease_endpoint(
-        key="webhooks.list_delivery_attempts", stage=ReleaseStage.ALPHA
+        key="webhooks.list_delivery_attempts", stage=ReleaseStage.BETA
     )
     def list_delivery_attempts(
         self,
@@ -382,7 +382,7 @@ class WebhooksClient:
     # ------------------------------------------------------------------
 
     @prerelease_endpoint(
-        key="webhooks.list_subscriptions", stage=ReleaseStage.ALPHA
+        key="webhooks.list_subscriptions", stage=ReleaseStage.BETA
     )
     def list_subscriptions(
         self,
@@ -432,7 +432,7 @@ class WebhooksClient:
         )
 
     @prerelease_endpoint(
-        key="webhooks.create_subscription", stage=ReleaseStage.ALPHA
+        key="webhooks.create_subscription", stage=ReleaseStage.BETA
     )
     def create_subscription(
         self,
@@ -486,7 +486,7 @@ class WebhooksClient:
         )
 
     @prerelease_endpoint(
-        key="webhooks.get_subscription", stage=ReleaseStage.ALPHA
+        key="webhooks.get_subscription", stage=ReleaseStage.BETA
     )
     def get_subscription(self, *, subscription_id: str) -> WebhookSubscription:
         """Get a webhook subscription by ID.
@@ -508,7 +508,7 @@ class WebhooksClient:
         )
 
     @prerelease_endpoint(
-        key="webhooks.delete_subscription", stage=ReleaseStage.ALPHA
+        key="webhooks.delete_subscription", stage=ReleaseStage.BETA
     )
     def delete_subscription(self, *, subscription_id: str) -> None:
         """Delete a webhook subscription by ID.

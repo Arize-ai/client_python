@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from arize.constants.config import DEFAULT_LIST_LIMIT
 from arize.pre_releases import ReleaseStage, prerelease_endpoint
-from arize.spaces.types import SpaceMembership
+from arize.spaces.types import SpaceMembership, UserType
 from arize.utils.resolve import _find_space_id
 from arize.utils.unset import _UNSET, UNSET, is_provided
 
@@ -19,6 +19,7 @@ if TYPE_CHECKING:
         DefaultAgentRuntime,
         DefaultLLMIntegration,
         ListSpacesResponse,
+        ListSpaceUsersResponse,
         PredefinedSpaceRole,
         Space,
     )
@@ -324,6 +325,43 @@ class SpacesClient:
                 space_id=space_id, add_space_user_request=body
             ),
             from_attributes=True,
+        )
+
+    @prerelease_endpoint(key="spaces.list_users", stage=ReleaseStage.ALPHA)
+    def list_users(
+        self,
+        *,
+        space: str,
+        limit: int = DEFAULT_LIST_LIMIT,
+        cursor: str | None = None,
+        user_type: Literal["HUMAN", "BOT"] | None = None,
+    ) -> ListSpaceUsersResponse:
+        """List users and the roles that grant them access to the space.
+
+        Results are ordered by creation time, oldest first, with user ID as a
+        tiebreaker. The opaque pagination cursor tracks both values.
+
+        A page may contain fewer users than the limit even when more pages
+        remain. Follow ``pagination.has_more`` and ``pagination.next_cursor``.
+
+        Args:
+            space: Space ID or name.
+            limit: Maximum number of users to return (1-100).
+            cursor: Opaque pagination cursor from a previous response.
+            user_type: Optional filter for human users or bots.
+
+        Returns:
+            A paginated list of space users.
+
+        Raises:
+            ApiException: If the API request fails.
+        """
+        space_id = _find_space_id(self._api, space)
+        return self._api.list_space_users(
+            space_id=space_id,
+            limit=limit,
+            cursor=cursor,
+            user_type=UserType(user_type) if user_type is not None else None,
         )
 
     @prerelease_endpoint(key="spaces.remove_user", stage=ReleaseStage.BETA)

@@ -5,7 +5,7 @@ cleans up after itself — even on failure.
 
 **AI integration and provider keys:** Evaluator templates attach an
 ``EvaluatorLlmConfig`` to an existing **AI integration** in the test space (the
-tests use the first integration from ``ai_integrations.list``). Configure that
+tests use the first LLM integration returned by ``client.integrations.list``). Configure that
 integration in Arize with **valid provider credentials**—for the default model in
 these tests, an OpenAI-compatible integration needs a real **OpenAI API key** (or
 equivalent) on the integration. Without a working integration and key, create
@@ -81,12 +81,22 @@ def evaluators_client(arize_client) -> Any:
 @pytest.fixture(scope="module")
 def ai_integration_id(arize_client) -> str:
     """Evaluator LLM config requires a space AI integration ID."""
-    resp = arize_client.ai_integrations.list(space=SPACE_NAME, limit=1)
-    if not resp.ai_integrations:
-        pytest.skip(
-            "No AI integrations in test space (required for EvaluatorLlmConfig)"
+    resp = arize_client.integrations.list(
+        integration_type="LLM", space=SPACE_NAME, limit=1
+    )
+    if not resp.integrations:
+        from arize.integrations.types import LlmIntegrationProvider
+
+        resp = arize_client.integrations.list(
+            provider=LlmIntegrationProvider.AZURE_OPEN_AI,
+            space=SPACE_NAME,
+            limit=1,
         )
-    return resp.ai_integrations[0].id
+    if not resp.integrations:
+        pytest.skip(
+            "No LLM integrations in test space (required for EvaluatorLlmConfig)"
+        )
+    return resp.integrations[0].id
 
 
 class TestEvaluatorsCRUD:

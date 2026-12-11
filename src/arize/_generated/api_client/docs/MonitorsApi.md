@@ -23,6 +23,7 @@ Attach one or more existing tags to a monitor.
 
 **Payload Requirements**
 - `tag_ids` is required and must contain between 1 and 100 tag IDs.
+- Invalid tag IDs, including IDs with invalid signatures, return `422`.
 - Every tag must already exist and belong to the same space as the
   monitor. A tag from another space returns `422`.
 - Attaching a tag that is already attached is idempotent, so the same
@@ -59,7 +60,7 @@ with `403` and no tags are attached.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -94,7 +95,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.MonitorsApi(api_client)
     monitor_id = 'TW9uaXRvcjoxMjM=' # str | The unique monitor identifier (base64)
-    add_tags_request = {"tag_ids":["VGFnOjEyMzQ1","VGFnOjEyMzQ2"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
+    add_tags_request = {"tag_ids":["<tag-id-from-list-or-create>"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
 
     try:
         # Attach tags to a monitor
@@ -239,7 +240,7 @@ bound uses an upper-bound operator)
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -334,7 +335,7 @@ monitor that does not exist, was already deleted, or is on a project the
 caller cannot read returns `404`, so deleting the same monitor twice
 returns `404` the second time.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -420,7 +421,7 @@ Get a monitor by its ID.
 The response shape varies by `type` (`data_quality`, `performance`,
 `drift`, `custom_metric`, `tracing`)
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -515,7 +516,7 @@ Requires read access to the monitor. A caller who cannot read it receives
 Also requires permission to read tags on the monitor. A caller who can read the
 monitor but lacks that permission receives `403`.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -629,7 +630,7 @@ reveals whether the referenced resource exists.
 A caller whose credentials grant monitor read access in no space at
 all receives a `403`.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -783,7 +784,7 @@ requested tag IDs.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -957,7 +958,7 @@ that cannot be cleared)
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

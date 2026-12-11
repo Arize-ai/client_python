@@ -20,7 +20,7 @@ from typing_extensions import Self
 
 class ResourceRestrictionType(str, Enum):
     """
-    Type of the restricted resource. - PROJECT - A project within a space. - DASHBOARD - A dashboard within a space. - PROMPT - A prompt within a space. 
+    Type of the restricted resource. - PROJECT - An LLM tracing project within a space. - DASHBOARD - A dashboard within a space. - PROMPT - A prompt within a space. - DATASET - A dataset within a space. 
     """
 
     """
@@ -29,6 +29,7 @@ class ResourceRestrictionType(str, Enum):
     PROJECT = 'PROJECT'
     DASHBOARD = 'DASHBOARD'
     PROMPT = 'PROMPT'
+    DATASET = 'DATASET'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

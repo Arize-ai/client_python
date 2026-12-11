@@ -28,7 +28,7 @@ class AlignmentClient:
     evaluator version's labels matched the human annotations over one dataset
     version, using that task.
 
-    These endpoints are alpha and may change without notice.
+    These endpoints are beta and may change without notice.
 
     This class is primarily intended for internal use within the SDK. Users are
     highly encouraged to access resource-specific functionality via
@@ -49,7 +49,7 @@ class AlignmentClient:
 
         self._api = gen.AlignmentApi(generated_client)
 
-    @prerelease_endpoint(key="alignment.list_tasks", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="alignment.list_tasks", stage=ReleaseStage.BETA)
     def list_tasks(
         self,
         *,
@@ -83,7 +83,7 @@ class AlignmentClient:
             cursor=cursor,
         )
 
-    @prerelease_endpoint(key="alignment.create_task", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="alignment.create_task", stage=ReleaseStage.BETA)
     def create_task(
         self,
         *,
@@ -137,7 +137,7 @@ class AlignmentClient:
             create_alignment_task_request=body
         )
 
-    @prerelease_endpoint(key="alignment.get_task", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="alignment.get_task", stage=ReleaseStage.BETA)
     def get_task(self, *, alignment_task_id: str) -> AlignmentTask:
         """Get an alignment task by ID.
 
@@ -154,7 +154,7 @@ class AlignmentClient:
         """
         return self._api.get_alignment_task(alignment_task_id=alignment_task_id)
 
-    @prerelease_endpoint(key="alignment.create_run", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="alignment.create_run", stage=ReleaseStage.BETA)
     def create_run(
         self,
         *,
@@ -204,7 +204,7 @@ class AlignmentClient:
             create_alignment_run_request=body,
         )
 
-    @prerelease_endpoint(key="alignment.list_runs", stage=ReleaseStage.ALPHA)
+    @prerelease_endpoint(key="alignment.list_runs", stage=ReleaseStage.BETA)
     def list_runs(
         self,
         *,

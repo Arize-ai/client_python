@@ -4,6 +4,7 @@ All URIs are relative to *https://api.arize.com*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**add_dashboard_tags**](DashboardsApi.md#add_dashboard_tags) | **POST** /v2/dashboards/{dashboard_id}/tags | Attach tags to a dashboard
 [**create_dashboard**](DashboardsApi.md#create_dashboard) | **POST** /v2/dashboards | Create a dashboard
 [**create_dashboard_widget**](DashboardsApi.md#create_dashboard_widget) | **POST** /v2/dashboards/{dashboard_id}/widgets | Create a dashboard widget
 [**delete_dashboard**](DashboardsApi.md#delete_dashboard) | **DELETE** /v2/dashboards/{dashboard_id} | Delete a dashboard
@@ -16,6 +17,122 @@ Method | HTTP request | Description
 [**update_dashboard**](DashboardsApi.md#update_dashboard) | **PATCH** /v2/dashboards/{dashboard_id} | Update a dashboard
 [**update_dashboard_widget**](DashboardsApi.md#update_dashboard_widget) | **PATCH** /v2/dashboards/{dashboard_id}/widgets/{widget_id} | Update a dashboard widget
 
+
+# **add_dashboard_tags**
+> ListTagsResponse add_dashboard_tags(dashboard_id, add_tags_request)
+
+Attach tags to a dashboard
+
+Attach existing tags to a dashboard and return its complete tag list.
+Attaching a tag that is already on the dashboard leaves the association unchanged.
+
+Requires permission to update the dashboard and to read its tags. A
+missing or inaccessible dashboard returns `404`. A caller who can read
+the dashboard but lacks the required permissions receives `403`.
+
+**Payload Requirements**
+- `tag_ids` is required and must contain between 1 and 100 tag IDs.
+- Invalid tag IDs, including IDs with invalid signatures, return `422`.
+- Use tag IDs returned by the list tags or create tag API. Malformed IDs,
+  missing tags, and tags from another space return `422`.
+- Unrecognized fields return `422`.
+
+**Valid example**
+```json
+{
+  "tag_ids": ["<tag_id_returned_by_the_api>"]
+}
+```
+
+**Invalid example** (an empty list returns `422`)
+```json
+{
+  "tag_ids": []
+}
+```
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.add_tags_request import AddTagsRequest
+from arize._generated.api_client.models.list_tags_response import ListTagsResponse
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.DashboardsApi(api_client)
+    dashboard_id = 'RGFzaGJvYXJkOjEyMzQ1' # str | The Relay global ID of the dashboard.
+    add_tags_request = {"tag_ids":["<tag-id-from-list-or-create>"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
+
+    try:
+        # Attach tags to a dashboard
+        api_response = api_instance.add_dashboard_tags(dashboard_id, add_tags_request)
+        print("The response of DashboardsApi->add_dashboard_tags:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling DashboardsApi->add_dashboard_tags: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **dashboard_id** | **str**| The Relay global ID of the dashboard. | 
+ **add_tags_request** | [**AddTagsRequest**](AddTagsRequest.md)| Body containing the IDs of the tags to attach to the resource | 
+
+### Return type
+
+[**ListTagsResponse**](ListTagsResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Returns the tags attached to the resource |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
+**404** | Not found |  -  |
+**422** | Unprocessable entity |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **create_dashboard**
 > Dashboard create_dashboard(create_dashboard_request)
@@ -572,7 +689,7 @@ Requires read access to the dashboard. A caller who cannot read it receives
 Also requires permission to read tags on the dashboard. A caller who can read the
 dashboard but lacks that permission receives `403`.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -878,7 +995,7 @@ summaries.
 
 To remove a dashboard, use the delete operation instead.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

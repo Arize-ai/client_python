@@ -20,8 +20,10 @@ Create a new role binding that assigns a role to a user on a resource.
 
 **Payload Requirements**
 - `role_id`, `user_id`, `resource_type`, and `resource_id` are required.
-- `resource_type` must be `SPACE` or `PROJECT`.
-- `resource_id` must be a unique identifier for the selected `resource_type`.
+- `resource_type` must be `SPACE`, `PROJECT`, `PROMPT`, or `DATASET`.
+- `resource_id` must be the global ID for the selected `resource_type`.
+  For `PROMPT`, use the prompt's `id` returned by `GET /v2/prompts`.
+  For `DATASET`, use the dataset's `id` returned by `GET /v2/datasets`.
 - `user_id` is the ID of the user to bind the role to. For a **service
   key**, this is the ID of the key's bot user — not the ID of the person
   who created the key. Read it from `bot_user.id` on the
@@ -40,6 +42,16 @@ Create a new role binding that assigns a role to a user on a resource.
   "user_id": "VXNlcjoxOmxQZzI=",
   "resource_type": "PROJECT",
   "resource_id": "TW9kZWw6MTpGdmxM"
+}
+```
+
+**Valid example — binding a role on a dataset**
+```json
+{
+  "role_id": "Um9sZToxOlY0S2E=",
+  "user_id": "VXNlcjoxOmxQZzI=",
+  "resource_type": "DATASET",
+  "resource_id": "RGF0YXNldDo1NjpxUndY"
 }
 ```
 
@@ -68,16 +80,18 @@ This fails because `resource_id` must encode a `PROJECT` ID when
 `resource_type` is `PROJECT`.
 
 **Authorization**
-Requires `ROLE_BINDING_CREATE` permission on the resource. This grants
-administrator-level authority on the resource, including the ability
-to assign any role visible in the account. If authorization fails, the
-endpoint returns `403`, including when the resource is nonexistent or
-outside the caller's account. If the target user or role is outside the
-caller's account, the endpoint returns `404` after store validation.
+For spaces, projects, and datasets, requires `ROLE_BINDING_CREATE` permission
+on the resource. For prompts, requires both `ROLE_BINDING_CREATE` and
+`ROLE_BINDING_DELETE` on the prompt. Prompt role assignments are
+subject to the account plan.
+
+Returns `403` if authorization fails, including when the resource does
+not exist or belongs to another account. Returns `403` if the account
+plan does not allow the prompt role assignment. Returns `404` if the
+target user or role does not exist or belongs to another account.
 
 Use `PATCH /v2/role-bindings/{binding_id}` to change the assigned role
 for an existing binding.
-
 
 ### Example
 
@@ -166,10 +180,11 @@ Delete a role binding
 Delete a role binding by its ID.
 
 **Authorization**
-Requires `ROLE_BINDING_DELETE` permission on the binding's resource. If
-the binding does not exist, belongs to another account, or the caller
-lacks this permission, the endpoint returns `404`.
-
+For spaces, projects, and datasets, requires `ROLE_BINDING_DELETE` permission
+on the binding's resource. For prompts, requires both
+`ROLE_BINDING_CREATE` and `ROLE_BINDING_DELETE` on the prompt.
+If the binding does not exist, belongs to another account, or the caller
+lacks the required permissions, the endpoint returns `404`.
 
 ### Example
 
@@ -338,23 +353,26 @@ List role bindings
 
 List role bindings for the authenticated user's account, filtered by
 resource type. Results are paginated; use `limit` and `cursor` for
-subsequent pages.
+subsequent pages. A page may contain fewer results than `limit`, including
+no results, even when `has_more` is true; continue with `next_cursor`
+until `has_more` is false.
 
-The `resource_type` query parameter is **required** and must be one of
-`SPACE` or `PROJECT`. Results include only bindings for spaces where the
-caller has the `ROLE_BINDING_READ` permission. If the caller has no
-authorized spaces, the response contains an empty list. Use `user_id` to
-narrow to a specific user — including a service key's bot user, whose ID
+The `resource_type` query parameter is **required** and must be
+`SPACE`, `PROJECT`, `PROMPT`, or `DATASET`. Use `user_id` to narrow the results to
+a specific user, including a service key's bot user. The bot user's ID
 is returned as `bot_user.id` from `POST /v2/api-keys` or `GET /v2/api-keys`.
 
 **Authorization**
-Results are limited to bindings on spaces where the caller has
-`ROLE_BINDING_READ`. If the caller has no authorized spaces, this
-endpoint returns `200` with an empty list rather than `403`.
+For `SPACE` and `PROJECT`, results are limited to spaces where the
+caller has `ROLE_BINDING_READ`. For restricted projects, the caller
+must also have `ROLE_BINDING_READ` on the project. For `PROMPT` and
+`DATASET`, results are limited to resources where the caller has
+`ROLE_BINDING_READ`, including through a direct role binding. If the
+caller has no authorized resources, the endpoint returns `200` with an
+empty list.
 
 Returns `404` if `user_id` is supplied and does not correspond to a
 user in the account.
-
 
 ### Example
 
@@ -387,7 +405,7 @@ configuration = arize._generated.api_client.Configuration(
 with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.RoleBindingsApi(api_client)
-    resource_type = arize._generated.api_client.RoleBindingResourceType() # RoleBindingResourceType | Filter role bindings by resource type. - `SPACE` — Return only space-level bindings. - `PROJECT` — Return only project-level bindings. 
+    resource_type = arize._generated.api_client.RoleBindingResourceType() # RoleBindingResourceType | Filter role bindings by resource type. - `SPACE` — Return only space-level bindings. - `PROJECT` — Return only project-level bindings. - `PROMPT` — Return only prompt-level bindings.
     limit = 50 # int | Maximum items to return. Defaults to 50 if omitted; maximum is 100. (optional) (default to 50)
     cursor = 'cursor_example' # str | Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it.  (optional)
     user_id = 'VXNlcjoxOmxQZzI=' # str | Filter role bindings by user. When provided, only bindings assigned to this user are returned. Must be a valid global user ID.  For a service key, pass its bot user's ID (`bot_user.id` from `POST /v2/api-keys` or `GET /v2/api-keys`) to list that key's bindings.  (optional)
@@ -408,7 +426,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **resource_type** | [**RoleBindingResourceType**](.md)| Filter role bindings by resource type. - &#x60;SPACE&#x60; — Return only space-level bindings. - &#x60;PROJECT&#x60; — Return only project-level bindings.  | 
+ **resource_type** | [**RoleBindingResourceType**](.md)| Filter role bindings by resource type. - &#x60;SPACE&#x60; — Return only space-level bindings. - &#x60;PROJECT&#x60; — Return only project-level bindings. - &#x60;PROMPT&#x60; — Return only prompt-level bindings. | 
  **limit** | **int**| Maximum items to return. Defaults to 50 if omitted; maximum is 100. | [optional] [default to 50]
  **cursor** | **str**| Opaque pagination cursor returned from a previous response (&#x60;pagination.next_cursor&#x60;). Treat it as an unreadable token; do not attempt to parse or construct it.  | [optional] 
  **user_id** | **str**| Filter role bindings by user. When provided, only bindings assigned to this user are returned. Must be a valid global user ID.  For a service key, pass its bot user&#39;s ID (&#x60;bot_user.id&#x60; from &#x60;POST /v2/api-keys&#x60; or &#x60;GET /v2/api-keys&#x60;) to list that key&#39;s bindings.  | [optional] 
@@ -474,8 +492,9 @@ Requires both `ROLE_BINDING_CREATE` and `ROLE_BINDING_DELETE` permissions
 on the binding's resource. Together, these permissions grant
 administrator-level authority on the resource. If the binding does not
 exist, belongs to another account, or the caller lacks either permission,
-the endpoint returns `404`.
-
+the endpoint returns `404`. Prompt role assignments are subject to
+the account plan. If the plan does not allow the assignment, the
+endpoint returns `403`.
 
 ### Example
 
@@ -550,6 +569,7 @@ Name | Type | Description  | Notes
 **200** | A role binding object. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |

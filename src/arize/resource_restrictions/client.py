@@ -6,7 +6,6 @@ import logging
 from typing import TYPE_CHECKING
 
 from arize.constants.config import DEFAULT_LIST_LIMIT
-from arize.pre_releases import ReleaseStage, prerelease_endpoint
 
 if TYPE_CHECKING:
     from arize._generated.api_client.api_client import ApiClient
@@ -53,9 +52,6 @@ class ResourceRestrictionsClient:
         # Use the provided client directly
         self._api = gen.ResourceRestrictionsApi(generated_client)
 
-    @prerelease_endpoint(
-        key="resource_restrictions.list", stage=ReleaseStage.BETA
-    )
     def list(
         self,
         *,
@@ -97,9 +93,6 @@ class ResourceRestrictionsClient:
             cursor=cursor,
         )
 
-    @prerelease_endpoint(
-        key="resource_restrictions.restrict", stage=ReleaseStage.BETA
-    )
     def restrict(self, *, resource_id: str) -> ResourceRestriction:
         """Mark a resource as restricted.
 
@@ -125,9 +118,6 @@ class ResourceRestrictionsClient:
         body = gen.CreateResourceRestrictionRequest(resource_id=resource_id)
         return self._api.create_resource_restriction(body)
 
-    @prerelease_endpoint(
-        key="resource_restrictions.unrestrict", stage=ReleaseStage.BETA
-    )
     def unrestrict(self, *, resource_id: str) -> None:
         """Remove restriction from a resource.
 

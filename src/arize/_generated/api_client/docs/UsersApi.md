@@ -27,8 +27,9 @@ Create a new account user with explicit invite control.
   link to complete the invitation flow. The response
   has `INVITED` status, an opaque invitation ID, and the email address as its name.
   This response does not identify whether the recipient has another account.
-- `TEMPORARY_PASSWORD` — create an `INVITED` invitation with a temporary password
-  (returned once in the response). The user must reset it on first login.
+- `TEMPORARY_PASSWORD` — provision a user with a temporary password. The response
+  returns the password once and reports `EXPIRED` for the unverified user. The
+  user must reset the password on first login.
 
 Arize SaaS screens the normalized email domain for direct provisioning and new
 or replacement invitations. A disposable domain returns 422. If the check is
@@ -48,11 +49,14 @@ For `TEMPORARY_PASSWORD`:
 
 | Existing state | Behavior | Response |
 | --- | --- | --- |
-| No prior invitation | Create an `INVITED` user with a temporary password | `201 Created` |
-| `INVITED` (not yet accepted) | Return the existing invitation without a password | `200 OK` |
+| New recipient with no live email invitation | Provision a user with a temporary password | `201 Created` |
+| Live email invitation | Revoke the invitation before provisioning with a temporary password | `409 Conflict` |
 | `ACTIVE` | Email belongs to an existing member | `409 Conflict` |
-| `EXPIRED` | Create a new invitation with a temporary password | `201 Created` |
+| Expired email invitation or eligible unverified user | Provision or re-provision the user with a temporary password | `201 Created` |
 | `inactive` | User has been deactivated and cannot be re-invited | `409 Conflict` |
+
+Callers without permission to read users receive a generic `400 Bad Request`
+for these existing-user and live-invitation conflicts.
 
 When `invite_mode` is `NONE` and the email already belongs to an active account member,
 the request returns `409 Conflict`.
@@ -459,15 +463,17 @@ Name | Type | Description  | Notes
 
 Resend a user invitation
 
-Resend a pending user's invitation email. If it includes a link, reuse it while
-valid. Arize SaaS checks the domain before replacing an expired link
+Resend a pending email invitation to the recipient's address. An unexpired
+invitation keeps its link. An expired invitation receives a new link.
+Arize SaaS checks the domain before replacing an expired link
 (422 if disposable).
 
-The target user must have a pending email invitation (`INVITED` or `EXPIRED`).
-Returns 400 if the user has already verified their account.
-Table invitations support accounts that require SAML. New recipients receive
-a SAML sign-in link; existing recipients follow the account-move flow.
-Legacy email invitations return 400 when SAML/IdP login is enforced.
+The target must have a stored pending invitation (`INVITED` or `EXPIRED`).
+Returns 400 if the user has already verified their account or has no
+pending invitation.
+Accounts that require SAML are supported. New recipients receive a SAML
+sign-in link. Recipients who already belong to another account are
+offered the account-move flow.
 Returns 400 if the recipient's email domain can no longer be invited to this
 account.
 

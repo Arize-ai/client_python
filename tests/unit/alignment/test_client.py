@@ -194,13 +194,13 @@ class TestAlignmentClientListTasks:
         assert result.alignment_tasks == []
         assert result.pagination.next_cursor == "next-page"
 
-    def test_emits_alpha_prerelease_warning(
+    def test_emits_beta_prerelease_warning(
         self,
         alignment_client: AlignmentClient,
         transport: _Transport,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """First call should emit the ALPHA prerelease warning."""
+        """First call should emit the BETA prerelease warning."""
         pre_releases._WARNED.clear()
         caplog.set_level(logging.WARNING)
         transport.reply(
@@ -210,7 +210,7 @@ class TestAlignmentClientListTasks:
         alignment_client.list_tasks(dataset_id=DATASET_ID)
 
         assert any(
-            "ALPHA" in r.message and "alignment.list_tasks" in r.message
+            "BETA" in r.message and "alignment.list_tasks" in r.message
             for r in caplog.records
         )
 

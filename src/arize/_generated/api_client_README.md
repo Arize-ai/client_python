@@ -107,6 +107,7 @@ Class | Method | HTTP request | Description
 *AnnotationQueuesApi* | [**list_annotation_queues**](arize/_generated/api_client/docs/AnnotationQueuesApi.md#list_annotation_queues) | **GET** /v2/annotation-queues | List annotation queues
 *AnnotationQueuesApi* | [**update_annotation_queue**](arize/_generated/api_client/docs/AnnotationQueuesApi.md#update_annotation_queue) | **PATCH** /v2/annotation-queues/{annotation_queue_id} | Update an annotation queue
 *AuditLogsApi* | [**list_audit_logs**](arize/_generated/api_client/docs/AuditLogsApi.md#list_audit_logs) | **GET** /v2/audit-logs | List audit logs
+*DashboardsApi* | [**add_dashboard_tags**](arize/_generated/api_client/docs/DashboardsApi.md#add_dashboard_tags) | **POST** /v2/dashboards/{dashboard_id}/tags | Attach tags to a dashboard
 *DashboardsApi* | [**create_dashboard**](arize/_generated/api_client/docs/DashboardsApi.md#create_dashboard) | **POST** /v2/dashboards | Create a dashboard
 *DashboardsApi* | [**create_dashboard_widget**](arize/_generated/api_client/docs/DashboardsApi.md#create_dashboard_widget) | **POST** /v2/dashboards/{dashboard_id}/widgets | Create a dashboard widget
 *DashboardsApi* | [**delete_dashboard**](arize/_generated/api_client/docs/DashboardsApi.md#delete_dashboard) | **DELETE** /v2/dashboards/{dashboard_id} | Delete a dashboard
@@ -174,6 +175,7 @@ Class | Method | HTTP request | Description
 *OrganizationsApi* | [**create_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#create_organization) | **POST** /v2/organizations | Create an organization
 *OrganizationsApi* | [**delete_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#delete_organization) | **DELETE** /v2/organizations/{org_id} | Delete an organization
 *OrganizationsApi* | [**get_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#get_organization) | **GET** /v2/organizations/{org_id} | Get an organization
+*OrganizationsApi* | [**list_organization_users**](arize/_generated/api_client/docs/OrganizationsApi.md#list_organization_users) | **GET** /v2/organizations/{org_id}/users | List organization users
 *OrganizationsApi* | [**list_organizations**](arize/_generated/api_client/docs/OrganizationsApi.md#list_organizations) | **GET** /v2/organizations | List organizations
 *OrganizationsApi* | [**remove_organization_user**](arize/_generated/api_client/docs/OrganizationsApi.md#remove_organization_user) | **DELETE** /v2/organizations/{org_id}/users/{user_id} | Remove a user from an organization
 *OrganizationsApi* | [**update_organization**](arize/_generated/api_client/docs/OrganizationsApi.md#update_organization) | **PATCH** /v2/organizations/{org_id} | Update an organization
@@ -225,6 +227,7 @@ Class | Method | HTTP request | Description
 *SpacesApi* | [**create_space**](arize/_generated/api_client/docs/SpacesApi.md#create_space) | **POST** /v2/spaces | Create a space
 *SpacesApi* | [**delete_space**](arize/_generated/api_client/docs/SpacesApi.md#delete_space) | **DELETE** /v2/spaces/{space_id} | Delete a space
 *SpacesApi* | [**get_space**](arize/_generated/api_client/docs/SpacesApi.md#get_space) | **GET** /v2/spaces/{space_id} | Get a space
+*SpacesApi* | [**list_space_users**](arize/_generated/api_client/docs/SpacesApi.md#list_space_users) | **GET** /v2/spaces/{space_id}/users | List users in a space
 *SpacesApi* | [**list_spaces**](arize/_generated/api_client/docs/SpacesApi.md#list_spaces) | **GET** /v2/spaces | List spaces
 *SpacesApi* | [**remove_space_user**](arize/_generated/api_client/docs/SpacesApi.md#remove_space_user) | **DELETE** /v2/spaces/{space_id}/users/{user_id} | Remove a user from a space
 *SpacesApi* | [**update_space**](arize/_generated/api_client/docs/SpacesApi.md#update_space) | **PATCH** /v2/spaces/{space_id} | Update a space
@@ -457,6 +460,7 @@ Class | Method | HTTP request | Description
  - [CustomOauth2ClientCredentialsAuth](arize/_generated/api_client/docs/CustomOauth2ClientCredentialsAuth.md)
  - [CustomRoleAssignment](arize/_generated/api_client/docs/CustomRoleAssignment.md)
  - [CustomRoleAssignmentRequest](arize/_generated/api_client/docs/CustomRoleAssignmentRequest.md)
+ - [CustomRoleLineageEntry](arize/_generated/api_client/docs/CustomRoleLineageEntry.md)
  - [CustomUserRoleAssignment](arize/_generated/api_client/docs/CustomUserRoleAssignment.md)
  - [CustomUserRoleAssignmentRequest](arize/_generated/api_client/docs/CustomUserRoleAssignmentRequest.md)
  - [Dashboard](arize/_generated/api_client/docs/Dashboard.md)
@@ -594,6 +598,7 @@ Class | Method | HTTP request | Description
  - [ListExperimentsResponse](arize/_generated/api_client/docs/ListExperimentsResponse.md)
  - [ListIntegrationsResponse](arize/_generated/api_client/docs/ListIntegrationsResponse.md)
  - [ListMonitorsResponse](arize/_generated/api_client/docs/ListMonitorsResponse.md)
+ - [ListOrganizationUsersResponse](arize/_generated/api_client/docs/ListOrganizationUsersResponse.md)
  - [ListOrganizationsResponse](arize/_generated/api_client/docs/ListOrganizationsResponse.md)
  - [ListProjectsResponse](arize/_generated/api_client/docs/ListProjectsResponse.md)
  - [ListPromptVersionsResponse](arize/_generated/api_client/docs/ListPromptVersionsResponse.md)
@@ -603,6 +608,7 @@ Class | Method | HTTP request | Description
  - [ListRolesResponse](arize/_generated/api_client/docs/ListRolesResponse.md)
  - [ListSamlIdentityProvidersResponse](arize/_generated/api_client/docs/ListSamlIdentityProvidersResponse.md)
  - [ListSamlRoleMappingsResponse](arize/_generated/api_client/docs/ListSamlRoleMappingsResponse.md)
+ - [ListSpaceUsersResponse](arize/_generated/api_client/docs/ListSpaceUsersResponse.md)
  - [ListSpacesResponse](arize/_generated/api_client/docs/ListSpacesResponse.md)
  - [ListSpansRequest](arize/_generated/api_client/docs/ListSpansRequest.md)
  - [ListSpansResponse](arize/_generated/api_client/docs/ListSpansResponse.md)
@@ -662,6 +668,7 @@ Class | Method | HTTP request | Description
  - [OrganizationRoleAssignment](arize/_generated/api_client/docs/OrganizationRoleAssignment.md)
  - [OrganizationRoleAssignmentRequest](arize/_generated/api_client/docs/OrganizationRoleAssignmentRequest.md)
  - [OrganizationRoleAssignmentType](arize/_generated/api_client/docs/OrganizationRoleAssignmentType.md)
+ - [OrganizationUser](arize/_generated/api_client/docs/OrganizationUser.md)
  - [PaginationMetadata](arize/_generated/api_client/docs/PaginationMetadata.md)
  - [PerformanceMetric](arize/_generated/api_client/docs/PerformanceMetric.md)
  - [PerformanceMetricInput](arize/_generated/api_client/docs/PerformanceMetricInput.md)
@@ -673,6 +680,8 @@ Class | Method | HTTP request | Description
  - [PivotTableWidget](arize/_generated/api_client/docs/PivotTableWidget.md)
  - [PredefinedRoleAssignment](arize/_generated/api_client/docs/PredefinedRoleAssignment.md)
  - [PredefinedRoleAssignmentRequest](arize/_generated/api_client/docs/PredefinedRoleAssignmentRequest.md)
+ - [PredefinedRoleLineageEntry](arize/_generated/api_client/docs/PredefinedRoleLineageEntry.md)
+ - [PredefinedRoleLineageEntryName](arize/_generated/api_client/docs/PredefinedRoleLineageEntryName.md)
  - [PredefinedUserRoleAssignment](arize/_generated/api_client/docs/PredefinedUserRoleAssignment.md)
  - [PredefinedUserRoleAssignmentRequest](arize/_generated/api_client/docs/PredefinedUserRoleAssignmentRequest.md)
  - [Problem](arize/_generated/api_client/docs/Problem.md)
@@ -701,6 +710,8 @@ Class | Method | HTTP request | Description
  - [Role](arize/_generated/api_client/docs/Role.md)
  - [RoleBinding](arize/_generated/api_client/docs/RoleBinding.md)
  - [RoleBindingResourceType](arize/_generated/api_client/docs/RoleBindingResourceType.md)
+ - [RoleLineageEntry](arize/_generated/api_client/docs/RoleLineageEntry.md)
+ - [RoleResourceType](arize/_generated/api_client/docs/RoleResourceType.md)
  - [RunConfiguration](arize/_generated/api_client/docs/RunConfiguration.md)
  - [RunConfigurationRequest](arize/_generated/api_client/docs/RunConfigurationRequest.md)
  - [SamlDomainVerification](arize/_generated/api_client/docs/SamlDomainVerification.md)
@@ -726,6 +737,7 @@ Class | Method | HTTP request | Description
  - [SpaceRoleAssignment](arize/_generated/api_client/docs/SpaceRoleAssignment.md)
  - [SpaceRoleAssignmentRequest](arize/_generated/api_client/docs/SpaceRoleAssignmentRequest.md)
  - [SpaceRoleAssignmentType](arize/_generated/api_client/docs/SpaceRoleAssignmentType.md)
+ - [SpaceUser](arize/_generated/api_client/docs/SpaceUser.md)
  - [Span](arize/_generated/api_client/docs/Span.md)
  - [SpanContext](arize/_generated/api_client/docs/SpanContext.md)
  - [SpanEvaluatorInput](arize/_generated/api_client/docs/SpanEvaluatorInput.md)
@@ -842,6 +854,7 @@ Class | Method | HTTP request | Description
  - [UserRoleAssignmentType](arize/_generated/api_client/docs/UserRoleAssignmentType.md)
  - [UserSpaceRole](arize/_generated/api_client/docs/UserSpaceRole.md)
  - [UserStatus](arize/_generated/api_client/docs/UserStatus.md)
+ - [UserType](arize/_generated/api_client/docs/UserType.md)
  - [VertexAiConfig](arize/_generated/api_client/docs/VertexAiConfig.md)
  - [Webhook](arize/_generated/api_client/docs/Webhook.md)
  - [WebhookAuthType](arize/_generated/api_client/docs/WebhookAuthType.md)

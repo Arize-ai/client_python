@@ -12,11 +12,13 @@ if TYPE_CHECKING:
     from collections.abc import Generator
 
 from arize._generated.api_client import SpacesApi
+from arize.constants.config import DEFAULT_LIST_LIMIT
 from arize.spaces.client import SpacesClient
 from arize.spaces.types import (
     PredefinedSpaceRole,
     SpaceMembership,
     UserSpaceRole,
+    UserType,
 )
 
 
@@ -641,5 +643,90 @@ class TestSpacesClientAddUser:
 
         assert any(
             "BETA" in record.message and "spaces.add_user" in record.message
+            for record in caplog.records
+        )
+
+
+@pytest.mark.unit
+class TestSpacesClientListUsers:
+    """Tests for SpacesClient.list_users()."""
+
+    def test_list_users_passes_user_type_filter(
+        self, spaces_client: SpacesClient, mock_api: Mock
+    ) -> None:
+        """list_users() should forward the user type filter to the API."""
+        spaces_client.list_users(space="U3BhY2U6OTA1MDoxSmtS", user_type="BOT")
+        mock_api.list_space_users.assert_called_once_with(
+            space_id="U3BhY2U6OTA1MDoxSmtS",
+            limit=DEFAULT_LIST_LIMIT,
+            cursor=None,
+            user_type=UserType.BOT,
+        )
+
+    def test_list_users_calls_api_with_space_id_and_limit(
+        self, spaces_client: SpacesClient, mock_api: Mock
+    ) -> None:
+        """list_users() should pass space_id and limit to list_space_users."""
+        mock_api.list_space_users.return_value = Mock(
+            users=[], pagination=Mock()
+        )
+
+        spaces_client.list_users(
+            space="U3BhY2U6OTA1MDoxSmtS", limit=10, cursor="abc"
+        )
+
+        mock_api.list_space_users.assert_called_once_with(
+            space_id="U3BhY2U6OTA1MDoxSmtS",
+            limit=10,
+            cursor="abc",
+            user_type=None,
+        )
+
+    def test_list_users_default_limit(
+        self, spaces_client: SpacesClient, mock_api: Mock
+    ) -> None:
+        """list_users() should use the shared default list limit."""
+        mock_api.list_space_users.return_value = Mock(
+            users=[], pagination=Mock()
+        )
+
+        spaces_client.list_users(space="U3BhY2U6OTA1MDoxSmtS")
+
+        mock_api.list_space_users.assert_called_once_with(
+            space_id="U3BhY2U6OTA1MDoxSmtS",
+            limit=DEFAULT_LIST_LIMIT,
+            cursor=None,
+            user_type=None,
+        )
+
+    def test_list_users_returns_generated_response(
+        self, spaces_client: SpacesClient, mock_api: Mock
+    ) -> None:
+        response = Mock()
+        mock_api.list_space_users.return_value = response
+
+        result = spaces_client.list_users(space="U3BhY2U6OTA1MDoxSmtS")
+
+        assert result is response
+
+    def test_list_users_emits_alpha_prerelease_warning(
+        self,
+        spaces_client: SpacesClient,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """First call should emit the ALPHA prerelease warning."""
+        from arize import pre_releases
+
+        pre_releases._WARNED.clear()
+        caplog.set_level(logging.WARNING)
+        mock_api = spaces_client._api
+        mock_api.list_space_users.return_value = Mock(
+            users=[], pagination=Mock()
+        )
+
+        spaces_client.list_users(space="U3BhY2U6OTA1MDoxSmtS")
+
+        assert any(
+            "ALPHA" in record.message and "spaces.list_users" in record.message
             for record in caplog.records
         )

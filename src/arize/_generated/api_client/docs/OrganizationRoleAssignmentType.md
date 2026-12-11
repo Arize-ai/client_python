@@ -1,5 +1,6 @@
 # OrganizationRoleAssignmentType
 
+Whether the assigned organization role is predefined or custom.
 
 ## Enum
 

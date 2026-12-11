@@ -16,6 +16,9 @@ from arize.evaluators.types import (
     ListEvaluatorVersionsResponse as _DomainListEvaluatorVersionsResponse,
 )
 from arize.exceptions.spaces import AmbiguousNameError
+from arize.integrations.types import (
+    ListIntegrationsResponse as _DomainListIntegrationsResponse,
+)
 from arize.regions import Region
 from arize.tasks.types import (
     ListTasksResponse as _DomainListTasksResponse,
@@ -92,7 +95,9 @@ def _pivot_annotations(row: dict, prefix: str = "annotation") -> dict:
 
 
 def make_to_df(
-    field_name: str, flatten_annotations: bool = False
+    field_name: str,
+    flatten_annotations: bool = False,
+    flatten_roles: bool = False,
 ) -> "Callable[..., pd.DataFrame]":
     """Return a ``to_df`` method bound to *field_name* on a list-response model.
 
@@ -101,6 +106,7 @@ def make_to_df(
             ``"users"``, ``"datasets"``).
         flatten_annotations: If ``True``, pivot the ``annotations`` list into
             per-annotation named columns.
+        flatten_roles: If ``True``, unwrap role entries in the ``roles`` list.
 
     Returns:
         A ``to_df`` function suitable for assignment as a class method.
@@ -156,6 +162,11 @@ def make_to_df(
                 raise ValueError(
                     f"Cannot convert item of type {type(it)} to DataFrame row"
                 )
+
+            if flatten_roles and row.get("roles") is not None:
+                row["roles"] = [
+                    role.get("actual_instance", role) for role in row["roles"]
+                ]
 
             # --- one-level expansion (no recursion) ---
             if expand_field and isinstance(row.get(expand_field), Mapping):
@@ -258,6 +269,7 @@ models.ListSpansResponse.to_df = make_to_df(  # type: ignore[attr-defined]
 )
 models.ListTracesResponse.to_df = make_to_df("traces")  # type: ignore[attr-defined]
 models.ListSpacesResponse.to_df = make_to_df("spaces")  # type: ignore[attr-defined]
+models.ListSpaceUsersResponse.to_df = make_to_df("users", flatten_roles=True)  # type: ignore[attr-defined]
 models.ListDashboardsResponse.to_df = make_to_df("dashboards")  # type: ignore[attr-defined]
 models.ListDashboardWidgetsResponse.to_df = make_to_df("widgets")  # type: ignore[attr-defined]
 models.ListApiKeysResponse.to_df = make_oneof_list_to_df("api_keys")  # type: ignore[attr-defined]
@@ -271,7 +283,6 @@ models.ListRolesResponse.to_df = make_to_df("roles")  # type: ignore[attr-define
 models.ListRoleBindingsResponse.to_df = make_to_df("role_bindings")  # type: ignore[attr-defined]
 models.ListTasksResponse.to_df = make_to_df("tasks")  # type: ignore[attr-defined]
 models.ListTaskRunsResponse.to_df = make_to_df("task_runs")  # type: ignore[attr-defined]
-models.ListAiIntegrationsResponse.to_df = make_to_df("ai_integrations")  # type: ignore[attr-defined]
 models.ListOrganizationsResponse.to_df = make_to_df("organizations")  # type: ignore[attr-defined]
 models.ListUsersResponse.to_df = make_to_df("users")  # type: ignore[attr-defined]
 models.ListResourceRestrictionsResponse.to_df = make_to_df(  # type: ignore[attr-defined]
@@ -288,5 +299,6 @@ models.ListWebhookSubscriptionsResponse.to_df = make_to_df("subscriptions")  # t
 _DomainUserListResponse.to_df = make_to_df("users")  # type: ignore[attr-defined]
 _DomainBulkDeleteResponse.to_df = make_to_df("results")  # type: ignore[attr-defined]
 _DomainListTasksResponse.to_df = make_to_df("tasks")  # type: ignore[attr-defined]
+_DomainListIntegrationsResponse.to_df = make_to_df("integrations")  # type: ignore[attr-defined]
 _DomainListEvaluatorVersionsResponse.to_df = make_to_df("evaluator_versions")  # type: ignore[attr-defined]
 _DomainListAnnotationConfigsResponse.to_df = make_to_df("annotation_configs")  # type: ignore[attr-defined]

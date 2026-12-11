@@ -27,9 +27,8 @@ class RoleBindingsClient:
     :class:`arize.ArizeClient`.
 
     A role binding assigns a role to a user on a specific resource. Only one
-    binding per user per resource is allowed. The ``resource_type`` must be
-    either ``SPACE`` or ``PROJECT``, and the ``resource_id`` must be a unique identifier
-    encoding a resource of the matching type.
+    binding per user per resource is allowed. The ``resource_type`` identifies
+    a space, project, or prompt, and ``resource_id`` is its global ID.
 
     The role bindings client is a thin wrapper around the generated REST API
     client, using the shared generated API client owned by
@@ -68,8 +67,7 @@ class RoleBindingsClient:
 
         Args:
             resource_type: Resource type to list bindings for
-                (``RoleBindingResourceType.SPACE`` or
-                ``RoleBindingResourceType.PROJECT``).
+                ``SPACE``, ``PROJECT``, or ``PROMPT``.
             limit: Maximum number of role bindings to return. The server
                 enforces an upper bound of 100.
             cursor: Opaque pagination cursor from a previous response.
@@ -126,10 +124,9 @@ class RoleBindingsClient:
                 key entry returned by ``api_keys.list``.
             role_id: Unique identifier of the role to assign.
             resource_type: Type of resource to bind the role on
-                (``RoleBindingResourceType.SPACE`` or
-                ``RoleBindingResourceType.PROJECT``).
-            resource_id: Unique identifier of the resource. Must encode a resource of
-                the type specified by ``resource_type``.
+                ``SPACE``, ``PROJECT``, or ``PROMPT``.
+            resource_id: Global ID of the resource. For prompts, pass the prompt's
+                global ID.
 
         Returns:
             The created role binding object.

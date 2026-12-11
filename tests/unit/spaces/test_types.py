@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import UserDict
 from unittest.mock import MagicMock
 
 import pytest
@@ -13,20 +14,34 @@ from arize._generated.api_client.models.default_agent_runtime import (
 from arize._generated.api_client.models.default_llm_integration import (
     DefaultLLMIntegration,
 )
+from arize._generated.api_client.models.list_space_users_response import (
+    ListSpaceUsersResponse as GeneratedListSpaceUsersResponse,
+)
 from arize._generated.api_client.models.space import Space as GeneratedSpace
 from arize._generated.api_client.models.space_role_assignment_type import (
     SpaceRoleAssignmentType,
+)
+from arize._generated.api_client.models.space_user import (
+    SpaceUser as GeneratedSpaceUser,
 )
 from arize._generated.api_client.models.update_space_request import (
     UpdateSpaceRequest,
 )
 from arize.spaces.types import (
+    CustomRoleLineageEntry,
     CustomSpaceRole,
     ListSpacesResponse,
+    ListSpaceUsersResponse,
+    PredefinedRoleLineageEntry,
+    PredefinedRoleLineageEntryName,
     PredefinedSpaceRole,
+    RoleLineageEntry,
+    RoleResourceType,
     Space,
     SpaceMembership,
+    SpaceUser,
     UserSpaceRole,
+    UserType,
 )
 
 
@@ -44,9 +59,25 @@ class TestSpacesTypes:
         """__all__ should contain the expected public type names."""
         assert "PredefinedSpaceRole" in types_module.__all__
         assert "CustomSpaceRole" in types_module.__all__
+        assert "SpaceUser" in types_module.__all__
         assert "SpaceMembership" in types_module.__all__
         assert "Space" in types_module.__all__
         assert "ListSpacesResponse" in types_module.__all__
+
+    def test_lineage_exports_are_in_all_and_importable(self) -> None:
+        lineage_exports = [
+            SpaceUser,
+            ListSpaceUsersResponse,
+            RoleLineageEntry,
+            PredefinedRoleLineageEntry,
+            PredefinedRoleLineageEntryName,
+            CustomRoleLineageEntry,
+            RoleResourceType,
+            UserType,
+        ]
+        for export in lineage_exports:
+            assert export.__name__ in types_module.__all__
+            assert getattr(types_module, export.__name__) is export
 
     def test_space_is_class(self) -> None:
         assert isinstance(Space, type)
@@ -223,3 +254,80 @@ class TestSpaceMembership:
                 space_id="space-2",
                 role=assignment,
             )
+
+
+@pytest.mark.unit
+class TestSpaceUser:
+    def test_public_models_are_generated_models(self) -> None:
+        assert SpaceUser is GeneratedSpaceUser
+        assert ListSpaceUsersResponse is GeneratedListSpaceUsersResponse
+
+    def test_generated_response_preserves_lineage_and_dataframe_support(
+        self,
+    ) -> None:
+        response = ListSpaceUsersResponse.from_dict(
+            {
+                "users": [
+                    {
+                        "id": "user-1",
+                        "name": "User 1",
+                        "email": "user1@example.com",
+                        "created_at": "2026-10-19T00:00:00Z",
+                        "user_type": "HUMAN",
+                        "status": "ACTIVE",
+                        "roles": [
+                            {
+                                "type": "CUSTOM",
+                                "id": "role-1",
+                                "name": "AI Engineer",
+                                "resource_type": "SPACE",
+                            },
+                            {
+                                "type": "PREDEFINED",
+                                "name": "ADMIN",
+                                "resource_type": "ACCOUNT",
+                            },
+                        ],
+                    }
+                ],
+                "pagination": {"has_more": False},
+            }
+        )
+        assert response is not None
+        assert response.users is not None
+        assert response.users[0].roles is not None
+        roles = response.users[0].roles
+        assert roles[0].actual_instance.id == "role-1"
+        assert roles[1].actual_instance.name == "ADMIN"
+        frame = response.to_df()
+        assert frame.iloc[0]["id"] == "user-1"
+        assert frame.iloc[0]["user_type"] == "HUMAN"
+        assert frame.iloc[0]["roles"] == [
+            {
+                "type": "CUSTOM",
+                "id": "role-1",
+                "name": "AI Engineer",
+                "resource_type": "SPACE",
+            },
+            {"type": "PREDEFINED", "name": "ADMIN", "resource_type": "ACCOUNT"},
+        ]
+
+    def test_list_space_users_to_df_preserves_null_roles(self) -> None:
+        """Null model roles remain null when null columns are retained."""
+        response = ListSpaceUsersResponse(
+            users=[SpaceUser(id="user-1", roles=None)]
+        )
+
+        frame = response.to_df(exclude_none=False)
+
+        assert frame.iloc[0]["roles"] is None
+
+    def test_list_space_users_to_df_preserves_plain_mapping_roles(self) -> None:
+        """Mapping rows can provide plain role dictionaries."""
+        role = {"type": "PREDEFINED", "name": "ADMIN", "resource_type": "SPACE"}
+        row = UserDict({"id": "user-1", "roles": [role]})
+        response = ListSpaceUsersResponse.model_construct(users=[row])
+
+        frame = response.to_df()
+
+        assert frame.iloc[0]["roles"] == [role]

@@ -11,7 +11,6 @@ from arize._lazy import LazySubclientsMixin
 from arize.config import SDKConfiguration
 
 if TYPE_CHECKING:
-    from arize.ai_integrations.client import AiIntegrationsClient
     from arize.alignment.client import AlignmentClient
     from arize.annotation_configs.client import AnnotationConfigsClient
     from arize.annotation_queues.client import AnnotationQueuesClient
@@ -86,10 +85,6 @@ class ArizeClient(LazySubclientsMixin):
     saml_identity_providers: SamlIdentityProvidersClient
 
     _SUBCLIENTS: ClassVar[dict[str, tuple[str, str]]] = {
-        "ai_integrations": (
-            "arize.ai_integrations.client",
-            "AiIntegrationsClient",
-        ),
         "alignment": (
             "arize.alignment.client",
             "AlignmentClient",
@@ -414,11 +409,6 @@ class ArizeClient(LazySubclientsMixin):
 
     # typed properties for IDE completion
     @property
-    def ai_integrations(self) -> AiIntegrationsClient:
-        """Access the AI integrations client for managing LLM provider integrations (lazy-loaded)."""
-        return cast("AiIntegrationsClient", self.__getattr__("ai_integrations"))
-
-    @property
     def integrations(self) -> IntegrationsClient:
         """Access the integrations client for LLM and agent integrations (lazy-loaded)."""
         return cast("IntegrationsClient", self.__getattr__("integrations"))
@@ -460,7 +450,7 @@ class ArizeClient(LazySubclientsMixin):
 
     @property
     def alignment(self) -> AlignmentClient:
-        """Access the alignment client for alignment task and run operations (alpha)."""
+        """Access the alignment client for alignment task and run operations (beta)."""
         return cast("AlignmentClient", self.__getattr__("alignment"))
 
     @property

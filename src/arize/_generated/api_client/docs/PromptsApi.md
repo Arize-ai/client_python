@@ -29,6 +29,7 @@ Attach one or more existing tags to a prompt.
 
 **Payload Requirements**
 - `tag_ids` is required and must contain between 1 and 100 tag IDs.
+- Invalid tag IDs, including IDs with invalid signatures, return `422`.
 - Every tag must already exist and belong to the same space as the
   prompt. A tag from another space returns `422`.
 - Attaching a tag that is already attached is idempotent, so the same
@@ -65,7 +66,7 @@ with `403` and no tags are attached.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -100,7 +101,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.PromptsApi(api_client)
     prompt_id = 'UHJvbXB0OjEyMzQ1' # str | The unique prompt identifier (base64)
-    add_tags_request = {"tag_ids":["VGFnOjEyMzQ1","VGFnOjEyMzQ2"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
+    add_tags_request = {"tag_ids":["<tag-id-from-list-or-create>"]} # AddTagsRequest | Body containing the IDs of the tags to attach to the resource
 
     try:
         # Attach tags to a prompt
@@ -821,7 +822,7 @@ Requires read access to the prompt. A caller who cannot read it receives
 Also requires permission to read tags on the prompt. A caller who can read the
 prompt but lacks that permission receives `403`.
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example
@@ -1127,7 +1128,7 @@ requested tag IDs.
 }
 ```
 
-<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
 
 ### Example

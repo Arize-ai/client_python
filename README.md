@@ -109,6 +109,7 @@
     - [Update a Space](#update-a-space)
     - [Delete a Space](#delete-a-space)
     - [Add a User to a Space](#add-a-user-to-a-space)
+    - [List Space Users](#list-space-users)
     - [Remove a User from a Space](#remove-a-user-from-a-space)
   - [Operations on Users](#operations-on-users)
     - [List Users](#list-users)
@@ -152,12 +153,6 @@
     - [List Resource Restrictions](#list-resource-restrictions)
     - [Restrict a Resource](#restrict-a-resource)
     - [Unrestrict a Resource](#unrestrict-a-resource)
-  - [Operations on AI Integrations](#operations-on-ai-integrations)
-    - [List AI Integrations](#list-ai-integrations)
-    - [Create an AI Integration](#create-an-ai-integration)
-    - [Get an AI Integration](#get-an-ai-integration)
-    - [Update an AI Integration](#update-an-ai-integration)
-    - [Delete an AI Integration](#delete-an-ai-integration)
   - [Operations on Integrations](#operations-on-integrations)
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
@@ -1591,10 +1586,13 @@ Use `client.projects` to manage projects, which are namespaces for organizing tr
 ### List Projects
 
 ```python
+from arize.projects.types import ProjectType
+
 resp = client.projects.list(
     name=..., # Optional, case-insensitive substring filter on project name
     space=..., # Optional, space ID or name
-    limit=..., # Optional, defaults to 100
+    project_type=ProjectType.HARNESS, # Optional, omit to include all types
+    limit=..., # Optional, defaults to 50
 )
 project_list = resp.projects
 ```
@@ -1812,6 +1810,25 @@ membership = client.spaces.add_user(
     user_id="<user-id>",
     role=CustomSpaceRole(id="<role-id>"),
 )
+```
+
+### List Space Users
+
+> **Note:** This endpoint is in ALPHA and may change without notice.
+
+List users with access to a space and the roles that grant them access. Results are ordered by
+creation time, oldest first, with user ID as a tiebreaker. The opaque pagination cursor
+tracks both values.
+
+```python
+cursor = None
+while True:
+    resp = client.spaces.list_users(space="<space-id-or-name>", cursor=cursor)
+    for user in resp.users:
+        print(user)
+    if not resp.pagination.has_more:
+        break
+    cursor = resp.pagination.next_cursor
 ```
 
 ### Remove a User from a Space
@@ -2052,7 +2069,7 @@ Notes:
 
 Use `client.dashboards` to manage dashboards and the widgets on them. Dashboards and widgets are addressed by ID.
 
-> **Note:** `update` and `update_widget` are alpha endpoints and may change without notice.
+> **Note:** `update` and `update_widget` are beta endpoints and may change without notice.
 
 ### List Dashboards
 
@@ -2220,7 +2237,7 @@ client.dashboards.delete_widget(
 
 Use `client.alignment` to measure how closely an evaluator's labels match human annotations on a dataset. An alignment task names the dataset, the judge label column, the annotation column and the alignment function. An alignment run is one score computed with that task for one evaluator version over one dataset version.
 
-> **Note:** Alignment is an **alpha** endpoint and may change without notice.
+> **Note:** Alignment is a **beta** endpoint and may change without notice.
 
 ### List Alignment Tasks
 
@@ -2408,8 +2425,6 @@ client.annotation_configs.delete(
 
 Use `client.resource_restrictions` to manage resource restrictions. Restricting a resource prevents roles bound at higher hierarchy levels (space, org, account) from granting access to it — access must be granted directly on the resource. Only space admins or users with the `PROJECT_RESTRICT` permission can manage restrictions. Currently only `PROJECT` resources are supported.
 
-> **Note:** Resource restrictions are a **beta** API and may change without notice.
-
 ### List Resource Restrictions
 
 You can list all resource restrictions that you are permitted to manage using `client.resource_restrictions.list()`. You can use the `limit` parameter to specify the maximum number of restrictions desired per page and you can specify `resource_type` to filter by resource type (currently only `PROJECT` is supported). You can use `cursor` for pagination, pass `pagination.next_cursor` from a previous response. Results are authorization-filtered after each page is fetched, so a page may contain fewer items than `limit` (or none) while `pagination.has_more` is still `True`; keep paging until `pagination.has_more` is `False`.
@@ -2442,95 +2457,13 @@ client.resource_restrictions.unrestrict(
 )
 ```
 
-## Operations on AI Integrations
-
-Use `client.ai_integrations` to manage external LLM provider integrations used in the Arize Playground and online evaluations.
-
-Use `client.integrations` to [configure Azure OpenAI through the integrations API](#configure-an-azure-openai-integration).
-
-### List AI Integrations
-
-```python
-resp = client.ai_integrations.list(
-    name=..., # Optional, case-insensitive substring filter
-    space=..., # Optional, space ID or name
-    provider=..., # Optional, e.g. AiIntegrationProvider.CLOUDFLARE
-    limit=..., # Optional, defaults to 100
-)
-integration_list = resp.ai_integrations
-```
-
-`TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by
-Decision Judge evaluators. They are listed only when `provider` names them.
-
-### Create an AI Integration
-
-```python
-from arize.ai_integrations.types import AiIntegrationProvider, AiIntegrationAuthType
-
-integration = client.ai_integrations.create(
-    name="my-openai-integration",
-    provider=AiIntegrationProvider.OPEN_AI,
-    api_key="<your-provider-api-key>",
-    base_url=..., # Optional, custom base URL
-    model_names=..., # Optional, list of enabled model names
-    enable_default_models=True, # Optional
-)
-```
-
-A Cloudflare integration (Decision Judge only) takes an API token and the
-account ID as provider metadata, and no base URL, models, or headers:
-
-```python
-from arize.ai_integrations.types import CloudflareProviderMetadataRequest
-
-integration = client.ai_integrations.create(
-    name="my-cloudflare-integration",
-    provider=AiIntegrationProvider.CLOUDFLARE,
-    api_key="<cloudflare-api-token>",
-    provider_metadata=CloudflareProviderMetadataRequest(
-        kind="CLOUDFLARE",
-        account_id="<32-character-account-id>",
-    ),
-)
-```
-
-### Get an AI Integration
-
-```python
-integration = client.ai_integrations.get(
-    integration="<integration-id-or-name>",
-    space=..., # Optional, space ID or name (used for disambiguation)
-)
-```
-
-### Update an AI Integration
-
-```python
-updated = client.ai_integrations.update(
-    integration="<integration-id-or-name>",
-    space=..., # Optional
-    api_key="<new-api-key>",
-    model_names=["gpt-4o", "gpt-4o-mini"],
-)
-```
-
-### Delete an AI Integration
-
-```python
-client.ai_integrations.delete(
-    integration="<integration-id-or-name>",
-    space=..., # Optional
-)
-```
-
 ## Operations on Integrations
 
 Use `client.integrations` to manage **agent** and **LLM** integrations. Integrations are polymorphic: LLM integrations configure a model provider, while agent integrations connect a customer-hosted agent exposed at an HTTPS endpoint. Names are only unique per `(account, type)`, so an `integration_type` is required to resolve a name (an ID needs no type); `space` is only an optional visibility filter.
 
-> **Note:** This is distinct from `client.ai_integrations` (the legacy AI integrations used by the Playground and online evaluations).
+> **Note:** `client.integrations` replaces the removed `client.ai_integrations`.
 
-> **Note:** Integrations are an **alpha** endpoint. Enable it via the pre-release opt-in; the surface may change without notice.
+> **Note:** Integrations are a **beta** endpoint. Enable it via the pre-release opt-in; the surface may change without notice.
 
 If you use the alpha `create_llm` or `update_llm` methods, switch to the provider-specific methods before upgrading. For example, use `create_openai_llm_integration` and `update_openai_llm_integration` for OpenAI. The provider-specific method takes that provider's options directly.
 

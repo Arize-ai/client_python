@@ -114,6 +114,19 @@ class TestRoleBindingsClientList:
 class TestRoleBindingsClientCreate:
     """Tests for RoleBindingsClient.create()."""
 
+    def test_create_prompt_binding(
+        self, role_bindings_client: RoleBindingsClient, mock_api: Mock
+    ) -> None:
+        role_bindings_client.create(
+            user_id="user-123",
+            role_id="role-456",
+            resource_type="PROMPT",
+            resource_id="prompt-789",
+        )
+        request = mock_api.create_role_binding.call_args.args[0]
+        assert request.resource_type == "PROMPT"
+        assert request.resource_id == "prompt-789"
+
     def test_create_builds_request_and_calls_api(
         self, role_bindings_client: RoleBindingsClient, mock_api: Mock
     ) -> None:

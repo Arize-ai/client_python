@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**create_organization**](OrganizationsApi.md#create_organization) | **POST** /v2/organizations | Create an organization
 [**delete_organization**](OrganizationsApi.md#delete_organization) | **DELETE** /v2/organizations/{org_id} | Delete an organization
 [**get_organization**](OrganizationsApi.md#get_organization) | **GET** /v2/organizations/{org_id} | Get an organization
+[**list_organization_users**](OrganizationsApi.md#list_organization_users) | **GET** /v2/organizations/{org_id}/users | List organization users
 [**list_organizations**](OrganizationsApi.md#list_organizations) | **GET** /v2/organizations | List organizations
 [**remove_organization_user**](OrganizationsApi.md#remove_organization_user) | **DELETE** /v2/organizations/{org_id}/users/{user_id} | Remove a user from an organization
 [**update_organization**](OrganizationsApi.md#update_organization) | **PATCH** /v2/organizations/{org_id} | Update an organization
@@ -408,6 +409,108 @@ Name | Type | Description  | Notes
 **200** | An organization object |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**404** | Not found |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_organization_users**
+> ListOrganizationUsersResponse list_organization_users(org_id, limit=limit, cursor=cursor, user_type=user_type)
+
+List organization users
+
+List active users with a direct organization role or access inherited from the account
+admin role, and users with outstanding invitations to the organization, including
+invitations that have expired.
+Each role entry's `resource_type` identifies its scope. The account admin role is the
+only account-level entry. Results are ordered by creation time, oldest first.
+
+**Authorization**
+Requires organization read access and permission to read users (`USER_READ`).
+Returns 404 if the organization is missing or inaccessible, and 403 if the caller
+can read the organization but lacks `USER_READ`.
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.list_organization_users_response import ListOrganizationUsersResponse
+from arize._generated.api_client.models.user_type import UserType
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.OrganizationsApi(api_client)
+    org_id = 'T3JnYW5pemF0aW9uOjEyMzQ1' # str | The unique organization identifier (base64)
+    limit = 50 # int | Maximum items to return. Defaults to 50 if omitted; maximum is 100. (optional) (default to 50)
+    cursor = 'cursor_example' # str | Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it.  (optional)
+    user_type = arize._generated.api_client.UserType() # UserType | Filter by human or bot user type. When omitted, users of both types are returned. (optional)
+
+    try:
+        # List organization users
+        api_response = api_instance.list_organization_users(org_id, limit=limit, cursor=cursor, user_type=user_type)
+        print("The response of OrganizationsApi->list_organization_users:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling OrganizationsApi->list_organization_users: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **org_id** | **str**| The unique organization identifier (base64) | 
+ **limit** | **int**| Maximum items to return. Defaults to 50 if omitted; maximum is 100. | [optional] [default to 50]
+ **cursor** | **str**| Opaque pagination cursor returned from a previous response (&#x60;pagination.next_cursor&#x60;). Treat it as an unreadable token; do not attempt to parse or construct it.  | [optional] 
+ **user_type** | [**UserType**](.md)| Filter by human or bot user type. When omitted, users of both types are returned. | [optional] 
+
+### Return type
+
+[**ListOrganizationUsersResponse**](ListOrganizationUsersResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | A page of users with access to the organization or invitations to join it. |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 

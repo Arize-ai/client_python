@@ -67,7 +67,7 @@ class ProjectsApi:
     ) -> ListTagsResponse:
         """Attach tags to a project
 
-        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Invalid tag IDs, including IDs with invalid signatures, return `422`. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -144,7 +144,7 @@ class ProjectsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """Attach tags to a project
 
-        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Invalid tag IDs, including IDs with invalid signatures, return `422`. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -221,7 +221,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Attach tags to a project
 
-        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Attach one or more existing tags to a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - Invalid tag IDs, including IDs with invalid signatures, return `422`. - Every tag must already exist and belong to the same space as the   project. A tag from another space returns `422`. - Attaching a tag that is already attached is idempotent, so the same   request can be retried safely. - Unrecognized fields are rejected with `422` rather than ignored.  Returns `200` with the project's complete tag list, not `201`: attaching an existing tag creates no new resource.  Because the response lists every tag on the resource, the caller also needs permission to read tags on it. Without that permission the request fails with `403` and no tags are attached.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -413,6 +413,7 @@ class ProjectsApi:
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
+            '404': "Problem",
             '409': "Problem",
             '422': "Problem",
             '429': "Problem",
@@ -486,6 +487,7 @@ class ProjectsApi:
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
+            '404': "Problem",
             '409': "Problem",
             '422': "Problem",
             '429': "Problem",
@@ -559,6 +561,7 @@ class ProjectsApi:
             '400': "Problem",
             '401': "Problem",
             '403': "Problem",
+            '404': "Problem",
             '409': "Problem",
             '422': "Problem",
             '429': "Problem",
@@ -981,6 +984,7 @@ class ProjectsApi:
             '200': "Project",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -1052,6 +1056,7 @@ class ProjectsApi:
             '200': "Project",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -1123,6 +1128,7 @@ class ProjectsApi:
             '200': "Project",
             '400': "Problem",
             '401': "Problem",
+            '403': "Problem",
             '404': "Problem",
             '429': "Problem",
         }
@@ -1217,7 +1223,7 @@ class ProjectsApi:
     ) -> ListTagsResponse:
         """List tags on a project
 
-        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1289,7 +1295,7 @@ class ProjectsApi:
     ) -> ApiResponse[ListTagsResponse]:
         """List tags on a project
 
-        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1361,7 +1367,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """List tags on a project
 
-        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        List the tags attached to a project.  Tags are shared within the space, so the same tag may appear on many resources. A project with no tags returns an empty list rather than a 404.  Requires read access to the project. A caller who cannot read it receives `404`, identical to the response for a project that does not exist.  Also requires permission to read tags on the project. A caller who can read the project but lacks that permission receives `403`.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1859,7 +1865,7 @@ class ProjectsApi:
     ) -> RemoveTagsResponse:
         """Detach tags from a project
 
-        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1936,7 +1942,7 @@ class ProjectsApi:
     ) -> ApiResponse[RemoveTagsResponse]:
         """Detach tags from a project
 
-        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -2013,7 +2019,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Detach tags from a project
 
-        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning> 
+        Detach one or more tags from a project.  **Payload Requirements** - `tag_ids` is required and must contain between 1 and 100 tag IDs. - A tag ID that is not currently attached is reported in `not_deleted`   rather than causing the whole request to fail. - Unrecognized fields are rejected with `400`.  Returns a `200` with `completed`, `deleted`, and `not_deleted` for the requested tag IDs.  **Valid example** ```json {   \"tag_ids\": [\"VGFnOjEyMzQ1\", \"VGFnOjEyMzQ2\"] } ```  **Invalid example** (empty list) ```json {   \"tag_ids\": [] } ``` ```json {   \"type\": \"https://arize.com/docs/ax/rest-reference/errors#validation-error\",   \"title\": \"Unprocessable Entity\",   \"status\": 422,   \"detail\": \"tag_ids must contain at least 1 tag ID\",   \"request_id\": \"req_01HZY6X8E7\" } ```  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str

@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**create_space**](SpacesApi.md#create_space) | **POST** /v2/spaces | Create a space
 [**delete_space**](SpacesApi.md#delete_space) | **DELETE** /v2/spaces/{space_id} | Delete a space
 [**get_space**](SpacesApi.md#get_space) | **GET** /v2/spaces/{space_id} | Get a space
+[**list_space_users**](SpacesApi.md#list_space_users) | **GET** /v2/spaces/{space_id}/users | List users in a space
 [**list_spaces**](SpacesApi.md#list_spaces) | **GET** /v2/spaces | List spaces
 [**remove_space_user**](SpacesApi.md#remove_space_user) | **DELETE** /v2/spaces/{space_id}/users/{user_id} | Remove a user from a space
 [**update_space**](SpacesApi.md#update_space) | **PATCH** /v2/spaces/{space_id} | Update a space
@@ -380,6 +381,123 @@ Name | Type | Description  | Notes
 **200** | A space object |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
+**404** | Not found |  -  |
+**429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_space_users**
+> ListSpaceUsersResponse list_space_users(space_id, limit=limit, cursor=cursor, user_type=user_type)
+
+List users in a space
+
+List users with direct or inherited access to the space. Unverified users
+with existing role assignments have status `EXPIRED`. A managed-agent
+role bound to the space appears as a custom role for a bot.
+
+Each user's `roles` array contains the assignments that grant access
+to this space. Direct assignments include custom roles and the predefined
+Space Admin, Space Member, Space Read-Only, and Space Annotator roles.
+Inherited assignments include account and organization admin roles and,
+for public spaces, predefined roles from the parent organization. Each
+entry's `resource_type` identifies the source of access.
+
+Results are ordered by creation time, oldest first, with user ID as a
+tiebreaker, and the opaque cursor tracks both values. A page can contain
+fewer users than the requested limit even when more pages are available.
+
+**Pagination**:
+- Uses cursor-based pagination with opaque cursor tokens.
+- Results are limited to `limit` (default 50, max 100).
+- When more results are available, `pagination.has_more` is `true` and
+  `pagination.next_cursor` contains an opaque token to pass as the
+  `cursor` parameter on the next request.
+
+**Authorization**
+Requires space read access and permission to read users (`USER_READ`).
+A space that does not exist or that the caller cannot read returns `404`.
+A caller who can read the space but lacks `USER_READ` receives `403`.
+
+<Warning>This endpoint is in alpha, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Warning>
+
+### Example
+
+* Bearer (<api-key>) Authentication (bearerAuth):
+
+```python
+import arize._generated.api_client
+from arize._generated.api_client.models.list_space_users_response import ListSpaceUsersResponse
+from arize._generated.api_client.models.user_type import UserType
+from arize._generated.api_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://api.arize.com
+# See configuration.py for a list of all supported configuration parameters.
+configuration = arize._generated.api_client.Configuration(
+    host = "https://api.arize.com"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (<api-key>): bearerAuth
+configuration = arize._generated.api_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with arize._generated.api_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = arize._generated.api_client.SpacesApi(api_client)
+    space_id = 'U3BhY2U6MTIzNDU=' # str | The unique space identifier (base64)
+    limit = 50 # int | Maximum items to return. Defaults to 50 if omitted; maximum is 100. (optional) (default to 50)
+    cursor = 'cursor_example' # str | Opaque pagination cursor returned from a previous response (`pagination.next_cursor`). Treat it as an unreadable token; do not attempt to parse or construct it.  (optional)
+    user_type = arize._generated.api_client.UserType() # UserType | Filter by human or bot user type. (optional)
+
+    try:
+        # List users in a space
+        api_response = api_instance.list_space_users(space_id, limit=limit, cursor=cursor, user_type=user_type)
+        print("The response of SpacesApi->list_space_users:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling SpacesApi->list_space_users: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **space_id** | **str**| The unique space identifier (base64) | 
+ **limit** | **int**| Maximum items to return. Defaults to 50 if omitted; maximum is 100. | [optional] [default to 50]
+ **cursor** | **str**| Opaque pagination cursor returned from a previous response (&#x60;pagination.next_cursor&#x60;). Treat it as an unreadable token; do not attempt to parse or construct it.  | [optional] 
+ **user_type** | [**UserType**](.md)| Filter by human or bot user type. | [optional] 
+
+### Return type
+
+[**ListSpaceUsersResponse**](ListSpaceUsersResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Returns a list of space user objects |  -  |
+**400** | Invalid request |  -  |
+**401** | Authentication is required |  -  |
+**403** | Insufficient permissions to access this resource |  -  |
 **404** | Not found |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |
 
