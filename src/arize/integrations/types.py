@@ -110,6 +110,12 @@ from arize._generated.api_client.models.create_vertex_ai_config import (
 )
 from arize._generated.api_client.models.custom_config import CustomConfig
 from arize._generated.api_client.models.deep_seek_config import DeepSeekConfig
+from arize._generated.api_client.models.evaluator_integration import (
+    EvaluatorIntegration,
+)
+from arize._generated.api_client.models.evaluator_integration_config import (
+    EvaluatorIntegrationConfig,
+)
 from arize._generated.api_client.models.fireworks_config import FireworksConfig
 from arize._generated.api_client.models.gemini_config import GeminiConfig
 from arize._generated.api_client.models.integration import Integration
@@ -137,6 +143,9 @@ from arize._generated.api_client.models.perplexity_config import (
 from arize._generated.api_client.models.together_ai_config import (
     TogetherAiConfig,
 )
+from arize._generated.api_client.models.trigger_integration_test_response import (
+    TriggerIntegrationTestResponse,
+)
 from arize._generated.api_client.models.type_safe_ai_config import (
     TypeSafeAiConfig,
 )
@@ -158,11 +167,10 @@ class ListIntegrationsResponse(BaseModel):
     """SDK view of the generated list response with each ``Integration`` unwrapped.
 
     The ``integrations`` field contains the concrete inner types
-    (:class:`AgentIntegration` or :class:`LlmIntegration`) instead of the
-    oneOf wrapper :class:`Integration`.
+    for agent, evaluator, and LLM integrations.
     """
 
-    integrations: list[AgentIntegration | LlmIntegration]
+    integrations: list[AgentIntegration | EvaluatorIntegration | LlmIntegration]
     pagination: PaginationMetadata
 
     model_config = ConfigDict(from_attributes=True)
@@ -171,7 +179,7 @@ class ListIntegrationsResponse(BaseModel):
     @classmethod
     def _coerce_integrations(
         cls, v: object
-    ) -> list[AgentIntegration | LlmIntegration]:
+    ) -> list[AgentIntegration | EvaluatorIntegration | LlmIntegration]:
         result = []
         for item in v:  # type: ignore[attr-defined]
             if isinstance(item, Integration):
@@ -225,6 +233,8 @@ __all__ = [
     "CreateVertexAiConfig",
     "CustomConfig",
     "DeepSeekConfig",
+    "EvaluatorIntegration",
+    "EvaluatorIntegrationConfig",
     "FireworksConfig",
     "GeminiConfig",
     "IntegrationScoping",
@@ -241,6 +251,7 @@ __all__ = [
     "PaginationMetadata",
     "PerplexityConfig",
     "TogetherAiConfig",
+    "TriggerIntegrationTestResponse",
     "TypeSafeAiConfig",
     "UpdateAgentRequestPresetInput",
     "UpdateClientCertificateInput",

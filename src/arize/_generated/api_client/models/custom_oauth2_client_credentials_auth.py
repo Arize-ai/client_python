@@ -30,9 +30,10 @@ class CustomOauth2ClientCredentialsAuth(BaseModel):
     token_url: Optional[StrictStr] = Field(default=None, description="Token endpoint Arize exchanges the client credentials at.")
     client_id: Optional[StrictStr] = Field(default=None, description="OAuth client ID. Not a secret, so it is returned on read.")
     has_client_secret: Optional[StrictBool] = Field(default=None, description="Whether a client secret is configured (the secret itself is never returned).")
+    has_token_headers: Optional[StrictBool] = Field(default=None, description="Whether custom headers are configured for OAuth token requests.")
     scopes: Optional[StrictStr] = Field(default=None, description="Space-separated scopes requested at the token endpoint. Null when not set.")
     audience: Optional[StrictStr] = Field(default=None, description="Audience requested at the token endpoint. Null when not set.")
-    __properties: ClassVar[List[str]] = ["auth_type", "token_url", "client_id", "has_client_secret", "scopes", "audience"]
+    __properties: ClassVar[List[str]] = ["auth_type", "token_url", "client_id", "has_client_secret", "has_token_headers", "scopes", "audience"]
 
     @field_validator('auth_type')
     def auth_type_validate_enum(cls, value):
@@ -109,6 +110,7 @@ class CustomOauth2ClientCredentialsAuth(BaseModel):
             "token_url": obj.get("token_url"),
             "client_id": obj.get("client_id"),
             "has_client_secret": obj.get("has_client_secret"),
+            "has_token_headers": obj.get("has_token_headers"),
             "scopes": obj.get("scopes"),
             "audience": obj.get("audience")
         }.items() if key in obj})

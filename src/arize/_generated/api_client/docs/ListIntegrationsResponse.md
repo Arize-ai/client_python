@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **integrations** | [**List[Integration]**](Integration.md) | A polymorphic, type-tagged list of integrations. | 
-**pagination** | [**PaginationMetadata**](PaginationMetadata.md) |  | 
+**pagination** | [**IntegrationPagination**](IntegrationPagination.md) |  | 
 
 ## Example
 

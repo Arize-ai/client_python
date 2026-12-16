@@ -61,7 +61,7 @@ class RolesApi:
     ) -> Role:
         """Create a role
 
-        Create a new custom role for the authenticated user's account.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
+        Create a new custom role for the authenticated user's account.  The account's plan must include custom roles.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
 
         :param create_role_request: Body containing role creation parameters. (required)
         :type create_role_request: CreateRoleRequest
@@ -99,7 +99,7 @@ class RolesApi:
             '201': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",
@@ -135,7 +135,7 @@ class RolesApi:
     ) -> ApiResponse[Role]:
         """Create a role
 
-        Create a new custom role for the authenticated user's account.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
+        Create a new custom role for the authenticated user's account.  The account's plan must include custom roles.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
 
         :param create_role_request: Body containing role creation parameters. (required)
         :type create_role_request: CreateRoleRequest
@@ -173,7 +173,7 @@ class RolesApi:
             '201': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",
@@ -209,7 +209,7 @@ class RolesApi:
     ) -> RESTResponseType:
         """Create a role
 
-        Create a new custom role for the authenticated user's account.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
+        Create a new custom role for the authenticated user's account.  The account's plan must include custom roles.  **Payload Requirements** - `name` is required and must be unique within the account. - `permissions` is required and must contain at least one valid permission   identifier (e.g. `PROJECT_READ`, `DATASET_CREATE`). - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`)   are rejected if provided.  **Valid example** ```json {   \"name\": \"Data Scientist\",   \"description\": \"Can read and create datasets and experiments.\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\"] } ```  **Invalid example** (missing required `permissions`) ```json {   \"name\": \"Data Scientist\" } ``` 
 
         :param create_role_request: Body containing role creation parameters. (required)
         :type create_role_request: CreateRoleRequest
@@ -247,7 +247,7 @@ class RolesApi:
             '201': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",
@@ -1224,7 +1224,7 @@ class RolesApi:
     ) -> Role:
         """Update a role
 
-        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
+        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated. Updating a custom role requires a plan that includes custom roles.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
 
         :param role_id: The unique role identifier (base64) (required)
         :type role_id: str
@@ -1265,7 +1265,7 @@ class RolesApi:
             '200': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",
@@ -1302,7 +1302,7 @@ class RolesApi:
     ) -> ApiResponse[Role]:
         """Update a role
 
-        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
+        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated. Updating a custom role requires a plan that includes custom roles.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
 
         :param role_id: The unique role identifier (base64) (required)
         :type role_id: str
@@ -1343,7 +1343,7 @@ class RolesApi:
             '200': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",
@@ -1380,7 +1380,7 @@ class RolesApi:
     ) -> RESTResponseType:
         """Update a role
 
-        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
+        Update a custom role by its ID. At least one field must be provided. Predefined roles cannot be updated. Updating a custom role requires a plan that includes custom roles.  **Payload Requirements** - At least one of `name`, `description`, or `permissions` must be provided. - When `permissions` is provided, the existing permissions are fully replaced with the new set. - `name`, if provided, must be unique within the account. - System-managed fields (`id`, `created_at`, `updated_at`, `is_predefined`) cannot be modified.  **Valid example** ```json {   \"name\": \"Senior Data Scientist\",   \"permissions\": [\"PROJECT_READ\", \"DATASET_READ\", \"DATASET_CREATE\", \"DATASET_DELETE\"] } ```  **Invalid example** (no fields provided) ```json {} ``` 
 
         :param role_id: The unique role identifier (base64) (required)
         :type role_id: str
@@ -1421,7 +1421,7 @@ class RolesApi:
             '200': "Role",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '409': "Problem",
             '422': "Problem",

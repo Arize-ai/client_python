@@ -337,6 +337,7 @@ arize/_generated/api_client/docs/Integration.md
 arize/_generated/api_client/docs/IntegrationBadRequestProblem.md
 arize/_generated/api_client/docs/IntegrationNotificationConfig.md
 arize/_generated/api_client/docs/IntegrationNotificationConfigInput.md
+arize/_generated/api_client/docs/IntegrationPagination.md
 arize/_generated/api_client/docs/IntegrationScoping.md
 arize/_generated/api_client/docs/IntegrationScopingRequest.md
 arize/_generated/api_client/docs/IntegrationType.md
@@ -963,6 +964,7 @@ arize/_generated/api_client/models/integration.py
 arize/_generated/api_client/models/integration_bad_request_problem.py
 arize/_generated/api_client/models/integration_notification_config.py
 arize/_generated/api_client/models/integration_notification_config_input.py
+arize/_generated/api_client/models/integration_pagination.py
 arize/_generated/api_client/models/integration_scoping.py
 arize/_generated/api_client/models/integration_scoping_request.py
 arize/_generated/api_client/models/integration_type.py
@@ -1419,6 +1421,7 @@ arize/_generated/api_client/test/test_fixed_custom_baseline_window_input.py
 arize/_generated/api_client/test/test_forbidden_problem.py
 arize/_generated/api_client/test/test_gcp_provider_metadata_kind.py
 arize/_generated/api_client/test/test_integration_notification_config_input.py
+arize/_generated/api_client/test/test_integration_pagination.py
 arize/_generated/api_client/test/test_integration_scoping.py
 arize/_generated/api_client/test/test_integration_type.py
 arize/_generated/api_client/test/test_integrations_api.py

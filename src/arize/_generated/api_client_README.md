@@ -566,6 +566,7 @@ Class | Method | HTTP request | Description
  - [IntegrationBadRequestProblem](arize/_generated/api_client/docs/IntegrationBadRequestProblem.md)
  - [IntegrationNotificationConfig](arize/_generated/api_client/docs/IntegrationNotificationConfig.md)
  - [IntegrationNotificationConfigInput](arize/_generated/api_client/docs/IntegrationNotificationConfigInput.md)
+ - [IntegrationPagination](arize/_generated/api_client/docs/IntegrationPagination.md)
  - [IntegrationScoping](arize/_generated/api_client/docs/IntegrationScoping.md)
  - [IntegrationScopingRequest](arize/_generated/api_client/docs/IntegrationScopingRequest.md)
  - [IntegrationType](arize/_generated/api_client/docs/IntegrationType.md)

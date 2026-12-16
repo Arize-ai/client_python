@@ -20,7 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
 from arize._generated.api_client.models.integration import Integration
-from arize._generated.api_client.models.pagination_metadata import PaginationMetadata
+from arize._generated.api_client.models.integration_pagination import IntegrationPagination
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,7 +29,7 @@ class ListIntegrationsResponse(BaseModel):
     ListIntegrationsResponse
     """ # noqa: E501
     integrations: Optional[List[Integration]] = Field(default=None, description="A polymorphic, type-tagged list of integrations.")
-    pagination: Optional[PaginationMetadata] = None
+    pagination: Optional[IntegrationPagination] = None
     __properties: ClassVar[List[str]] = ["integrations", "pagination"]
 
     model_config = ConfigDict(
@@ -95,7 +95,7 @@ class ListIntegrationsResponse(BaseModel):
 
         _obj = cls.model_validate({key: value for key, value in {
             "integrations": [Integration.from_dict(_item) for _item in obj["integrations"]] if obj.get("integrations") is not None else None,
-            "pagination": PaginationMetadata.from_dict(obj["pagination"]) if obj.get("pagination") is not None else None
+            "pagination": IntegrationPagination.from_dict(obj["pagination"]) if obj.get("pagination") is not None else None
         }.items() if key in obj})
         return _obj
 

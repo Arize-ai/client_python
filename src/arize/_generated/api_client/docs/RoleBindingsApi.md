@@ -17,6 +17,7 @@ Method | HTTP request | Description
 Create a role binding
 
 Create a new role binding that assigns a role to a user on a resource.
+Binding a custom role requires a plan that includes custom roles.
 
 **Payload Requirements**
 - `role_id`, `user_id`, `resource_type`, and `resource_id` are required.
@@ -164,7 +165,7 @@ Name | Type | Description  | Notes
 **201** | A role binding object. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
-**403** | Insufficient permissions to access this resource |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
 **404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |
@@ -462,6 +463,7 @@ Name | Type | Description  | Notes
 Update a role binding
 
 Update an existing role binding by changing its assigned role.
+Assigning a custom role requires a plan that includes custom roles.
 
 **Payload Requirements**
 - `role_id` is required and replaces the currently assigned role.
@@ -569,7 +571,7 @@ Name | Type | Description  | Notes
 **200** | A role binding object. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
-**403** | Insufficient permissions to access this resource |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
 **404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |

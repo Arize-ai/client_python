@@ -89,8 +89,8 @@ class ApiKeysClient:
         Args:
             key_type: Optional key type filter (``ApiKeyType.USER`` or
                 ``ApiKeyType.SERVICE``).
-            status: Optional status filter (``ApiKeyStatus.ACTIVE`` or
-                ``ApiKeyStatus.REVOKED``).
+            status: Optional status filter (``ApiKeyStatus.ACTIVE``,
+                ``ApiKeyStatus.EXPIRED``, or ``ApiKeyStatus.REVOKED``).
                 Defaults to ``ApiKeyStatus.ACTIVE`` on the server side when omitted.
             space: Space name or ID. When provided, filters to service keys for
                 that space. Accepts a human-readable name or a base64 identifier.

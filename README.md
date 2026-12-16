@@ -156,10 +156,13 @@
   - [Operations on Integrations](#operations-on-integrations)
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
+    - [Test a Saved LLM Integration](#test-a-saved-llm-integration)
     - [Create an LLM Integration](#create-an-llm-integration)
       - [Configure an Azure OpenAI Integration](#configure-an-azure-openai-integration)
     - [Create a Decision Judge Integration](#create-a-decision-judge-integration)
     - [Create an Agent Integration](#create-an-agent-integration)
+    - [Create an Evaluator Integration](#create-an-evaluator-integration)
+    - [Update an Evaluator Integration](#update-an-evaluator-integration)
     - [Update an Integration](#update-an-integration)
     - [Delete an Integration](#delete-an-integration)
 - [SDK Configuration](#sdk-configuration)
@@ -1201,7 +1204,7 @@ evaluator = client.evaluators.create_code_evaluator(
 
 ### Create a Remote Evaluator
 
-A remote evaluator calls a customer-hosted HTTP endpoint via an EVALUATOR integration.
+A remote evaluator calls a customer-hosted HTTPS endpoint. Register the endpoint with an [evaluator integration](#create-an-evaluator-integration) and pass its ID below.
 Requires an Enterprise account.
 
 ```python
@@ -1965,7 +1968,7 @@ Use `client.api_keys` to manage API keys in the Arize platform. Two key types ar
 ```python
 resp = client.api_keys.list(
     key_type=...,  # Optional, "USER" or "SERVICE"
-    status=...,    # Optional, "ACTIVE" or "REVOKED"
+    status=...,    # Optional, "ACTIVE", "EXPIRED", or "REVOKED"
     space=...,     # Optional, space ID or name (filters to service keys for that space)
     user_id=...,   # Optional, filter by user (admin only for user keys)
     limit=...,     # Optional, defaults to 50 (max 100)
@@ -2459,9 +2462,11 @@ client.resource_restrictions.unrestrict(
 
 ## Operations on Integrations
 
-Use `client.integrations` to manage **agent** and **LLM** integrations. Integrations are polymorphic: LLM integrations configure a model provider, while agent integrations connect a customer-hosted agent exposed at an HTTPS endpoint. Names are only unique per `(account, type)`, so an `integration_type` is required to resolve a name (an ID needs no type); `space` is only an optional visibility filter.
+Use `client.integrations` to configure LLM providers, agent replay endpoints, and remote evaluator endpoints. Agent and evaluator integrations share a name namespace within the account. When getting or deleting an integration by name, pass its `integration_type`. You can also filter a name lookup by `space`.
 
 > **Note:** `client.integrations` replaces the removed `client.ai_integrations`.
+
+To verify a saved provider configuration, see [Test a Saved LLM Integration](#test-a-saved-llm-integration).
 
 > **Note:** Integrations are a **beta** endpoint. Enable it via the pre-release opt-in; the surface may change without notice.
 
@@ -2469,13 +2474,13 @@ If you use the alpha `create_llm` or `update_llm` methods, switch to the provide
 
 ### List Integrations
 
-When `integration_type` is omitted, integrations of every type are returned in one merged list; each item carries its `type`.
+The default list includes LLM and agent integrations. To list remote evaluator endpoints, pass `integration_type=IntegrationType.EVALUATOR` on an account with remote evaluators enabled.
 
 ```python
 from arize.integrations.types import IntegrationType
 
 resp = client.integrations.list(
-    integration_type=..., # Optional, IntegrationType.LLM or IntegrationType.AGENT
+    integration_type=..., # Optional, IntegrationType.LLM, .AGENT, or .EVALUATOR
     provider=..., # Optional, e.g. LlmIntegrationProvider.CLOUDFLARE (implies LLM)
     name=..., # Optional, case-insensitive substring filter
     space=..., # Optional, space ID or name (visibility filter)
@@ -2499,6 +2504,23 @@ integration = client.integrations.get(
     integration_type=IntegrationType.LLM, # Required to resolve a name; not needed for an ID
     space=..., # Optional, visibility filter
 )
+```
+
+### Test a Saved LLM Integration
+
+Pass the integration and space by ID or name, and choose the provider model to call.
+Arize uses the integration's saved credentials and configuration. Check the result
+for provider failures, including failures returned with HTTP 200. An HTTP error from
+the Arize API raises `ApiException`.
+
+```python
+result = client.integrations.test(
+    integration="my-openai-integration",
+    space="my-space",
+    model="gpt-4o",
+)
+if not result.success:
+    print(result.error_message)
 ```
 
 ### Create an LLM Integration
@@ -2667,7 +2689,7 @@ Agent integrations connect a customer-hosted agent exposed at an HTTPS endpoint.
 from arize.integrations.types import CreateAgentRequestPresetInput
 
 integration = client.integrations.create_agent(
-    name="my-agent", # Must be unique within the account per type
+    name="my-agent", # Unique among active agent and evaluator integrations
     endpoint="https://my-agent.example.com/replay", # Validated for SSRF server-side
     input_schema={
         "type": "object",
@@ -2683,10 +2705,51 @@ integration = client.integrations.create_agent(
 )
 ```
 
+### Create an Evaluator Integration
+
+Register a public HTTPS endpoint on an account with remote evaluators enabled.
+Use a Draft-07 object schema for the evaluation request. The top-level field
+`arize_metadata` is reserved, and the schema must fit within 64 KiB.
+
+```python
+import os
+
+integration = client.integrations.create_evaluator(
+    name="response-quality",
+    endpoint="https://eval.example.com/evaluate",
+    input_schema={"type": "object", "properties": {"output": {"type": "string"}}},
+    headers={"Authorization": os.environ["EVALUATOR_AUTHORIZATION"]},
+)
+```
+
+Headers are write-only. Read `integration.config.has_headers` to check whether
+any are stored. Pass `integration.id` when creating a [remote evaluator](#create-a-remote-evaluator).
+
+### Update an Evaluator Integration
+
+Supply the integration by ID or name. A header map replaces all stored headers.
+Omit `headers` to keep them when the endpoint stays the same. When changing
+the endpoint with headers already configured, supply headers for the new
+endpoint or explicitly clear the old ones.
+
+```python
+client.integrations.update_evaluator(
+    integration="response-quality",
+    endpoint="https://eval.example.com/v2/evaluate",
+    headers={"Authorization": os.environ["NEW_EVALUATOR_AUTHORIZATION"]},
+)
+```
+
+To clear stored headers, pass `None` or an empty map.
+
+```python
+client.integrations.update_evaluator(integration="response-quality", headers=None)
+```
+
 ### Update an Integration
 
-Use `update_<provider>_llm_integration` for an LLM integration and
-`update_agent` for an agent integration. Supply at least one field to change.
+Use `update_<provider>_llm_integration` for an LLM integration,
+`update_agent` for an agent integration, or `update_evaluator` for an evaluator integration. Supply at least one field to change.
 Omitted fields retain their values. Pass `None` to clear an optional key for
 Azure OpenAI, Custom, or NVIDIA NIM, revert Anthropic or NVIDIA NIM to the
 default endpoint, or remove request headers from Azure OpenAI, Custom,
@@ -2719,6 +2782,8 @@ integration = client.integrations.update_agent(
 ```
 
 ### Delete an Integration
+
+An evaluator integration referenced by an active remote evaluator returns HTTP 409 on deletion. Repoint or delete the referencing evaluator first.
 
 ```python
 from arize.integrations.types import IntegrationType

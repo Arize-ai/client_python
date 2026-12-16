@@ -410,7 +410,7 @@ class ArizeClient(LazySubclientsMixin):
     # typed properties for IDE completion
     @property
     def integrations(self) -> IntegrationsClient:
-        """Access the integrations client for LLM and agent integrations (lazy-loaded)."""
+        """Access the integrations client for LLM, agent, and evaluator integrations (lazy-loaded)."""
         return cast("IntegrationsClient", self.__getattr__("integrations"))
 
     @property

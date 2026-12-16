@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **external_id** | **str** | External ID on the assume-role policy. Defaults to not set. | [optional] 
 **base_url** | **str** | Proxy URL requests are forwarded to (HTTPS). | 
 **api_key** | **str** | API key for the endpoint (write-only, never returned). | 
-**headers** | **Dict[str, str]** | Custom request headers sent to the proxy, as a name-to-value map. Write-only: values are never returned; names are exposed as &#x60;header_names&#x60; on read. Defaults to no headers. The serialized header map must not exceed 8,175 bytes. | [optional] 
+**headers** | **Dict[str, str]** | Optional encrypted headers sent when requesting an OAuth token, such as &#x60;Ocp-Apim-Subscription-Key&#x60;. Names must be unique ignoring case. &#x60;Accept&#x60;, &#x60;Authorization&#x60;, &#x60;Content-Type&#x60;, and reserved HTTP transport headers cannot be configured. The JSON-serialized map may be at most 8,175 bytes. An empty object or an omitted field clears saved token headers when replacing the OAuth auth block. | [optional] 
 **token_url** | **str** | Token endpoint Arize exchanges the client credentials at (HTTPS; validated server-side and must resolve to a public address). | 
 **client_id** | **str** | OAuth client ID. Not a secret, so it is returned on read. Must not contain a colon, which is ambiguous in HTTP Basic authentication. | 
 **client_secret** | **str** | OAuth client secret (write-only, never returned). | 

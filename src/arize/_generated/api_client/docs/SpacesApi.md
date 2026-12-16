@@ -35,7 +35,8 @@ Add a single existing account user to a space with a specified role.
 
 **Authorization**
 Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE`
-permission (RBAC) when using a `CUSTOM` role.
+permission (RBAC) when using a `CUSTOM` role. Assigning a `CUSTOM` role also requires
+a plan that includes custom roles.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
@@ -113,7 +114,7 @@ Name | Type | Description  | Notes
 **200** | User successfully added to the space |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
-**403** | Insufficient permissions to access this resource |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
 **404** | Not found |  -  |
 **422** | Unprocessable entity |  -  |
 **429** | Rate limit exceeded |  * Retry-After - When throttled (429), how long to wait before retrying. Value is either a delta-seconds integer.  <br>  |

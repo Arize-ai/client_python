@@ -31,9 +31,10 @@ class CreateCustomOauth2ClientCredentialsAuth(BaseModel):
     token_url: Annotated[str, Field(min_length=1, strict=True)] = Field(description="Token endpoint Arize exchanges the client credentials at (HTTPS; validated server-side and must resolve to a public address).")
     client_id: Annotated[str, Field(min_length=1, strict=True)] = Field(description="OAuth client ID. Not a secret, so it is returned on read. Must not contain a colon, which is ambiguous in HTTP Basic authentication.")
     client_secret: Annotated[str, Field(min_length=1, strict=True)] = Field(description="OAuth client secret (write-only, never returned).")
+    headers: Optional[Dict[str, StrictStr]] = Field(default=None, description="Optional encrypted headers sent when requesting an OAuth token, such as `Ocp-Apim-Subscription-Key`. Names must be unique ignoring case. `Accept`, `Authorization`, `Content-Type`, and reserved HTTP transport headers cannot be configured. The JSON-serialized map may be at most 8,175 bytes. An empty object or an omitted field clears saved token headers when replacing the OAuth auth block.")
     scopes: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Space-separated scopes to request at the token endpoint. Defaults to not set.")
     audience: Optional[Annotated[str, Field(min_length=1, strict=True)]] = Field(default=None, description="Audience to request at the token endpoint, required by some authorization servers. Defaults to not set.")
-    __properties: ClassVar[List[str]] = ["auth_type", "token_url", "client_id", "client_secret", "scopes", "audience"]
+    __properties: ClassVar[List[str]] = ["auth_type", "token_url", "client_id", "client_secret", "headers", "scopes", "audience"]
 
     @field_validator('auth_type')
     def auth_type_validate_enum(cls, value):
@@ -143,6 +144,7 @@ class CreateCustomOauth2ClientCredentialsAuth(BaseModel):
             "token_url": obj.get("token_url"),
             "client_id": obj.get("client_id"),
             "client_secret": obj.get("client_secret"),
+            "headers": obj.get("headers"),
             "scopes": obj.get("scopes"),
             "audience": obj.get("audience")
         })

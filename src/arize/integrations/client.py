@@ -17,6 +17,27 @@ from typing import (
 from pydantic import ValidationError
 from pydantic_core import PydanticCustomError
 
+from arize._generated.api_client.models.create_evaluator_integration_config_input import (
+    CreateEvaluatorIntegrationConfigInput,
+)
+from arize._generated.api_client.models.create_evaluator_integration_request import (
+    CreateEvaluatorIntegrationRequest,
+)
+from arize._generated.api_client.models.create_integration_request import (
+    CreateIntegrationRequest,
+)
+from arize._generated.api_client.models.trigger_integration_test_request import (
+    TriggerIntegrationTestRequest,
+)
+from arize._generated.api_client.models.update_evaluator_integration_config_input import (
+    UpdateEvaluatorIntegrationConfigInput,
+)
+from arize._generated.api_client.models.update_evaluator_integration_request import (
+    UpdateEvaluatorIntegrationRequest,
+)
+from arize._generated.api_client.models.update_integration_request import (
+    UpdateIntegrationRequest,
+)
 from arize._utils import unwrap_oneof
 from arize.constants.config import DEFAULT_LIST_LIMIT
 from arize.integrations.types import (
@@ -52,6 +73,7 @@ from arize.integrations.types import (
 from arize.pre_releases import ReleaseStage, prerelease_endpoint
 from arize.utils.resolve import (
     _find_integration_id,
+    _find_space_id,
     _resolve_resource,
 )
 from arize.utils.unset import _UNSET, UNSET, is_provided
@@ -63,15 +85,14 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from arize._generated.api_client.api_client import ApiClient
-    from arize._generated.api_client.models.update_integration_request import (
-        UpdateIntegrationRequest,
-    )
     from arize.config import SDKConfiguration
     from arize.integrations.types import (
         AgentIntegration,
         CreateAgentRequestPresetInput,
+        EvaluatorIntegration,
         IntegrationScopingRequest,
         LlmIntegration,
+        TriggerIntegrationTestResponse,
         UpdateAgentRequestPresetInput,
     )
 
@@ -194,7 +215,7 @@ def _validate_llm_update_fields(
             raise IntegrationValidationError(f"{argument} cannot be null.")
 
 
-def _validate_llm_input(
+def _validate_integration_input(
     build: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs
 ) -> _T:
     try:
@@ -254,11 +275,15 @@ def _normalize_llm_auth(
             CreateAwsBedrockProxyWithHeadersAuth,
         ),
     ):
-        auth = _validate_llm_input(CreateAwsBedrockAuth, actual_instance=auth)
+        auth = _validate_integration_input(
+            CreateAwsBedrockAuth, actual_instance=auth
+        )
     elif isinstance(
         auth, (CreateCustomDefaultAuth, CreateCustomOauth2ClientCredentialsAuth)
     ):
-        auth = _validate_llm_input(CreateCustomAuth, actual_instance=auth)
+        auth = _validate_integration_input(
+            CreateCustomAuth, actual_instance=auth
+        )
     if not isinstance(auth, (CreateAwsBedrockAuth, CreateCustomAuth)):
         raise IntegrationValidationError(
             "auth must be an AWS Bedrock or Custom authentication model."
@@ -328,7 +353,7 @@ def _build_llm_update_request(
 
 
 class IntegrationsClient:
-    """Client for managing Arize integrations (LLM and agent).
+    """Client for managing LLM, agent, and evaluator integrations.
 
     This class is primarily intended for internal use within the SDK. Users are
     highly encouraged to access resource-specific functionality via
@@ -343,8 +368,8 @@ class IntegrationsClient:
     ``CUSTOM``, ``VERTEX_AI``, ``NVIDIA_NIM``, ``LITELLM``, ``FIREWORKS``,
     ``TOGETHER_AI``, ``DEEP_SEEK``, ``TYPE_SAFE_AI``, ``PERPLEXITY``, or
     ``CLOUDFLARE``),
-    while ``AGENT`` integrations connect a customer-hosted agent exposed at an
-    HTTP endpoint. The integration
+    while ``AGENT`` and ``EVALUATOR`` integrations connect customer-hosted
+    HTTPS endpoints for agent replay and remote evaluation. The integration
     :class:`~arize.integrations.types.IntegrationType` selects the config shape.
     ``TYPE_SAFE_AI``, ``PERPLEXITY``, and ``CLOUDFLARE`` integrations are used
     only by Decision Judge evaluators.
@@ -364,6 +389,7 @@ class IntegrationsClient:
         from arize._generated import api_client as gen
 
         self._api = gen.IntegrationsApi(generated_client)
+        self._spaces_api = gen.SpacesApi(generated_client)
 
     @prerelease_endpoint(key="integrations.list", stage=ReleaseStage.BETA)
     def list(
@@ -378,10 +404,9 @@ class IntegrationsClient:
     ) -> ListIntegrationsResponse:
         """List integrations the user has access to.
 
-        When *integration_type* is omitted, integrations of every type are
-        returned in one merged list; each item carries its type. Integrations
-        are returned in descending creation order (most recently created
-        first).
+        By default, the list includes LLM and agent integrations, newest first.
+        Pass ``IntegrationType.EVALUATOR`` to list evaluator integrations on
+        an account with remote evaluators enabled.
 
         Pass ``LlmIntegrationProvider.AZURE_OPEN_AI`` as *provider* to list
         Azure OpenAI integrations. The Decision Judge providers
@@ -390,8 +415,7 @@ class IntegrationsClient:
 
         Args:
             integration_type: Optional filter to a single integration type
-                (:attr:`~arize.integrations.types.IntegrationType.LLM` or
-                :attr:`~arize.integrations.types.IntegrationType.AGENT`).
+                (``LLM``, ``AGENT``, or ``EVALUATOR``).
             provider: Optional filter to ``LLM`` integrations of a single
                 provider (for example ``LlmIntegrationProvider.CLOUDFLARE``).
                 Implies the ``LLM`` type; combining it with any other
@@ -435,22 +459,19 @@ class IntegrationsClient:
         integration: str,
         integration_type: IntegrationType | None = None,
         space: str | None = None,
-    ) -> AgentIntegration | LlmIntegration:
+    ) -> AgentIntegration | EvaluatorIntegration | LlmIntegration:
         """Get an integration by ID or name.
 
         Args:
             integration: Integration ID or name. If a name is provided,
                 *integration_type* is used to resolve it (and *space* if given).
             integration_type: The integration type used to resolve
-                *integration* by name. Names are only unique per
-                ``(account, type)``, so this is required when *integration* is
-                a name; it is ignored when *integration* is an ID.
+                *integration* by name. Required for names and optional for IDs.
             space: Optional space ID or name. This is only a visibility
                 filter, not required to resolve a name.
 
         Returns:
-            The concrete integration object (:class:`AgentIntegration` or
-            :class:`LlmIntegration`).
+            The concrete agent, evaluator, or LLM integration.
 
         Raises:
             NotFoundError: If *integration* is a name and *integration_type*
@@ -466,6 +487,44 @@ class IntegrationsClient:
         )
         result = self._api.get_integration(integration_id=integration_id)
         return unwrap_oneof(result)  # type: ignore[return-value]
+
+    @prerelease_endpoint(key="integrations.test", stage=ReleaseStage.BETA)
+    def test(
+        self, *, integration: str, space: str, model: str
+    ) -> TriggerIntegrationTestResponse:
+        """Send a test request using an LLM integration's saved configuration.
+
+        Args:
+            integration: ID or name of the saved LLM integration.
+            space: ID or name of the space in which to run the model.
+            model: Provider model name (1 to 256 characters after trimming whitespace).
+
+        Returns:
+            The provider outcome. If the provider call fails, ``success`` is
+            false and ``error_message`` describes the failure.
+
+        Raises:
+            IntegrationValidationError: If the space or model is invalid.
+            AmbiguousNameError: If the space name matches multiple spaces.
+            NotFoundError: If the space or integration name cannot be resolved.
+            ApiException: If the REST API returns an error response.
+        """
+        if isinstance(model, str):
+            model = model.strip()
+        request = _validate_integration_input(
+            TriggerIntegrationTestRequest, space_id=space, model=model
+        )
+        request.space_id = _find_space_id(self._spaces_api, space)
+        integration_id = _find_integration_id(
+            api=self._api,
+            integration=integration,
+            integration_type=IntegrationType.LLM,
+            space=request.space_id,
+        )
+        return self._api.test_integration(
+            integration_id=integration_id,
+            trigger_integration_test_request=request,
+        )
 
     @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.BETA)
     def _create_llm(
@@ -498,7 +557,7 @@ class IntegrationsClient:
                 "Provide at least one model name or enable default models."
             )
 
-        body = _validate_llm_input(
+        body = _validate_integration_input(
             lambda: gen.CreateIntegrationRequest(
                 actual_instance=gen.CreateLlmIntegrationRequest(
                     type=IntegrationType.LLM.value,
@@ -534,7 +593,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateOpenAiConfig,
             provider=LlmIntegrationProvider.OPEN_AI.value,
             api_key=api_key,
@@ -577,7 +636,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateAzureOpenAiConfig,
             provider=LlmIntegrationProvider.AZURE_OPEN_AI.value,
             base_url=base_url,
@@ -614,7 +673,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateAnthropicConfig,
             provider=LlmIntegrationProvider.ANTHROPIC.value,
             api_key=api_key,
@@ -646,7 +705,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateGeminiConfig,
             provider=LlmIntegrationProvider.GEMINI.value,
             api_key=api_key,
@@ -681,7 +740,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateAwsBedrockConfig,
             provider=LlmIntegrationProvider.AWS_BEDROCK.value,
             auth=_normalize_llm_auth(auth, LlmIntegrationProvider.AWS_BEDROCK),
@@ -736,7 +795,7 @@ class IntegrationsClient:
             if auth is not None
             else None
         )
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateCustomConfig,
             provider=LlmIntegrationProvider.CUSTOM.value,
             base_url=base_url,
@@ -775,7 +834,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateVertexAiConfig,
             provider=LlmIntegrationProvider.VERTEX_AI.value,
             project_id=project_id,
@@ -817,7 +876,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateNvidiaNimConfig,
             provider=LlmIntegrationProvider.NVIDIA_NIM.value,
             base_url=base_url,
@@ -858,7 +917,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateLiteLlmConfig,
             provider=LlmIntegrationProvider.LITELLM.value,
             api_key=api_key,
@@ -896,7 +955,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateFireworksConfig,
             provider=LlmIntegrationProvider.FIREWORKS.value,
             api_key=api_key,
@@ -933,7 +992,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateTogetherAiConfig,
             provider=LlmIntegrationProvider.TOGETHER_AI.value,
             api_key=api_key,
@@ -970,7 +1029,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateDeepSeekConfig,
             provider=LlmIntegrationProvider.DEEP_SEEK.value,
             api_key=api_key,
@@ -1003,7 +1062,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateTypeSafeAiConfig,
             provider=LlmIntegrationProvider.TYPE_SAFE_AI.value,
             api_key=api_key,
@@ -1033,7 +1092,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreatePerplexityConfig,
             provider=LlmIntegrationProvider.PERPLEXITY.value,
             api_key=api_key,
@@ -1065,7 +1124,7 @@ class IntegrationsClient:
             IntegrationValidationError: If a provider input is invalid.
             ApiException: If the REST API returns an error response.
         """
-        config = _validate_llm_input(
+        config = _validate_integration_input(
             CreateCloudflareConfig,
             provider=LlmIntegrationProvider.CLOUDFLARE.value,
             api_key=api_key,
@@ -1089,11 +1148,10 @@ class IntegrationsClient:
         """Create an agent integration.
 
         Agent integrations connect a customer-hosted agent exposed at an HTTPS
-        endpoint. Integration names must be unique within the account for the
-        ``AGENT`` type.
+        endpoint.
 
         Args:
-            name: Integration name (must be unique within the account per type).
+            name: Name unique among active agent and evaluator integrations in the account.
             endpoint: HTTPS endpoint URL Arize calls for replay. Validated
                 server-side for SSRF (must resolve to a public address).
             input_schema: JSON Schema (Draft-07) the endpoint's request body
@@ -1130,6 +1188,58 @@ class IntegrationsClient:
         result = self._api.create_integration(create_integration_request=body)
         return unwrap_oneof(result)  # type: ignore[return-value]
 
+    @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.BETA)
+    def create_evaluator(
+        self,
+        *,
+        name: str,
+        endpoint: str,
+        input_schema: dict[str, Any],
+        description: str | None = None,
+        headers: dict[str, str] | None = None,
+        scopings: builtins.list[IntegrationScopingRequest] | None = None,
+    ) -> EvaluatorIntegration:
+        """Register a customer-hosted endpoint for remote evaluation.
+
+        Args:
+            name: Name shared across active agent and evaluator integrations
+                in the account. It must be unique within that group.
+            endpoint: Public HTTPS URL for evaluation requests.
+            input_schema: Draft-07 object schema for the request body.
+            description: Optional human-readable description.
+            headers: Custom headers to send to the endpoint. Reads expose
+                only whether headers are configured.
+            scopings: Visibility rules. Defaults to account-wide access.
+
+        Returns:
+            The created evaluator integration.
+
+        Raises:
+            IntegrationValidationError: If the request fields are invalid.
+            ApiException: If the REST API rejects the request, including
+                HTTP 403 when remote evaluators are disabled for the account.
+        """
+        config = _validate_integration_input(
+            CreateEvaluatorIntegrationConfigInput,
+            endpoint=endpoint,
+            input_schema=input_schema,
+            headers=headers,
+        )
+        request = _validate_integration_input(
+            CreateEvaluatorIntegrationRequest,
+            type=IntegrationType.EVALUATOR.value,
+            name=name,
+            description=description,
+            scopings=scopings,
+            config=config,
+        )
+        result = self._api.create_integration(
+            create_integration_request=CreateIntegrationRequest(
+                actual_instance=request
+            )
+        )
+        return unwrap_oneof(result)  # type: ignore[return-value]
+
     @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.BETA)
     def _patch_llm(
         self,
@@ -1159,7 +1269,7 @@ class IntegrationsClient:
             envelope_kwargs | config_kwargs,
         )
         _normalize_llm_auth_fields(config_kwargs, provider)
-        body = _validate_llm_input(
+        body = _validate_integration_input(
             _build_llm_update_request, provider, config_kwargs, envelope_kwargs
         )
 
@@ -1898,10 +2008,8 @@ class IntegrationsClient:
         Args:
             integration: Integration ID or name. If a name is provided, it is
                 resolved using the ``AGENT`` type (and *space* if given).
-            space: Optional space ID or name. Integration names are unique per
-                ``(account, type)``, so this is only a visibility filter, not
-                required to resolve a name.
-            name: New integration name. Must be unique within the account per type.
+            space: Optional space ID or name used to filter a name lookup.
+            name: New name, unique among active agent and evaluator integrations.
             description: New description. Pass ``None`` to clear.
             endpoint: New HTTPS endpoint URL.
             input_schema: New JSON Schema for the request payload shape.
@@ -1968,6 +2076,89 @@ class IntegrationsClient:
         )
         return unwrap_oneof(result)  # type: ignore[return-value]
 
+    @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.BETA)
+    def update_evaluator(
+        self,
+        *,
+        integration: str,
+        space: str | None = None,
+        name: str | UNSET = _UNSET,
+        description: str | None | UNSET = _UNSET,
+        endpoint: str | UNSET = _UNSET,
+        input_schema: dict[str, Any] | UNSET = _UNSET,
+        headers: dict[str, str] | None | UNSET = _UNSET,
+        scopings: builtins.list[IntegrationScopingRequest] | UNSET = _UNSET,
+    ) -> EvaluatorIntegration:
+        """Update the supplied fields of an evaluator integration.
+
+        Args:
+            integration: Evaluator integration ID or name.
+            space: Optional space ID or name used to filter a name lookup.
+            name: New name, unique among active agent and evaluator integrations.
+            description: New description. Pass ``None`` to clear it.
+            endpoint: New public HTTPS URL for evaluation requests.
+            input_schema: Replacement Draft-07 object schema for the request body.
+            headers: Replacement header map. Omitting it preserves the stored
+                headers. Pass ``None`` or ``{}`` to clear them.
+            scopings: Replacement visibility rules. Pass an empty list for
+                account-wide access.
+
+        Returns:
+            The updated evaluator integration.
+
+        Raises:
+            IntegrationValidationError: If no field is provided or a field is invalid.
+            NotFoundError: If the integration name cannot be resolved.
+            ApiException: If the REST API returns an error response.
+        """
+        fields: dict[str, Any] = {
+            key: value
+            for key, value in (
+                ("name", name),
+                ("description", description),
+                ("scopings", scopings),
+            )
+            if is_provided(value)
+        }
+        config: dict[str, Any] = {
+            key: value
+            for key, value in (
+                ("endpoint", endpoint),
+                ("input_schema", input_schema),
+                ("headers", headers),
+            )
+            if is_provided(value)
+        }
+        for field, value in (fields | config).items():
+            if value is None and field not in {"description", "headers"}:
+                raise IntegrationValidationError(f"{field} cannot be null.")
+        if config:
+            fields["config"] = _validate_integration_input(
+                UpdateEvaluatorIntegrationConfigInput, **config
+            )
+        if not fields:
+            raise IntegrationValidationError(
+                "At least one field must be provided to update the integration."
+            )
+        request = _validate_integration_input(
+            UpdateEvaluatorIntegrationRequest,
+            type=IntegrationType.EVALUATOR.value,
+            **fields,
+        )
+        integration_id = _find_integration_id(
+            api=self._api,
+            integration=integration,
+            integration_type=IntegrationType.EVALUATOR,
+            space=space,
+        )
+        result = self._api.update_integration(
+            integration_id=integration_id,
+            update_integration_request=UpdateIntegrationRequest(
+                actual_instance=request
+            ),
+        )
+        return unwrap_oneof(result)  # type: ignore[return-value]
+
     @prerelease_endpoint(key="integrations.delete", stage=ReleaseStage.BETA)
     def delete(
         self,
@@ -1984,9 +2175,7 @@ class IntegrationsClient:
             integration: Integration ID or name. If a name is provided,
                 *integration_type* is used to resolve it (and *space* if given).
             integration_type: The integration type used to resolve
-                *integration* by name. Names are only unique per
-                ``(account, type)``, so this is required when *integration* is
-                a name; it is ignored when *integration* is an ID.
+                *integration* by name. Required for names and optional for IDs.
             space: Optional space ID or name. This is only a visibility
                 filter, not required to resolve a name.
 

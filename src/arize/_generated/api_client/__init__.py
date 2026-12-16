@@ -350,6 +350,7 @@ __all__ = [
     "IntegrationBadRequestProblem",
     "IntegrationNotificationConfig",
     "IntegrationNotificationConfigInput",
+    "IntegrationPagination",
     "IntegrationScoping",
     "IntegrationScopingRequest",
     "IntegrationType",
@@ -1000,6 +1001,7 @@ from arize._generated.api_client.models.integration import Integration as Integr
 from arize._generated.api_client.models.integration_bad_request_problem import IntegrationBadRequestProblem as IntegrationBadRequestProblem
 from arize._generated.api_client.models.integration_notification_config import IntegrationNotificationConfig as IntegrationNotificationConfig
 from arize._generated.api_client.models.integration_notification_config_input import IntegrationNotificationConfigInput as IntegrationNotificationConfigInput
+from arize._generated.api_client.models.integration_pagination import IntegrationPagination as IntegrationPagination
 from arize._generated.api_client.models.integration_scoping import IntegrationScoping as IntegrationScoping
 from arize._generated.api_client.models.integration_scoping_request import IntegrationScopingRequest as IntegrationScopingRequest
 from arize._generated.api_client.models.integration_type import IntegrationType as IntegrationType

@@ -1,1 +1,1 @@
-"""Integration management for the Arize platform (LLM + agent integrations)."""
+"""Integration management for the Arize platform (LLM, agent, and evaluator integrations)."""

@@ -18,6 +18,8 @@ Create a role
 
 Create a new custom role for the authenticated user's account.
 
+The account's plan must include custom roles.
+
 **Payload Requirements**
 - `name` is required and must be unique within the account.
 - `permissions` is required and must contain at least one valid permission
@@ -113,7 +115,7 @@ Name | Type | Description  | Notes
 **201** | A role object. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
-**403** | Insufficient permissions to access this resource |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
 **404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |
@@ -391,6 +393,7 @@ Update a role
 
 Update a custom role by its ID. At least one field must be provided.
 Predefined roles cannot be updated.
+Updating a custom role requires a plan that includes custom roles.
 
 **Payload Requirements**
 - At least one of `name`, `description`, or `permissions` must be provided.
@@ -485,7 +488,7 @@ Name | Type | Description  | Notes
 **200** | A role object. |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
-**403** | Insufficient permissions to access this resource |  -  |
+**403** | Insufficient permissions, the account&#39;s plan doesn&#39;t include this capability, or the account has reached its plan&#39;s limit |  -  |
 **404** | Not found |  -  |
 **409** | Resource conflict |  -  |
 **422** | Unprocessable entity |  -  |

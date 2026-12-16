@@ -40,6 +40,7 @@ class TestCustomAuth(unittest.TestCase):
                 token_url = '',
                 client_id = '',
                 has_client_secret = True,
+                has_token_headers = True,
                 scopes = '',
                 audience = ''
             )
@@ -50,6 +51,7 @@ class TestCustomAuth(unittest.TestCase):
                 token_url = '',
                 client_id = '',
                 has_client_secret = True,
+                has_token_headers = True,
                 scopes = '',
                 audience = '',
         )

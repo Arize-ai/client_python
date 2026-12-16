@@ -799,11 +799,10 @@ def _find_integration_id(
 ) -> str:
     """Resolve an integration ID or name to an integration ID.
 
-    Integrations are polymorphic (LLM and agent) and owned at the account level:
-    a name is unique per ``(account, type)``, so ``integration_type`` alone is
-    sufficient to resolve a name to an ID — but it is required, since the same
-    name may exist for each type. IDs resolve without a type. ``space`` is an
-    optional visibility filter, not required for disambiguation.
+    Integrations are owned at the account level. LLM integrations have a separate
+    name namespace from agent and evaluator integrations. Name lookups require
+    ``integration_type`` to select the correct list. IDs resolve without a type.
+    ``space`` is an optional visibility filter.
 
     Args:
         api: IntegrationsApi instance.

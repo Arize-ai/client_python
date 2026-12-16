@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class UpdateAgentIntegrationRequest(BaseModel):
     """
-    Partial update body for `type=AGENT`. `type` is immutable; if present it must equal `AGENT` (422 otherwise). 
+    Partial update body for `type=AGENT`. The required `type` is immutable. A request with this type returns `404` for an `EVALUATOR` integration and `422` for an `LLM` integration. 
     """ # noqa: E501
     type: StrictStr = Field(description="Discriminator. Immutable; must match the integration's type.")
     name: Optional[StrictStr] = Field(default=None, description="New integration name. Must be unique among active AGENT and EVALUATOR integrations in the account.")

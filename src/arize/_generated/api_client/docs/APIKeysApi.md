@@ -34,6 +34,9 @@ Create a new API key for the authenticated user.
 - **Service keys:** The account's plan must include service keys. Creating one without
   organization or space assignments requires the Account Admin role. For explicit assignments,
   the caller needs `SERVICE_KEY_CREATE` in every target space.
+  Assigning a custom role also requires a plan that includes custom roles.
+  A plan-upgrade `403` names the missing entitlement in `entitlement`: `SERVICE_KEYS` or
+  `CUSTOM_ROLES`.
 
 When developer access is disabled for an account, users cannot create user keys or service
 keys. Existing service keys remain active with their assigned roles.
@@ -196,7 +199,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.APIKeysApi(api_client)
     key_type = arize._generated.api_client.ApiKeyType() # ApiKeyType | Filter by API key type. - USER - Key associated with a specific user. - SERVICE - Key associated with a bot user for service authentication.  (optional)
-    status = arize._generated.api_client.ApiKeyStatus() # ApiKeyStatus | Filter by API key status. - ACTIVE - Only return keys that are valid for use. - REVOKED - Only return keys that have been revoked.  When not specified, defaults to `ACTIVE`.  (optional)
+    status = arize._generated.api_client.ApiKeyStatus() # ApiKeyStatus | Filter by API key status. - ACTIVE - Only return keys that are valid for use. - EXPIRED - Only return keys whose `expires_at` has passed and that were not revoked. - REVOKED - Only return keys that have been revoked.  When not specified, defaults to `ACTIVE`.  (optional)
     space_id = 'U3BhY2U6MTIzNDU=' # str | Filter search results to a particular space ID (optional)
     user_id = 'VXNlcjoxMjM0NQ==' # str | Filter results by user (base64 global user ID). When provided, only records associated with this user are returned. Access requirements vary by endpoint — some endpoints restrict this filter to account admins.  (optional)
     limit = 50 # int | Maximum items to return. Defaults to 50 if omitted; maximum is 100. (optional) (default to 50)
@@ -219,7 +222,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **key_type** | [**ApiKeyType**](.md)| Filter by API key type. - USER - Key associated with a specific user. - SERVICE - Key associated with a bot user for service authentication.  | [optional] 
- **status** | [**ApiKeyStatus**](.md)| Filter by API key status. - ACTIVE - Only return keys that are valid for use. - REVOKED - Only return keys that have been revoked.  When not specified, defaults to &#x60;ACTIVE&#x60;.  | [optional] 
+ **status** | [**ApiKeyStatus**](.md)| Filter by API key status. - ACTIVE - Only return keys that are valid for use. - EXPIRED - Only return keys whose &#x60;expires_at&#x60; has passed and that were not revoked. - REVOKED - Only return keys that have been revoked.  When not specified, defaults to &#x60;ACTIVE&#x60;.  | [optional] 
  **space_id** | **str**| Filter search results to a particular space ID | [optional] 
  **user_id** | **str**| Filter results by user (base64 global user ID). When provided, only records associated with this user are returned. Access requirements vary by endpoint — some endpoints restrict this filter to account admins.  | [optional] 
  **limit** | **int**| Maximum items to return. Defaults to 50 if omitted; maximum is 100. | [optional] [default to 50]
@@ -285,7 +288,9 @@ expiry and `expires_at` is omitted, the refreshed key expires at the maximum lif
 now. To bring a key that exceeds the limit into compliance, supply a compliant `expires_at`.
 
 **Grace period:** Supply `grace_period_seconds` in the request body to keep the old key
-valid for that many seconds after the refresh. If not supplied, the old key is revoked immediately.
+valid after the refresh until the earlier of its existing `expires_at` and the end of the
+grace window. The old key reports `ACTIVE` until then and `EXPIRED` after. If
+`grace_period_seconds` is omitted or `0`, the old key is revoked immediately.
 
 <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 

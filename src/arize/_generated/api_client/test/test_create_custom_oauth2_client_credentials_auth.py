@@ -39,6 +39,9 @@ class TestCreateCustomOauth2ClientCredentialsAuth(unittest.TestCase):
                 token_url = '              Q0',
                 client_id = '              Q0',
                 client_secret = '              Q0',
+                headers = {
+                    'key' : ''
+                    },
                 scopes = '              Q0',
                 audience = '              Q0'
             )

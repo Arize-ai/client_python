@@ -28,8 +28,10 @@ from typing import Any
 
 import pytest
 
+from arize._generated.api_client.exceptions import ApiException
 from arize.integrations.types import (
     CreateAgentRequestPresetInput,
+    EvaluatorIntegration,
     IntegrationType,
 )
 from arize.utils.resolve import is_resource_id
@@ -285,8 +287,51 @@ class TestLlmIntegrationCRUD:
             )
 
 
+class TestEvaluatorIntegrationCRUD:
+    def test_create_list_get_update_delete(self, integrations_client) -> None:
+        name = _unique("sdk-test-evaluator")
+        try:
+            created = integrations_client.create_evaluator(
+                name=name,
+                endpoint="https://example.com/evaluate",
+                input_schema={"type": "object"},
+                headers={"X-Test": "integration-test"},
+            )
+        except ApiException as exc:
+            if exc.status == 403 and (
+                "Remote evaluation tasks are not available for your account"
+                in (exc.body or "")
+            ):
+                pytest.skip(
+                    "Remote evaluators are disabled on the test account"
+                )
+            raise
+
+        try:
+            assert isinstance(created, EvaluatorIntegration)
+            assert created.config.has_headers is True
+            assert "headers" not in created.config.model_dump()
+            evaluator_type = IntegrationType.EVALUATOR
+            page = integrations_client.list(
+                integration_type=evaluator_type, name=name
+            )
+            assert [item.id for item in page.integrations] == [created.id]
+            default_page = integrations_client.list(name=name)
+            assert not default_page.integrations
+            fetched = integrations_client.get(
+                integration=name, integration_type=evaluator_type
+            )
+            assert fetched.id == created.id
+            updated = integrations_client.update_evaluator(
+                integration=name, headers=None
+            )
+            assert updated.config.has_headers is False
+        finally:
+            integrations_client.delete(integration=created.id)
+
+
 class TestPolymorphicList:
-    """The untyped list merges every integration type."""
+    """The default list merges LLM and agent integrations."""
 
     def test_untyped_list_returns_all_types(self, integrations_client) -> None:
         """list() without a type returns LLM and agent integrations together."""

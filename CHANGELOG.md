@@ -1,5 +1,25 @@
 # Changelog
 
+## [8.71.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.70.0...arize-python-sdk/v8.71.0) (2026-12-16)
+
+
+### 🎁 New Features
+
+* **integrations:** add `client.integrations.test` to test a saved LLM integration by name or ID. Provider failures are returned in `result.success` and `result.error_message`, including HTTP 200 failures. ([#98829](https://github.com/Arize-ai/arize/pull/98829)) ([acd476c](https://github.com/Arize-ai/arize/commit/acd476c7c530fc6ec93235a3d3dd33052398f5ee))
+* **integrations:** add `create_evaluator` and `update_evaluator` for remote evaluators. Use `IntegrationType.EVALUATOR` to list them; these SDK methods remain beta. ([#98839](https://github.com/Arize-ai/arize/pull/98839)) ([158ae59](https://github.com/Arize-ai/arize/commit/158ae5913aecc9aaa5fe00beb982dede1d1f9cfc))
+* **integrations:** support custom OAuth token-request headers and expose `has_token_headers` on read. Omitting headers when replacing the OAuth auth block clears the saved headers. ([#98395](https://github.com/Arize-ai/arize/pull/98395)) ([b76e2a9](https://github.com/Arize-ai/arize/commit/b76e2a9e42c64ee3684a04f767c4559d6b3b7fca))
+* **api keys:** add `EXPIRED` status and filtering. With the updated API, the default `ACTIVE` filter excludes expired keys; revoked keys remain `REVOKED`. ([#98851](https://github.com/Arize-ai/arize/pull/98851)) ([0b90179](https://github.com/Arize-ai/arize/commit/0b901790b3083505127d982a2c73caa0ba6a8a8c))
+
+### 🐛 Bug Fixes
+
+* **protobuf:** allow protobuf 7 with the dependency range `protobuf>=4.21.0,<8`. ([#99541](https://github.com/Arize-ai/arize/pull/99541)) ([8eab4ad](https://github.com/Arize-ai/arize/commit/8eab4adfe2749200f92468fa1274ec210cb1ae82))
+* **integrations:** update generated pagination models to match the API's null `next_cursor` on the last page. ([#98835](https://github.com/Arize-ai/arize/pull/98835)) ([a82854a](https://github.com/Arize-ai/arize/commit/a82854ada0982855c9d880b3e50e971ca25aec2a))
+
+### Documentation
+
+* **integrations:** update the generated reference for stable REST Integrations. Python convenience methods still carry beta markers. ([#98841](https://github.com/Arize-ai/arize/pull/98841)) ([3c0ee5c](https://github.com/Arize-ai/arize/commit/3c0ee5c8aadef066558da2d2ccb04162e281e6be))
+* **roles:** document custom-role plan requirements for role, role-binding, space-user and service-key writes, and align generated 403 response models. ([#98567](https://github.com/Arize-ai/arize/pull/98567)) ([048ee10](https://github.com/Arize-ai/arize/commit/048ee10edc25d61b613e127766dc82f188d14eff))
+
 ## [8.70.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.69.0...arize-python-sdk/v8.70.0) (2026-12-10)
 
 

@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **token_url** | **str** | Token endpoint Arize exchanges the client credentials at. | 
 **client_id** | **str** | OAuth client ID. Not a secret, so it is returned on read. | 
 **has_client_secret** | **bool** | Whether a client secret is configured (the secret itself is never returned). | 
+**has_token_headers** | **bool** | Whether custom headers are configured for OAuth token requests. | 
 **scopes** | **str** | Space-separated scopes requested at the token endpoint. Null when not set. | 
 **audience** | **str** | Audience requested at the token endpoint. Null when not set. | 
 

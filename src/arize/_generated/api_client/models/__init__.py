@@ -310,6 +310,7 @@ from arize._generated.api_client.models.integration import Integration
 from arize._generated.api_client.models.integration_bad_request_problem import IntegrationBadRequestProblem
 from arize._generated.api_client.models.integration_notification_config import IntegrationNotificationConfig
 from arize._generated.api_client.models.integration_notification_config_input import IntegrationNotificationConfigInput
+from arize._generated.api_client.models.integration_pagination import IntegrationPagination
 from arize._generated.api_client.models.integration_scoping import IntegrationScoping
 from arize._generated.api_client.models.integration_scoping_request import IntegrationScopingRequest
 from arize._generated.api_client.models.integration_type import IntegrationType

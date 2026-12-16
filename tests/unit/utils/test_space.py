@@ -7,6 +7,9 @@ from unittest.mock import MagicMock
 import pytest
 
 from arize._generated.api_client.exceptions import ApiException
+from arize._generated.api_client.models.llm_integration_provider import (
+    LlmIntegrationProvider,
+)
 from arize._generated.api_client.models.task_type import TaskType
 from arize.exceptions.spaces import AmbiguousNameError
 from arize.utils.resolve import (
@@ -924,23 +927,32 @@ class TestFindIntegrationId:
         ]
         assert providers == [None, "TYPE_SAFE_AI", "PERPLEXITY"]
 
-    def test_llm_resolves_azure_by_name(self) -> None:
+    @pytest.mark.parametrize(
+        "provider",
+        [
+            LlmIntegrationProvider.AZURE_OPEN_AI.value,
+            LlmIntegrationProvider.TYPE_SAFE_AI.value,
+            LlmIntegrationProvider.PERPLEXITY.value,
+            LlmIntegrationProvider.CLOUDFLARE.value,
+        ],
+    )
+    def test_llm_resolves_opt_in_provider(self, provider: str) -> None:
         empty = _make_paginated([])
         empty.integrations = []
         found = _make_paginated([])
-        found.integrations = [_wrapped_item("my-azure", "azure-id")]
+        found.integrations = [_wrapped_item("my-integration", "int-id")]
         mock_api = MagicMock()
         mock_api.list_integrations.side_effect = (
             lambda **query: found
-            if query.get("provider") == "AZURE_OPEN_AI"
-            and query.get("name") == "my-azure"
+            if query.get("provider") == provider
+            and query.get("name") == "my-integration"
             and query.get("space_id") == B64_ID
             else empty
         )
 
         assert (
-            _find_integration_id(mock_api, "my-azure", "LLM", B64_ID)
-            == "azure-id"
+            _find_integration_id(mock_api, "my-integration", "LLM", B64_ID)
+            == "int-id"
         )
 
     @pytest.mark.parametrize("status", [400, 422])

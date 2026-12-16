@@ -66,7 +66,7 @@ class SpacesApi:
     ) -> SpaceMembership:
         """Add a user to a space
 
-        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role. Assigning a `CUSTOM` role also requires a plan that includes custom roles.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param space_id: The unique space identifier (base64) (required)
         :type space_id: str
@@ -107,7 +107,7 @@ class SpacesApi:
             '200': "SpaceMembership",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '422': "Problem",
             '429': "Problem",
@@ -143,7 +143,7 @@ class SpacesApi:
     ) -> ApiResponse[SpaceMembership]:
         """Add a user to a space
 
-        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role. Assigning a `CUSTOM` role also requires a plan that includes custom roles.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param space_id: The unique space identifier (base64) (required)
         :type space_id: str
@@ -184,7 +184,7 @@ class SpacesApi:
             '200': "SpaceMembership",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '422': "Problem",
             '429': "Problem",
@@ -220,7 +220,7 @@ class SpacesApi:
     ) -> RESTResponseType:
         """Add a user to a space
 
-        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Add a single existing account user to a space with a specified role.  **Payload Requirements** - `user_id` is required and must be a valid user identifier (base64). - `role` is required and must be a role assignment object with a `type` discriminator:   - `{ \"type\": \"PREDEFINED\", \"name\": \"ADMIN\" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.   - `{ \"type\": \"CUSTOM\", \"id\": \"<role_id>\" }` — a custom RBAC role, using its unique identifier. - If the user is already a member, their role is updated to the specified value (upsert). - The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).  **Role constraints** - Users with an `annotator` account role can only be assigned the `annotator` predefined space role. - Users with a non-annotator account role cannot be assigned the `annotator` predefined space role.  **Authorization** Requires space admin role when using a `PREDEFINED` role, or `ROLE_BINDING_CREATE` permission (RBAC) when using a `CUSTOM` role. Assigning a `CUSTOM` role also requires a plan that includes custom roles.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
         :param space_id: The unique space identifier (base64) (required)
         :type space_id: str
@@ -261,7 +261,7 @@ class SpacesApi:
             '200': "SpaceMembership",
             '400': "Problem",
             '401': "Problem",
-            '403': "Problem",
+            '403': "ForbiddenProblem",
             '404': "Problem",
             '422': "Problem",
             '429': "Problem",

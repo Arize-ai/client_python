@@ -39,6 +39,7 @@ class TestCustomOauth2ClientCredentialsAuth(unittest.TestCase):
                 token_url = '',
                 client_id = '',
                 has_client_secret = True,
+                has_token_headers = True,
                 scopes = '',
                 audience = ''
             )
@@ -48,6 +49,7 @@ class TestCustomOauth2ClientCredentialsAuth(unittest.TestCase):
                 token_url = '',
                 client_id = '',
                 has_client_secret = True,
+                has_token_headers = True,
                 scopes = '',
                 audience = '',
         )

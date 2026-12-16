@@ -20,13 +20,14 @@ from typing_extensions import Self
 
 class ApiKeyStatus(str, Enum):
     """
-    Current status of the API key. - ACTIVE - The key is valid for use. - REVOKED - The key has been revoked and is no longer valid. 
+    Current status of the API key. - ACTIVE - The key is valid for use. - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked. - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`   even if its `expires_at` has also passed. 
     """
 
     """
     allowed enum values
     """
     ACTIVE = 'ACTIVE'
+    EXPIRED = 'EXPIRED'
     REVOKED = 'REVOKED'
 
     @classmethod
