@@ -178,9 +178,9 @@ class SpacesClient:
         self,
         *,
         space: str,
-        name: str | None | UNSET = _UNSET,
+        name: str | UNSET = _UNSET,
         description: str | None | UNSET = _UNSET,
-        is_private: bool | None = None,
+        is_private: bool | UNSET = _UNSET,
         default_llm_integration: DefaultLLMIntegration | None | UNSET = _UNSET,
         ml_models_enabled: bool | UNSET = _UNSET,
         gradient_start_color: str | UNSET = _UNSET,
@@ -194,13 +194,12 @@ class SpacesClient:
 
         Args:
             space: Space ID or name to update.
-            name: Updated name for the space.
+            name: Updated name for the space. Omit it to preserve the name.
             description: Updated description for the space. Pass ``None`` to
                 clear the existing description.
             is_private: Updated visibility for the space. Set to ``True`` to
                 make the space private (visible only to members and admins), or
-                ``False`` to make it public. When ``None``, the existing
-                visibility is preserved.
+                ``False`` to make it public. Omit it to preserve visibility.
             default_llm_integration: Default LLM integration and model. Pass
                 ``None`` to clear it; omit it to preserve the current value.
             ml_models_enabled: Whether ML models are enabled. Omit it to
@@ -216,16 +215,21 @@ class SpacesClient:
             The updated space object.
 
         Raises:
-            ValueError: If no field to update is provided.
+            ValueError: If no field to update is provided, or ``name`` or
+                ``is_private`` is explicitly set to ``None``.
             ApiException: If the API request fails
                 (for example, space not found or insufficient permissions).
         """
         kwargs: dict[str, Any] = {}
-        if is_provided(name) and name is not None:
+        if name is None:
+            raise ValueError("name cannot be None")
+        if is_private is None:
+            raise ValueError("is_private cannot be None")
+        if is_provided(name):
             kwargs["name"] = name
         if is_provided(description):
             kwargs["description"] = description
-        if is_private is not None:
+        if is_provided(is_private):
             kwargs["is_private"] = is_private
         if is_provided(default_llm_integration):
             kwargs["default_llm_integration"] = default_llm_integration
@@ -241,7 +245,7 @@ class SpacesClient:
         if not kwargs:
             raise ValueError("At least one field to update must be provided")
 
-        if is_private:
+        if is_private is True:
             logger.warning(
                 "spaces.update: private spaces restrict visibility to space "
                 "members and admins. Ensure members are added before the "
@@ -368,8 +372,7 @@ class SpacesClient:
     def remove_user(self, *, space: str, user_id: str) -> None:
         """Remove a user from a space.
 
-        Removes both the legacy space-membership row and any RBAC role bindings
-        for the user on this space.
+        Removes the user's direct role assignments in the space.
 
         Requires space admin role (legacy auth) or ``ROLE_BINDING_DELETE``
         permission (RBAC).

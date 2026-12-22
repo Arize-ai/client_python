@@ -86,46 +86,44 @@ class SpansClient:
         self._projects_api = gen.ProjectsApi(generated_client)
         self._spaces_api = gen.SpacesApi(generated_client)
 
-    @prerelease_endpoint(key="spans.delete", stage=ReleaseStage.BETA)
-    def delete(
+    @prerelease_endpoint(key="spans.delete_by_ids", stage=ReleaseStage.BETA)
+    def delete_by_ids(
         self,
         *,
         project: str,
         span_ids: builtins.list[str],
         space: str | None = None,
-        start_time: datetime | None = None,
-        end_time: datetime | None = None,
     ) -> DeleteSpansResponse:
         """Permanently delete spans by their IDs.
 
-        This operation is irreversible. Only spans within the supported
-        lookback window (2 years) are considered; older spans are not affected.
+        This operation is irreversible. Spans older than 30 days are not
+        deleted during the call. The server queues them and a daily background
+        run deletes them, so retrying queued IDs does not speed up their
+        deletion.
 
         Args:
             project: Project name or identifier (base64) containing the spans.
                 If the value is a name, ``space`` must also be provided.
-            span_ids: List of span IDs to delete.
+            span_ids: List of span IDs from the last two years to delete
+                (maximum 5000).
             space: Optional space name or ID used to disambiguate the project
                 lookup. Required when ``project`` is a name.
-            start_time: Scope the delete to spans starting at or after this
-                timestamp (inclusive). When omitted, the server searches the
-                full 2-year lookback window.
-            end_time: Scope the delete to spans starting before this timestamp
-                (exclusive). When omitted, the server searches up to the
-                current time.
 
         Returns:
             A ``DeleteSpansResponse`` with ``completed`` (``True`` if no retry
-            is needed), ``deleted_span_ids`` (IDs confirmed deleted), and
-            ``not_deleted_span_ids`` (IDs without a confirmed deletion).
-            When ``completed`` is ``False``, retry with narrower time ranges
-            if you know when the spans started, or with fewer IDs per request.
-            Cover all original IDs and the original time range across retries.
+            is needed), ``deleted_span_ids`` (IDs deleted),
+            ``queued_for_deletion_span_ids`` (IDs queued for the daily
+            background run, always present) and ``not_deleted_span_ids`` (IDs
+            not found, or not processed yet when ``completed`` is ``False``).
+            When ``completed`` is ``True``, each requested ID is in exactly
+            one of the three lists. When ``completed`` is ``False``, retry, or
+            try fewer IDs per request, covering all original IDs across
+            retries.
 
         Raises:
             ValueError: If ``span_ids`` is empty.
             ApiException: If the REST API returns an error response
-                (e.g. 401/403/429).
+                (e.g. 401/403/422/429).
         """
         if not span_ids:
             raise ValueError("span_ids must not be empty")
@@ -140,10 +138,76 @@ class SpansClient:
         from arize._generated import api_client as gen
 
         body = gen.DeleteSpansRequest(
-            project_id=project_id,
-            span_ids=span_ids,
-            start_time=start_time,
-            end_time=end_time,
+            gen.DeleteSpansByIdsRequest(
+                delete_by="SPAN_IDS",
+                project_id=project_id,
+                span_ids=span_ids,
+            )
+        )
+        return self._api.delete_spans(delete_spans_request=body)
+
+    @prerelease_endpoint(
+        key="spans.delete_by_time_range", stage=ReleaseStage.BETA
+    )
+    def delete_by_time_range(
+        self,
+        *,
+        project: str,
+        start_time: datetime,
+        end_time: datetime,
+        space: str | None = None,
+    ) -> DeleteSpansResponse:
+        """Permanently delete every span in whole UTC days.
+
+        This operation is irreversible. Every span Arize received for the
+        project from ``start_time`` up to ``end_time`` is deleted. Days are
+        counted by when Arize received each span, not when it started, and
+        spans received after the delete are kept. The range cannot include
+        the last 7 days, and the caller needs permission to delete the
+        project.
+
+        Args:
+            project: Project name or identifier (base64) containing the spans.
+                If the value is a name, ``space`` must also be provided.
+            start_time: First UTC day to delete (inclusive), as a
+                timezone-aware datetime at exactly 00:00 UTC.
+            end_time: The UTC day after the last day to delete (exclusive), as
+                a timezone-aware datetime at exactly 00:00 UTC, after
+                ``start_time``.
+            space: Optional space name or ID used to disambiguate the project
+                lookup. Required when ``project`` is a name.
+
+        Returns:
+            A ``DeleteSpansResponse`` with ``completed`` set to ``True``,
+            empty ``deleted_span_ids`` and ``not_deleted_span_ids``,
+            ``queued_for_deletion_span_ids`` set to ``None``, and
+            ``deleted_intervals`` holding one entry for the deleted range.
+
+        Raises:
+            ValueError: If ``start_time`` or ``end_time`` is not
+                timezone-aware or not exactly 00:00 UTC, or ``start_time`` is
+                not before ``end_time``.
+            ApiException: If the REST API returns an error response
+                (e.g. 401/403/422/429).
+        """
+        _validate_delete_days(start_time, end_time)
+
+        project_id = _find_project_id(
+            api=self._projects_api,
+            spaces_api=self._spaces_api,
+            project=project,
+            space=space,
+        )
+
+        from arize._generated import api_client as gen
+
+        body = gen.DeleteSpansRequest(
+            gen.DeleteSpansByTimeRangeRequest(
+                delete_by="TIME_RANGE",
+                project_id=project_id,
+                start_time=start_time,
+                end_time=end_time,
+            )
         )
         return self._api.delete_spans(delete_spans_request=body)
 
@@ -1377,6 +1441,17 @@ class SpansClient:
                 stream_chunk_size=stream_chunk_size,
                 sample_rate=sample_rate,
             )
+
+
+def _validate_delete_days(start_time: datetime, end_time: datetime) -> None:
+    for name, value in (("start_time", start_time), ("end_time", end_time)):
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(f"{name} must be timezone-aware")
+        utc = value.astimezone(timezone.utc)
+        if utc != utc.replace(hour=0, minute=0, second=0, microsecond=0):
+            raise ValueError(f"{name} must be exactly 00:00 UTC")
+    if start_time >= end_time:
+        raise ValueError("start_time must be before end_time")
 
 
 def _build_patch_document(row: pd.Series) -> dict[str, object]:

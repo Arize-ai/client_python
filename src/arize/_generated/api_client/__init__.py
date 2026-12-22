@@ -290,9 +290,12 @@ __all__ = [
     "DeleteExperimentRunsProblem",
     "DeleteExperimentRunsRequest",
     "DeleteExperimentRunsResponse",
+    "DeleteSpansByIdsRequest",
+    "DeleteSpansByTimeRangeRequest",
     "DeleteSpansProblem",
     "DeleteSpansRequest",
     "DeleteSpansResponse",
+    "DeletedSpanInterval",
     "Dimension",
     "DimensionCategory",
     "DowntimeConfig",
@@ -941,9 +944,12 @@ from arize._generated.api_client.models.delete_evaluator_versions_response impor
 from arize._generated.api_client.models.delete_experiment_runs_problem import DeleteExperimentRunsProblem as DeleteExperimentRunsProblem
 from arize._generated.api_client.models.delete_experiment_runs_request import DeleteExperimentRunsRequest as DeleteExperimentRunsRequest
 from arize._generated.api_client.models.delete_experiment_runs_response import DeleteExperimentRunsResponse as DeleteExperimentRunsResponse
+from arize._generated.api_client.models.delete_spans_by_ids_request import DeleteSpansByIdsRequest as DeleteSpansByIdsRequest
+from arize._generated.api_client.models.delete_spans_by_time_range_request import DeleteSpansByTimeRangeRequest as DeleteSpansByTimeRangeRequest
 from arize._generated.api_client.models.delete_spans_problem import DeleteSpansProblem as DeleteSpansProblem
 from arize._generated.api_client.models.delete_spans_request import DeleteSpansRequest as DeleteSpansRequest
 from arize._generated.api_client.models.delete_spans_response import DeleteSpansResponse as DeleteSpansResponse
+from arize._generated.api_client.models.deleted_span_interval import DeletedSpanInterval as DeletedSpanInterval
 from arize._generated.api_client.models.dimension import Dimension as Dimension
 from arize._generated.api_client.models.dimension_category import DimensionCategory as DimensionCategory
 from arize._generated.api_client.models.downtime_config import DowntimeConfig as DowntimeConfig

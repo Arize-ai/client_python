@@ -27,7 +27,7 @@ Add a single existing account user to a space with a specified role.
   - `{ "type": "PREDEFINED", "name": "ADMIN" }` — one of the predefined roles: `ADMIN`, `MEMBER`, `READ_ONLY`, `ANNOTATOR`.
   - `{ "type": "CUSTOM", "id": "<role_id>" }` — a custom RBAC role, using its unique identifier.
 - If the user is already a member, their role is updated to the specified value (upsert).
-- The user must already be a member of the space's parent organization; auto-enrollment is not performed (400 if not a member).
+- The user must already be a member of the space's parent organization; auto-enrollment is not performed (422 if not a member).
 
 **Role constraints**
 - Users with an `annotator` account role can only be assigned the `annotator` predefined space role.
@@ -600,8 +600,9 @@ Name | Type | Description  | Notes
 
 Remove a user from a space
 
-Remove a user from a space. This removes both the legacy `SpaceMembers` row
-and any RBAC role bindings for the user on this space.
+Remove a user's direct role assignments in this space. Account and organization
+administrators retain their inherited access. They can manage the space even
+when its last directly assigned administrator is removed.
 
 Returns 404 if the user is not a member of the space.
 
@@ -699,6 +700,7 @@ Update a space's settings by its ID. At least one field must be provided.
   `default_agent_runtime` must be provided.
 - Omitted fields keep their current value. `description`, `default_llm_integration`,
   and `default_agent_runtime` can be set to `null` to clear them.
+- Gradient colors must start with `#` followed by 3, 6, or 8 hexadecimal digits.
 - If `name` is provided, it must be unique within the organization.
 - System-managed fields (`id`, `created_at`) cannot be modified.
 

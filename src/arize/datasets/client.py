@@ -153,6 +153,7 @@ class DatasetsClient:
         | str
         | os.PathLike[str]
         | Sequence[str | os.PathLike[str]],
+        version_name: str | None = None,
         force_http: bool = False,
     ) -> Dataset:
         """Create a dataset from JSON examples, a DataFrame, or data files.
@@ -170,6 +171,8 @@ class DatasetsClient:
             - File paths always stream via gRPC + Flight one record batch at a
               time, so the dataset is never fully loaded in memory.
               `force_http=True` raises ValueError for path input.
+            - Naming the initial version via `version_name` always uploads via
+              gRPC + Flight, so `force_http=True` raises `ValueError`.
             - More than 1000 examples always upload via gRPC + Flight. REST
               accepts at most 1000 examples per request, so `force_http=True`
               raises `ValueError` in that case.
@@ -190,9 +193,12 @@ class DatasetsClient:
                   schema; columns missing from some files are filled with nulls.
                 NumPy arrays and scalars are converted to plain Python values
                 before a REST upload.
+            version_name: Optional name for the initial dataset version. When
+                omitted, the server assigns a default timestamp name. Not
+                compatible with `force_http=True`.
             force_http: If True, force REST upload even if the payload exceeds the
-                configured REST payload threshold. Not allowed with more than
-                1000 examples.
+                configured REST payload threshold. Not allowed with file paths,
+                `version_name`, or more than 1000 examples.
 
         Returns:
             The created dataset object as returned by the API.
@@ -200,10 +206,11 @@ class DatasetsClient:
         Raises:
             TypeError: If `examples` is a list mixing dicts and file paths, or
                 is not a list of dicts, a :class:`pandas.DataFrame`, or file paths.
-            ValueError: If `examples` is empty, if `force_http=True` is combined
-                with file paths or more than 1000 examples, if no data files are
-                found, if a file has an unsupported suffix, or if the files'
-                schemas are incompatible.
+            ValueError: If `examples` is empty, if `version_name` is empty or
+                whitespace-only, if `force_http=True` is combined with file
+                paths, `version_name`, or more than 1000 examples, if no data
+                files are found, if a file has an unsupported suffix, or if the
+                files' schemas are incompatible.
             FileNotFoundError: If a given path does not exist.
             BinaryColumnError: If a data file has a bytes column.
             EmptyDatasetError: If the data files hold no rows.
@@ -213,6 +220,14 @@ class DatasetsClient:
             ApiException: If the REST API
                 returns an error response (e.g. 400/401/403/409/429).
         """
+        if version_name is not None:
+            if not version_name.strip():
+                raise ValueError("version_name must be a non-empty string")
+            if force_http:
+                raise ValueError(
+                    "force_http=True cannot be used with version_name; "
+                    "named initial versions upload via gRPC + Flight"
+                )
         if is_path_input(examples):
             if force_http:
                 raise ValueError(
@@ -221,7 +236,10 @@ class DatasetsClient:
                 )
             space_id = _find_space_id(self._spaces_api, space)
             return self._create_dataset_from_files(
-                name=name, space_id=space_id, examples=examples
+                name=name,
+                space_id=space_id,
+                examples=examples,
+                version_name=version_name or "",
             )
         examples = cast(
             "builtins.list[dict[str, object]] | pd.DataFrame", examples
@@ -237,7 +255,7 @@ class DatasetsClient:
                 f"per request; got {row_count}. Drop force_http to upload via "
                 "Flight, or split the upload."
             )
-        if row_count <= REST_MAX_ITEMS_PER_REQUEST:
+        if version_name is None and row_count <= REST_MAX_ITEMS_PER_REQUEST:
             data = (
                 to_json_records(examples)
                 if force_http
@@ -255,19 +273,19 @@ class DatasetsClient:
                 )
                 return self._api.create_dataset(create_dataset_request=body)
 
-        # If we have too many examples, try to convert to a dataframe
-        # and log via gRPC + flight
-        logger.info(
-            f"Uploading {len(examples)} examples via REST may be slow. "
-            "Trying to convert to DataFrame for more efficient upload via "
-            "gRPC + Flight."
-        )
+        if version_name is None:
+            logger.info(
+                f"Uploading {len(examples)} examples via REST may be slow. "
+                "Trying to convert to DataFrame for more efficient upload via "
+                "gRPC + Flight."
+            )
         if not isinstance(examples, pd.DataFrame):
             examples = pd.DataFrame(examples)
         return self._create_dataset_from_dataframe(
             name=name,
             space_id=space_id,
             examples=examples,
+            version_name=version_name or "",
         )
 
     @prerelease_endpoint(key="datasets.get", stage=ReleaseStage.BETA)
@@ -460,13 +478,18 @@ class DatasetsClient:
             dataset_obj.space_id, field="dataset.space_id"
         )
 
+        cache_id = (
+            f"{dataset_id}_{dataset_version_id}"
+            if dataset_version_id
+            else dataset_id
+        )
         dataset_df = None
         # try to load dataset from cache
         if self._sdk_config.enable_caching:
             dataset_df = load_cached_resource(
                 cache_dir=self._sdk_config.cache_dir,
                 resource="dataset",
-                resource_id=dataset_id,
+                resource_id=cache_id,
                 resource_updated_at=dataset_updated_at,
             )
         if dataset_df is not None:
@@ -501,7 +524,7 @@ class DatasetsClient:
             cache_resource(
                 cache_dir=self._sdk_config.cache_dir,
                 resource="dataset",
-                resource_id=dataset_id,
+                resource_id=cache_id,
                 resource_updated_at=dataset_updated_at,
                 resource_data=dataset_df,
             )
@@ -815,6 +838,8 @@ class DatasetsClient:
         name: str,
         space_id: str,
         examples: pd.DataFrame,
+        *,
+        version_name: str = "",
     ) -> Dataset:
         """Internal method to create a dataset using Flight protocol for large example sets."""
         data = prepare_examples_df(examples.copy(), int(time.time() * 1000))
@@ -839,6 +864,7 @@ class DatasetsClient:
         return self._create_dataset_via_flight(
             name=name,
             space_id=space_id,
+            version_name=version_name,
             reader=pa_table.to_reader(
                 max_chunksize=self._sdk_config.pyarrow_max_chunksize
             ),
@@ -849,6 +875,8 @@ class DatasetsClient:
         name: str,
         space_id: str,
         examples: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
+        *,
+        version_name: str = "",
     ) -> Dataset:
         """Stream data files through Flight without loading them into memory.
 
@@ -874,6 +902,7 @@ class DatasetsClient:
         return self._create_dataset_via_flight(
             name=name,
             space_id=space_id,
+            version_name=version_name,
             reader=pa.RecordBatchReader.from_batches(
                 schema,
                 iter_flight_batches(
@@ -887,6 +916,8 @@ class DatasetsClient:
         name: str,
         space_id: str,
         reader: pa.RecordBatchReader,
+        *,
+        version_name: str = "",
     ) -> Dataset:
         response = None
         with ArizeFlightClient(sdk_config=self._sdk_config) as flight_client:
@@ -895,6 +926,7 @@ class DatasetsClient:
                     space_id=space_id,
                     dataset_name=name,
                     reader=reader,
+                    version_name=version_name,
                 )
             except Exception as e:
                 msg = f"Error during create request: {e!s}"

@@ -192,34 +192,23 @@ void (empty response body)
 
 Delete spans
 
-Permanently deletes spans by their span IDs. This operation is irreversible.
+Permanently deletes spans from a project. This cannot be undone.
 
-Accepts between 1 and 5000 span IDs per request. Only spans within the
-searched time window are considered; spans outside that window are not affected.
+Delete spans by ID or by time range. Set `delete_by` to pick one:
+- `SPAN_IDS`: up to 5000 span IDs from the last two years.
+- `TIME_RANGE`: every span Arize received for the project from
+  `start_time` up to, but not including, `end_time`. Both must be
+  midnight UTC, so only full days are deleted, and the range can't
+  include the last 7 days.
 
-The optional `start_time` and `end_time` fields scope the search to a
-specific time window. Each bound is independent: omitting `start_time`
-defaults to two years ago; omitting `end_time` defaults to now. You may
-provide either or both. Providing them when the approximate timestamp of
-the target spans is known significantly reduces the amount of span data
-the server must search.
+Days are counted by when Arize received each span, not when it started.
 
-If the search covers too much span data, the server can return `422`
-before any deletes start. Use a narrower time range and try again.
+Spans older than 30 days are queued and deleted by a daily background
+job; their IDs are returned in `queued_for_deletion_span_ids`.
 
-A `200 OK` response always includes:
-- `completed` — `true` if the operation finished and no retry is needed;
-  `false` if the operation could not fully complete.
-- `deleted_span_ids` — span IDs confirmed deleted in this request.
-- `not_deleted_span_ids` — requested IDs without a confirmed deletion. If
-  `completed` is `false`, some spans may already have been deleted.
-
-The delete operation is idempotent — re-submitting already-deleted IDs is safe.
-If `completed` is `false` or a timeout returns `503` or `502`, some spans
-may already have been deleted. If you know when the spans started, retry
-with narrower time ranges. You can also try fewer span IDs per request. To finish the
-original delete, cover all original IDs and the original time range
-across the smaller requests.
+Deletes are idempotent. If `completed` is `false` or the request times
+out (`502`/`503`), some spans may already be deleted: retry, or send
+fewer span IDs per request.
 
   <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
 
@@ -255,7 +244,7 @@ configuration = arize._generated.api_client.Configuration(
 with arize._generated.api_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = arize._generated.api_client.SpansApi(api_client)
-    delete_spans_request = {"project_id":"UHJvamVjdDox","span_ids":["a1b2c3d4e5f6a7b8","f8e7d6c5b4a39281"]} # DeleteSpansRequest | Body containing span IDs to delete
+    delete_spans_request = {"delete_by":"SPAN_IDS","project_id":"UHJvamVjdDox","span_ids":["a1b2c3d4e5f6a7b8","f8e7d6c5b4a39281"]} # DeleteSpansRequest | Body selecting the spans to delete, by span ID or by time range
 
     try:
         # Delete spans
@@ -273,7 +262,7 @@ with arize._generated.api_client.ApiClient(configuration) as api_client:
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **delete_spans_request** | [**DeleteSpansRequest**](DeleteSpansRequest.md)| Body containing span IDs to delete | 
+ **delete_spans_request** | [**DeleteSpansRequest**](DeleteSpansRequest.md)| Body selecting the spans to delete, by span ID or by time range | 
 
 ### Return type
 
@@ -292,7 +281,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | Spans deleted. The response body always includes: - &#x60;completed&#x60;: whether all requested spans were fully processed. This endpoint is idempotent — retries are safe. - &#x60;deleted_span_ids&#x60;: IDs of spans confirmed deleted. - &#x60;not_deleted_span_ids&#x60;: IDs of spans not deleted — either not found, or not yet processed when &#x60;completed&#x60; is &#x60;false&#x60;.  |  -  |
+**200** | Spans deleted. Every response includes: - &#x60;completed&#x60;: &#x60;true&#x60; when the request was fully processed. If &#x60;false&#x60;, retry; deletes are idempotent. - &#x60;deleted_span_ids&#x60;: spans that were deleted. - &#x60;not_deleted_span_ids&#x60;: spans that weren&#39;t deleted, because they weren&#39;t found or, when &#x60;completed&#x60; is &#x60;false&#x60;, weren&#39;t processed yet.  &#x60;SPAN_IDS&#x60; requests also include: - &#x60;queued_for_deletion_span_ids&#x60;: spans older than 30 days. A daily background run deletes them.  &#x60;TIME_RANGE&#x60; requests also include: - &#x60;deleted_intervals&#x60;: each UTC day deleted, including days with no spans.  |  -  |
 **400** | Invalid request |  -  |
 **401** | Authentication is required |  -  |
 **403** | Insufficient permissions to access this resource |  -  |

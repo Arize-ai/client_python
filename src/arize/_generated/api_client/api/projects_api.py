@@ -374,7 +374,7 @@ class ProjectsApi:
     ) -> Project:
         """Create a project
 
-        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.
 
         :param create_project_request: Body containing project creation parameters (required)
         :type create_project_request: CreateProjectRequest
@@ -448,7 +448,7 @@ class ProjectsApi:
     ) -> ApiResponse[Project]:
         """Create a project
 
-        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.
 
         :param create_project_request: Body containing project creation parameters (required)
         :type create_project_request: CreateProjectRequest
@@ -522,7 +522,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Create a project
 
-        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Create a new project given a name and space ID.  **Payload Requirements** - The project name must be unique within the given space. - New projects start as `APPLICATION` projects.  If a space denies space-level permission to send trace data, projects created here may not accept traces until that access is granted. Harness sessions that rely on automatic project creation can lose spans in those spaces.
 
         :param create_project_request: Body containing project creation parameters (required)
         :type create_project_request: CreateProjectRequest
@@ -670,7 +670,7 @@ class ProjectsApi:
     ) -> None:
         """Delete a project
 
-        Delete a project by its ID. This operation is irreversible.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Delete a project by its ID. This operation is irreversible.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -742,7 +742,7 @@ class ProjectsApi:
     ) -> ApiResponse[None]:
         """Delete a project
 
-        Delete a project by its ID. This operation is irreversible.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Delete a project by its ID. This operation is irreversible.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -814,7 +814,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Delete a project
 
-        Delete a project by its ID. This operation is irreversible.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Delete a project by its ID. This operation is irreversible.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -946,7 +946,7 @@ class ProjectsApi:
     ) -> Project:
         """Get a project
 
-        Get a specific project by its ID.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Get a specific project by its ID.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1018,7 +1018,7 @@ class ProjectsApi:
     ) -> ApiResponse[Project]:
         """Get a project
 
-        Get a specific project by its ID.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Get a specific project by its ID.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1090,7 +1090,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Get a project
 
-        Get a specific project by its ID.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Get a specific project by its ID.
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -1505,7 +1505,7 @@ class ProjectsApi:
     ) -> ListProjectsResponse:
         """List projects
 
-        List projects the user has access to.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List projects the user has access to.
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1597,7 +1597,7 @@ class ProjectsApi:
     ) -> ApiResponse[ListProjectsResponse]:
         """List projects
 
-        List projects the user has access to.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List projects the user has access to.
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -1689,7 +1689,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """List projects
 
-        List projects the user has access to.  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        List projects the user has access to.
 
         :param space_id: Filter search results to a particular space ID
         :type space_id: str
@@ -2173,7 +2173,7 @@ class ProjectsApi:
     ) -> Project:
         """Update a project
 
-        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -2250,7 +2250,7 @@ class ProjectsApi:
     ) -> ApiResponse[Project]:
         """Update a project
 
-        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str
@@ -2327,7 +2327,7 @@ class ProjectsApi:
     ) -> RESTResponseType:
         """Update a project
 
-        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Update a project by its ID (rename).  **Payload Requirements** - `name` must be provided and must be unique within the space. - System-managed fields (`id`, `created_at`, `updated_at`) cannot be modified.  **Valid example** ```json {   \"name\": \"Renamed Project\" } ```  **Invalid example** (empty body) ```json {} ```
 
         :param project_id: The unique project identifier (base64) (required)
         :type project_id: str

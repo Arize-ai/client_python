@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, Mock, create_autospec, patch
 
@@ -201,7 +201,7 @@ class TestSpansClientInit:
 
 @pytest.mark.unit
 class TestSpansClientDelete:
-    """Tests for SpansClient.delete()."""
+    """Tests for SpansClient.delete_by_ids() and delete_by_time_range()."""
 
     @pytest.fixture(autouse=True)
     def _clear_warned(self) -> None:
@@ -212,30 +212,35 @@ class TestSpansClientDelete:
     def test_delete_raises_on_empty_span_ids(
         self, spans_client: SpansClient
     ) -> None:
-        """delete() should raise ValueError when span_ids is empty."""
+        """delete_by_ids() should raise ValueError when span_ids is empty."""
         with pytest.raises(ValueError, match="span_ids must not be empty"):
-            spans_client.delete(project=_PROJECT_ID, span_ids=[])
+            spans_client.delete_by_ids(project=_PROJECT_ID, span_ids=[])
 
     def test_delete_builds_request_and_calls_api(
         self, spans_client: SpansClient, mock_api: Mock
     ) -> None:
-        """delete() should build a DeleteSpansRequest and call spans_delete."""
-        with patch(
-            "arize._generated.api_client.DeleteSpansRequest"
-        ) as mock_request_cls:
+        """delete_by_ids() should build a SPAN_IDS DeleteSpansRequest and call spans_delete."""
+        with (
+            patch(
+                "arize._generated.api_client.DeleteSpansRequest"
+            ) as mock_request_cls,
+            patch(
+                "arize._generated.api_client.DeleteSpansByIdsRequest"
+            ) as mock_ids_cls,
+        ):
             mock_body = Mock()
             mock_request_cls.return_value = mock_body
 
-            spans_client.delete(
+            spans_client.delete_by_ids(
                 project=_PROJECT_ID,
                 span_ids=["span-1", "span-2"],
             )
 
-        mock_request_cls.assert_called_once_with(
+        mock_request_cls.assert_called_once_with(mock_ids_cls.return_value)
+        mock_ids_cls.assert_called_once_with(
+            delete_by="SPAN_IDS",
             project_id=_PROJECT_ID,
             span_ids=["span-1", "span-2"],
-            start_time=None,
-            end_time=None,
         )
         mock_api.delete_spans.assert_called_once_with(
             delete_spans_request=mock_body,
@@ -244,12 +249,12 @@ class TestSpansClientDelete:
     def test_delete_returns_api_response(
         self, spans_client: SpansClient, mock_api: Mock
     ) -> None:
-        """delete() should propagate the return value from spans_delete."""
+        """delete_by_ids() should propagate the return value from spans_delete."""
         expected = Mock()
         mock_api.delete_spans.return_value = expected
 
         with patch("arize._generated.api_client.DeleteSpansRequest"):
-            result = spans_client.delete(
+            result = spans_client.delete_by_ids(
                 project=_PROJECT_ID,
                 span_ids=["span-1"],
             )
@@ -259,7 +264,7 @@ class TestSpansClientDelete:
     def test_delete_returns_response_on_full_success(
         self, spans_client: SpansClient, mock_api: Mock
     ) -> None:
-        """delete() should return a DeleteSpansResponse with completed/deleted/not_deleted lists."""
+        """delete_by_ids() should return a DeleteSpansResponse with completed/deleted/not_deleted lists."""
         from arize._generated.api_client.models.delete_spans_response import (
             DeleteSpansResponse,
         )
@@ -272,17 +277,249 @@ class TestSpansClientDelete:
         mock_api.delete_spans.return_value = expected
 
         with patch("arize._generated.api_client.DeleteSpansRequest"):
-            result = spans_client.delete(
+            result = spans_client.delete_by_ids(
                 project=_PROJECT_ID,
                 span_ids=["span-1"],
             )
 
         assert result is expected
 
+    def test_delete_returns_queued_ids(
+        self, spans_client: SpansClient, mock_api: Mock
+    ) -> None:
+        """delete_by_ids() should expose queued span IDs."""
+        from arize._generated.api_client.models.delete_spans_response import (
+            DeleteSpansResponse,
+        )
+
+        mock_api.delete_spans.return_value = DeleteSpansResponse.from_dict(
+            {
+                "completed": True,
+                "deleted_span_ids": ["span-1"],
+                "queued_for_deletion_span_ids": ["span-2"],
+                "not_deleted_span_ids": ["span-3"],
+            }
+        )
+
+        with patch("arize._generated.api_client.DeleteSpansRequest"):
+            result = spans_client.delete_by_ids(
+                project=_PROJECT_ID,
+                span_ids=["span-1", "span-2", "span-3"],
+            )
+
+        assert result.deleted_span_ids == ["span-1"]
+        assert result.queued_for_deletion_span_ids == ["span-2"]
+        assert result.not_deleted_span_ids == ["span-3"]
+
+    def test_delete_whole_days_omits_span_ids(
+        self, spans_client: SpansClient, mock_api: Mock
+    ) -> None:
+        """delete_by_time_range() should send a TIME_RANGE request."""
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        end = datetime(2026, 1, 3, tzinfo=timezone.utc)
+        with (
+            patch(
+                "arize._generated.api_client.DeleteSpansRequest"
+            ) as mock_request_cls,
+            patch(
+                "arize._generated.api_client.DeleteSpansByTimeRangeRequest"
+            ) as mock_range_cls,
+        ):
+            spans_client.delete_by_time_range(
+                project=_PROJECT_ID, start_time=start, end_time=end
+            )
+
+        mock_request_cls.assert_called_once_with(mock_range_cls.return_value)
+        mock_range_cls.assert_called_once_with(
+            delete_by="TIME_RANGE",
+            project_id=_PROJECT_ID,
+            start_time=start,
+            end_time=end,
+        )
+
+    def test_delete_whole_days_accepts_utc_midnight_in_other_zone(
+        self, spans_client: SpansClient, mock_api: Mock
+    ) -> None:
+        """delete_by_time_range() should accept times that are 00:00 UTC in another zone."""
+        plus_two = timezone(timedelta(hours=2))
+        with patch("arize._generated.api_client.DeleteSpansRequest"):
+            spans_client.delete_by_time_range(
+                project=_PROJECT_ID,
+                start_time=datetime(2026, 1, 1, 2, tzinfo=plus_two),
+                end_time=datetime(2026, 2, 1, 2, tzinfo=plus_two),
+            )
+
+        mock_api.delete_spans.assert_called_once()
+
+    @pytest.mark.parametrize(
+        ("start_time", "end_time", "match"),
+        [
+            (
+                datetime(2026, 1, 1),
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+                "start_time must be timezone-aware",
+            ),
+            (
+                datetime(2026, 1, 1, tzinfo=timezone.utc),
+                datetime(2026, 1, 2),
+                "end_time must be timezone-aware",
+            ),
+            (
+                datetime(2026, 1, 1, 0, 0, 1, tzinfo=timezone.utc),
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+                "start_time must be exactly 00:00 UTC",
+            ),
+            (
+                datetime(2026, 1, 1, tzinfo=timezone.utc),
+                datetime(2026, 1, 2, 0, 0, 0, 1, tzinfo=timezone.utc),
+                "end_time must be exactly 00:00 UTC",
+            ),
+            (
+                datetime(2026, 1, 1, tzinfo=timezone(timedelta(hours=-5))),
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+                "start_time must be exactly 00:00 UTC",
+            ),
+            (
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+                datetime(2026, 1, 2, tzinfo=timezone.utc),
+                "start_time must be before end_time",
+            ),
+        ],
+    )
+    def test_delete_whole_days_rejects_invalid_range(
+        self,
+        spans_client: SpansClient,
+        mock_api: Mock,
+        start_time: datetime,
+        end_time: datetime,
+        match: str,
+    ) -> None:
+        """delete_by_time_range() should validate the range before sending."""
+        with pytest.raises(ValueError, match=match):
+            spans_client.delete_by_time_range(
+                project=_PROJECT_ID, start_time=start_time, end_time=end_time
+            )
+
+        mock_api.delete_spans.assert_not_called()
+
+    def test_delete_whole_days_allows_long_range(
+        self, spans_client: SpansClient, mock_api: Mock
+    ) -> None:
+        """delete_by_time_range() should not cap how many days a range covers."""
+        with patch("arize._generated.api_client.DeleteSpansRequest"):
+            spans_client.delete_by_time_range(
+                project=_PROJECT_ID,
+                start_time=datetime(2025, 1, 1, tzinfo=timezone.utc),
+                end_time=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            )
+
+        mock_api.delete_spans.assert_called_once()
+
+    def test_delete_whole_days_returns_deleted_intervals(
+        self, spans_client: SpansClient, mock_api: Mock
+    ) -> None:
+        """delete_by_time_range() should expose the deleted range as one interval."""
+        from arize._generated.api_client.models.delete_spans_response import (
+            DeleteSpansResponse,
+        )
+
+        mock_api.delete_spans.return_value = DeleteSpansResponse.from_dict(
+            {
+                "completed": True,
+                "deleted_span_ids": [],
+                "not_deleted_span_ids": [],
+                "deleted_intervals": [
+                    {
+                        "start_time": "2026-01-01T00:00:00Z",
+                        "end_time": "2026-01-03T00:00:00Z",
+                    }
+                ],
+            }
+        )
+
+        result = spans_client.delete_by_time_range(
+            project=_PROJECT_ID,
+            start_time=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            end_time=datetime(2026, 1, 3, tzinfo=timezone.utc),
+        )
+
+        assert result.queued_for_deletion_span_ids is None
+        assert result.deleted_intervals is not None
+        assert len(result.deleted_intervals) == 1
+        assert result.deleted_intervals[0].start_time == datetime(
+            2026, 1, 1, tzinfo=timezone.utc
+        )
+        assert result.deleted_intervals[0].end_time == datetime(
+            2026, 1, 3, tzinfo=timezone.utc
+        )
+
+    @pytest.mark.parametrize(
+        ("method", "kwargs", "expected_body"),
+        [
+            (
+                "delete_by_ids",
+                {"span_ids": ["span-1"]},
+                {
+                    "delete_by": "SPAN_IDS",
+                    "project_id": _PROJECT_ID,
+                    "span_ids": ["span-1"],
+                },
+            ),
+            (
+                "delete_by_time_range",
+                {
+                    "start_time": datetime(2026, 1, 1, tzinfo=timezone.utc),
+                    "end_time": datetime(2026, 1, 2, tzinfo=timezone.utc),
+                },
+                {
+                    "delete_by": "TIME_RANGE",
+                    "project_id": _PROJECT_ID,
+                    "start_time": "2026-01-01T00:00:00+00:00",
+                    "end_time": "2026-01-02T00:00:00+00:00",
+                },
+            ),
+        ],
+        ids=["span_ids", "whole_days"],
+    )
+    def test_delete_wire_request(
+        self,
+        mock_sdk_config: Mock,
+        method: str,
+        kwargs: dict[str, Any],
+        expected_body: dict[str, Any],
+    ) -> None:
+        """Deletes should send no Prefer header and omit unset fields."""
+        from arize._generated import api_client as gen
+
+        generated_client = gen.ApiClient(
+            gen.Configuration(host="http://localhost")
+        )
+        client = SpansClient(
+            sdk_config=mock_sdk_config,
+            generated_client=generated_client,
+        )
+        response = Mock(
+            status=200,
+            data=b'{"completed": true, "deleted_span_ids": [],'
+            b' "not_deleted_span_ids": []}',
+            reason="OK",
+        )
+        response.getheader.return_value = "application/json"
+        response.getheaders.return_value = {"content-type": "application/json"}
+
+        with patch.object(
+            generated_client, "call_api", return_value=response
+        ) as mock_call_api:
+            getattr(client, method)(project=_PROJECT_ID, **kwargs)
+
+        _method, _url, headers, body, *_rest = mock_call_api.call_args.args
+        assert "Prefer" not in headers
+        assert body == expected_body
+
     def test_delete_with_project_name_resolves_id(
         self, spans_client: SpansClient, mock_api: Mock
     ) -> None:
-        """delete() should resolve a project name to an ID via ProjectsApi."""
+        """delete_by_ids() should resolve a project name to an ID via ProjectsApi."""
         mock_project = Mock()
         mock_project.id = _PROJECT_ID
         mock_project.name = "my-project"
@@ -293,61 +530,56 @@ class TestSpansClientDelete:
         )
         spans_client._projects_api = mock_projects_api
 
-        with patch(
-            "arize._generated.api_client.DeleteSpansRequest"
-        ) as mock_request_cls:
+        with (
+            patch(
+                "arize._generated.api_client.DeleteSpansRequest"
+            ) as mock_request_cls,
+            patch(
+                "arize._generated.api_client.DeleteSpansByIdsRequest"
+            ) as mock_ids_cls,
+        ):
             mock_request_cls.return_value = Mock()
-            spans_client.delete(
+            spans_client.delete_by_ids(
                 project="my-project",
                 space="U3BhY2U6OTA1MDoxSmtS",
                 span_ids=["span-1"],
             )
 
-        mock_request_cls.assert_called_once_with(
+        mock_request_cls.assert_called_once_with(mock_ids_cls.return_value)
+        mock_ids_cls.assert_called_once_with(
+            delete_by="SPAN_IDS",
             project_id=_PROJECT_ID,
             span_ids=["span-1"],
-            start_time=None,
-            end_time=None,
         )
 
-    def test_delete_passes_time_bounds(
-        self, spans_client: SpansClient, mock_api: Mock
-    ) -> None:
-        """delete() should forward start_time/end_time to DeleteSpansRequest."""
-        start = datetime(2024, 6, 1, tzinfo=timezone.utc)
-        end = datetime(2024, 6, 2, tzinfo=timezone.utc)
-
-        with patch(
-            "arize._generated.api_client.DeleteSpansRequest"
-        ) as mock_request_cls:
-            mock_request_cls.return_value = Mock()
-            spans_client.delete(
-                project=_PROJECT_ID,
-                span_ids=["span-1"],
-                start_time=start,
-                end_time=end,
-            )
-
-        mock_request_cls.assert_called_once_with(
-            project_id=_PROJECT_ID,
-            span_ids=["span-1"],
-            start_time=start,
-            end_time=end,
-        )
-
+    @pytest.mark.parametrize(
+        ("method", "kwargs"),
+        [
+            ("delete_by_ids", {"span_ids": ["span-1"]}),
+            (
+                "delete_by_time_range",
+                {
+                    "start_time": datetime(2026, 1, 1, tzinfo=timezone.utc),
+                    "end_time": datetime(2026, 1, 2, tzinfo=timezone.utc),
+                },
+            ),
+        ],
+    )
     def test_delete_emits_beta_prerelease_warning(
         self,
         spans_client: SpansClient,
         mock_api: Mock,
         caplog: pytest.LogCaptureFixture,
+        method: str,
+        kwargs: dict[str, Any],
     ) -> None:
         """First call should emit the BETA prerelease warning."""
         with patch("arize._generated.api_client.DeleteSpansRequest"):
             caplog.set_level(logging.WARNING)
-            spans_client.delete(project=_PROJECT_ID, span_ids=["span-1"])
+            getattr(spans_client, method)(project=_PROJECT_ID, **kwargs)
 
         assert any(
-            "BETA" in r.message and "spans.delete" in r.message
+            "BETA" in r.message and f"spans.{method}" in r.message
             for r in caplog.records
         )
 

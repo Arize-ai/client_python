@@ -30,19 +30,21 @@ from arize.users.types import (
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "generated,wrapper",
+    "generated,wrapper,identity_field",
     [
-        (GeneratedUser, User),
-        (GeneratedOrganizationMembership, OrganizationMembership),
-        (GeneratedSpaceMembership, SpaceMembership),
-        (GeneratedTask, Task),
+        (GeneratedUser, User, "id"),
+        (GeneratedOrganizationMembership, OrganizationMembership, "id"),
+        (GeneratedSpaceMembership, SpaceMembership, "id"),
+        (GeneratedTask, Task, "id"),
     ],
 )
-def test_partial_response_conversion(generated, wrapper) -> None:
+def test_partial_response_conversion(
+    generated, wrapper, identity_field
+) -> None:
     """A wrapper does not restore required fields removed from response models."""
     raw = generated.from_dict({})
     response = wrapper.model_validate(raw, from_attributes=True)
-    assert response.id is None
+    assert getattr(response, identity_field) is None
     assert (
         response.role is None
         if hasattr(response, "role")

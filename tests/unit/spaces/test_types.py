@@ -91,6 +91,7 @@ class TestSpacesTypes:
         space = GeneratedSpace.from_dict(
             {
                 "id": "space-1",
+                "organization_id": "QWNjb3VudE9yZ2FuaXphdGlvbjox",
                 "name": "space",
                 "description": "",
                 "created_at": "2026-10-12T00:00:00Z",

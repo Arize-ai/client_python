@@ -35,6 +35,7 @@ class TestDeleteSpansRequest(unittest.TestCase):
         model = DeleteSpansRequest()
         if include_optional:
             return DeleteSpansRequest(
+                delete_by = 'TIME_RANGE',
                 project_id = '',
                 span_ids = [
                     ''
@@ -44,10 +45,13 @@ class TestDeleteSpansRequest(unittest.TestCase):
             )
         else:
             return DeleteSpansRequest(
+                delete_by = 'TIME_RANGE',
                 project_id = '',
                 span_ids = [
                     ''
                     ],
+                start_time = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
+                end_time = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
         )
         """
 

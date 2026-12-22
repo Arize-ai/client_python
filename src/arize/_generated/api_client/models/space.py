@@ -18,8 +18,9 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from arize._generated.api_client.models.default_agent_runtime_response import DefaultAgentRuntimeResponse
 from arize._generated.api_client.models.default_llm_integration_response import DefaultLLMIntegrationResponse
 from typing import Optional, Set
@@ -30,17 +31,41 @@ class Space(BaseModel):
     A space is a container within an organization for grouping related projects, datasets, and experiments. Spaces enable team collaboration or isolated experimentation with role-based access control. 
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier for the space")
-    organization_id: Optional[StrictStr] = Field(default=None, description="The unique identifier of the organization that contains the space. Older server versions may omit this field.")
+    organization_id: Optional[StrictStr] = Field(default=None, description="The unique identifier of the organization that contains the space.")
     name: Optional[StrictStr] = Field(default=None, description="Name of the space")
     description: Optional[StrictStr] = Field(default=None, description="A brief description of the space's purpose")
     created_at: Optional[datetime] = Field(default=None, description="Timestamp for when the space was created")
     is_private: Optional[StrictBool] = Field(default=None, description="Whether the space is private. Private spaces are only visible to their members and account/org/space admins. ")
     default_llm_integration: Optional[DefaultLLMIntegrationResponse] = None
     ml_models_enabled: Optional[StrictBool] = Field(default=None, description="Whether machine learning models are enabled for the space.")
-    gradient_start_color: Optional[StrictStr] = Field(default=None, description="The first color in the gradient used for the space's avatar.")
-    gradient_end_color: Optional[StrictStr] = Field(default=None, description="The second color in the gradient used for the space's avatar.")
+    gradient_start_color: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The first color in the gradient used for the space's avatar.")
+    gradient_end_color: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The second color in the gradient used for the space's avatar.")
     default_agent_runtime: Optional[DefaultAgentRuntimeResponse] = None
     __properties: ClassVar[List[str]] = ["id", "organization_id", "name", "description", "created_at", "is_private", "default_llm_integration", "ml_models_enabled", "gradient_start_color", "gradient_end_color", "default_agent_runtime"]
+
+    @field_validator('gradient_start_color')
+    def gradient_start_color_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return None
+        if value is None:
+            return value
+
+        if not re.match(r"^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$", value):
+            raise ValueError(r"must validate the regular expression /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$/")
+        return value
+
+    @field_validator('gradient_end_color')
+    def gradient_end_color_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return None
+        if value is None:
+            return value
+
+        if not re.match(r"^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$", value):
+            raise ValueError(r"must validate the regular expression /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

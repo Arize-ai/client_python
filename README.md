@@ -31,6 +31,7 @@
   - [Operations on Spans](#operations-on-spans)
     - [Logging spans](#logging-spans)
     - [Listing spans](#listing-spans)
+    - [Deleting spans](#deleting-spans)
     - [Annotating spans](#annotating-spans)
     - [Update spans Evaluations, Annotations, and Metadata](#update-spans-evaluations-annotations-and-metadata)
     - [Exporting spans](#exporting-spans)
@@ -332,6 +333,47 @@ spans = client.spans.list(
 )
 for span in spans.spans:
     print(span.name)
+```
+
+### Deleting spans
+
+Use `delete_by_ids` to permanently delete up to 5000 spans from the last two
+years by ID.
+
+Spans from the last 30 days are deleted during the call. Older spans are
+queued, and a daily background run deletes them; retrying queued IDs does not
+speed this up. When `completed` is `True`, each requested ID appears in
+exactly one of `deleted_span_ids`, `queued_for_deletion_span_ids`, or
+`not_deleted_span_ids`. If `completed` is `False`, retry, or send fewer IDs
+per request.
+
+```python
+from datetime import datetime, timezone
+from arize import ArizeClient
+
+client = ArizeClient(api_key=API_KEY)
+resp = client.spans.delete_by_ids(
+    project="<your-project-id>",
+    span_ids=["<span-id-1>", "<span-id-2>"],
+)
+print(resp.deleted_span_ids, resp.queued_for_deletion_span_ids)
+```
+
+To delete every span in whole UTC days, use `delete_by_time_range` with
+`start_time` and `end_time` set to exactly 00:00 UTC. `start_time` is inclusive and `end_time`
+is exclusive, so the example below deletes January 1 through January 7. Days
+are counted by when Arize received each span, not when it started, and spans
+received after the delete are kept. The range cannot include the last 7 days,
+and you need permission to delete the project. The response lists the deleted
+range in `deleted_intervals`. This cannot be undone.
+
+```python
+resp = client.spans.delete_by_time_range(
+    project="<your-project-id>",
+    start_time=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    end_time=datetime(2026, 1, 8, tzinfo=timezone.utc),
+)
+print(resp.deleted_intervals)
 ```
 
 ### Annotating spans
@@ -671,13 +713,14 @@ examples = [
 ]
 ```
 
-If the number of examples is too large, the client SDK will try to send the data via Arrow Flight via gRPC for better performance. If you want to force the data transfer to HTTP you can use the `force_http` flag. File paths always use Flight, so `force_http` is not allowed with them. The response is a `Dataset` object.
+If the number of examples is too large, the client SDK will try to send the data via Arrow Flight via gRPC for better performance. If you want to force the data transfer to HTTP you can use the `force_http` flag. File paths always use Flight, so `force_http` is not allowed with them. Passing `version_name` to name the initial dataset version also forces the Arrow Flight upload path (so `force_http=True` is not allowed with `version_name`). After creating a dataset, you can inspect its version IDs via `created_dataset.versions` (or `client.datasets.get(dataset=...).versions`). The response is a `Dataset` object.
 
 ```python
 created_dataset = client.datasets.create(
     space="<space-id-or-name>",
     name="<your-dataset-name>", # Name must be unique within a space
     examples=..., # List of dictionaries, pandas dataframe, or Parquet/Arrow path(s)
+    # version_name=... # Optional name for the initial version (uploads via gRPC + Flight)
     # force_http=... # Optionally pass force_http to create datasets via HTTP instead of gRPC, defaults to False
 )
 ```
@@ -886,7 +929,7 @@ experiment_json = experiment.to_json()
 
 ### Create an Experiment
 
-It is possible that you have run the experiment yourself without the above function, and hence you already have experiment data that you want to send to Arize. In this case, use the `client.experiments.create()` method by passing the runs data as a list of dictionaries, a pandas dataframe, or a path to a Parquet or Arrow IPC file (or a directory of them). File paths are streamed via Arrow Flight one record batch at a time and require `dataset`.
+It is possible that you have run the experiment yourself without the above function, and hence you already have experiment data that you want to send to Arize. In this case, use the `client.experiments.create()` method by passing the runs data as a list of dictionaries, a pandas dataframe, or a path to a Parquet or Arrow IPC file (or a directory of them). File paths are streamed via Arrow Flight one record batch at a time and require `dataset`. Passing `dataset_version_id` pins the experiment to a specific dataset version (obtained from `client.datasets.get(dataset=...).versions`) and also uploads via Arrow Flight (so `force_http=True` is not allowed with `dataset_version_id`).
 
 > NOTE: If you don't have experiment data and want to run an experiment, see the `client.experiments.run()` section above.
 
@@ -907,6 +950,7 @@ created_experiment = client.experiments.create(
     name="<your-experiment-name>", # Name must be unique within the dataset
     dataset="<your-dataset-id-or-name>",
     space=..., # Optional, space ID or name, used to resolve `dataset` by name
+    # dataset_version_id=... # Optional, pin the experiment to a specific dataset version (uploads via gRPC + Flight)
     experiment_runs=..., # List of dictionaries, pandas dataframe, or Parquet/Arrow path(s)
     task_fields=ExperimentTaskFieldNames(
         output="<your-output-column>",
@@ -1773,14 +1817,16 @@ the space becomes inaccessible to other users.
 
 ### Update a Space
 
-Patch semantics: omitted fields preserve their current values.
+Omitted fields preserve their current values. Pass `None` or `""` to clear the
+description. The name and visibility require a string and boolean, respectively,
+when supplied.
 
 ```python
 space = client.spaces.update(
     space="<space-id-or-name>",
     name="new-name",           # Optional
     description="new desc",    # Optional
-    is_private=False,          # Optional; None preserves the current visibility
+    is_private=False,          # Optional
 )
 ```
 
@@ -2462,13 +2508,11 @@ client.resource_restrictions.unrestrict(
 
 ## Operations on Integrations
 
-Use `client.integrations` to configure LLM providers, agent replay endpoints, and remote evaluator endpoints. Agent and evaluator integrations share a name namespace within the account. When getting or deleting an integration by name, pass its `integration_type`. You can also filter a name lookup by `space`.
+Use the stable `client.integrations` API to configure LLM providers, agent replay endpoints, and remote evaluator endpoints. Agent and evaluator integrations share a name namespace within the account. When getting or deleting an integration by name, pass its `integration_type`. You can also filter a name lookup by `space`.
 
 > **Note:** `client.integrations` replaces the removed `client.ai_integrations`.
 
 To verify a saved provider configuration, see [Test a Saved LLM Integration](#test-a-saved-llm-integration).
-
-> **Note:** Integrations are a **beta** endpoint. Enable it via the pre-release opt-in; the surface may change without notice.
 
 If you use the alpha `create_llm` or `update_llm` methods, switch to the provider-specific methods before upgrading. For example, use `create_openai_llm_integration` and `update_openai_llm_integration` for OpenAI. The provider-specific method takes that provider's options directly.
 

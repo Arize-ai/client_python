@@ -159,9 +159,6 @@ created here may not accept traces until that access is granted. Harness
 sessions that rely on automatic project creation can lose spans in those
 spaces.
 
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
-
 ### Example
 
 * Bearer (<api-key>) Authentication (bearerAuth):
@@ -248,9 +245,6 @@ Delete a project
 
 Delete a project by its ID. This operation is irreversible.
 
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
-
 ### Example
 
 * Bearer (<api-key>) Authentication (bearerAuth):
@@ -330,9 +324,6 @@ void (empty response body)
 Get a project
 
 Get a specific project by its ID.
-
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -512,9 +503,6 @@ Name | Type | Description  | Notes
 List projects
 
 List projects the user has access to.
-
-<Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 
@@ -747,9 +735,6 @@ Update a project by its ID (rename).
 ```json
 {}
 ```
-
-  <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note>
-
 
 ### Example
 

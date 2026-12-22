@@ -1,14 +1,16 @@
 # DeleteSpansRequest
 
+Deletes spans in the project, selected by `delete_by`: - `SPAN_IDS`: by span ID. - `TIME_RANGE`: every span Arize received within whole UTC days. 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**delete_by** | **str** | Must be &#x60;\&quot;TIME_RANGE\&quot;&#x60;. | 
 **project_id** | **str** | The project ID containing the spans to delete | 
 **span_ids** | **List[str]** | List of span IDs to delete (maximum 5000) | 
-**start_time** | **datetime** | Scope the delete to spans starting at or after this timestamp (inclusive). ISO 8601 format (e.g., &#x60;2024-01-01T00:00:00Z&#x60;). Each bound is independent: omitting &#x60;start_time&#x60; defaults to two years ago; omitting &#x60;end_time&#x60; defaults to now. You may provide either or both.  | [optional] 
-**end_time** | **datetime** | Scope the delete to spans starting before this timestamp (exclusive). ISO 8601 format (e.g., &#x60;2024-01-02T00:00:00Z&#x60;). Each bound is independent: omitting &#x60;start_time&#x60; defaults to two years ago; omitting &#x60;end_time&#x60; defaults to now. You may provide either or both.  | [optional] 
+**start_time** | **datetime** | First day to delete (inclusive), e.g. &#x60;2026-01-01T00:00:00Z&#x60;. Must be midnight UTC: only whole UTC days can be deleted for now. Deleting from a specific time is coming soon.  | 
+**end_time** | **datetime** | The day after the last day to delete (exclusive): &#x60;2026-01-03T00:00:00Z&#x60; deletes through the end of January 2. Must be midnight UTC, after &#x60;start_time&#x60;, and at least 7 days ago. Delete more recent spans by span ID.  | 
 
 ## Example
 

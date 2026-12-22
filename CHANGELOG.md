@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.72.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.71.0...arize-python-sdk/v8.72.0) (2026-12-22)
+
+
+### 🎁 New Features
+
+* **api:** promote Projects REST operations to stable ([#100188](https://github.com/Arize-ai/arize/issues/100188)) ([f2234de](https://github.com/Arize-ai/arize/commit/f2234dea64b4ae4aeb700345eb9917f74b377682))
+* **sdk:** split span deletes into delete-by-IDs and delete-by-time-range calls ([#99131](https://github.com/Arize-ai/arize/issues/99131)) 
+* **sdk:** promote unified Integrations client methods to Stable ([#99411](https://github.com/Arize-ai/arize/issues/99411)) ([40ff2f7](https://github.com/Arize-ai/arize/commit/40ff2f73433331bfe6d346ee72f9b32f9c0bbe95))
+* **sdk:** split span deletes into delete-by-IDs and delete-by-time-range calls ([#99131](https://github.com/Arize-ai/arize/issues/99131)) ([f49fa9d](https://github.com/Arize-ai/arize/commit/f49fa9d45483ce398b9f6142317d058c9103a0d1))
+
+
+### 🐛 Bug Fixes
+
+* **spaces:** [1/5] correct nullability and gradient pattern in Space schema ([#99781](https://github.com/Arize-ai/arize/issues/99781)) ([a29183e](https://github.com/Arize-ai/arize/commit/a29183e79377c0f34742cf54d6e238171d2fe7a3))
+* **spaces:** [2/5] align add-user errors and PATCH contracts ([#99782](https://github.com/Arize-ai/arize/issues/99782)) ([e7394b8](https://github.com/Arize-ai/arize/commit/e7394b8e14e70d2ad0ad5c9244400c160aafb2a1))
+
 ## [8.71.0](https://github.com/Arize-ai/arize/compare/arize-python-sdk/v8.70.0...arize-python-sdk/v8.71.0) (2026-12-16)
 
 

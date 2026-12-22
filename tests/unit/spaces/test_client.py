@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock, create_autospec, patch
 
 import pytest
@@ -340,18 +340,17 @@ class TestSpacesClientUpdate:
         ):
             spaces_client.update(space="U3BhY2U6OTA1MDoxSmtS")
 
-    def test_update_raises_when_only_none_is_private_is_provided(
-        self, spaces_client: SpacesClient
+    @pytest.mark.parametrize("field", ["name", "is_private"])
+    def test_update_rejects_null_for_non_nullable_fields(
+        self, spaces_client: SpacesClient, mock_api: Mock, field: str
     ) -> None:
-        """update() should treat is_private=None as an omitted field."""
-        with pytest.raises(
-            ValueError,
-            match="At least one field to update must be provided",
-        ):
+        kwargs: dict[str, Any] = {field: None, "description": "updated"}
+        with pytest.raises(ValueError, match=f"{field} cannot be None"):
             spaces_client.update(
                 space="U3BhY2U6OTA1MDoxSmtS",
-                is_private=None,
+                **kwargs,
             )
+        mock_api.update_space.assert_not_called()
 
     def test_update_builds_request_and_calls_api(
         self, spaces_client: SpacesClient, mock_api: Mock
@@ -437,20 +436,18 @@ class TestSpacesClientUpdate:
 
         mock_request_cls.assert_called_once_with(description=None)
 
-    def test_update_omits_none_is_private_to_preserve_visibility(
+    def test_update_clears_description_when_explicitly_empty(
         self, spaces_client: SpacesClient
     ) -> None:
-        """update() should omit is_private=None rather than clear visibility."""
         with patch(
             "arize._generated.api_client.UpdateSpaceRequest"
         ) as mock_request_cls:
             spaces_client.update(
                 space="U3BhY2U6OTA1MDoxSmtS",
-                name="updated-space",
-                is_private=None,
+                description="",
             )
 
-        mock_request_cls.assert_called_once_with(name="updated-space")
+        mock_request_cls.assert_called_once_with(description="")
 
     def test_update_retains_false_is_private(
         self, spaces_client: SpacesClient

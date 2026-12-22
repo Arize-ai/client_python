@@ -1247,3 +1247,206 @@ class TestDatasetsClientCreate:
         ):
             self._create(datasets_client, flight_client, parquet_file)
         assert "Streaming 3 examples from 1 file(s)" in caplog.text
+
+    def test_version_name_routes_small_list_to_flight(
+        self,
+        datasets_client: DatasetsClient,
+        mock_api: Mock,
+        flight_client: MagicMock,
+    ) -> None:
+        _, flight_cls, get = self._create(
+            datasets_client,
+            flight_client,
+            [{"query": "q"}],
+            version_name="Harbor abc",
+        )
+        mock_api.create_dataset.assert_not_called()
+        flight_cls.assert_called_once()
+        kwargs = flight_client.create_dataset.call_args.kwargs
+        assert kwargs["version_name"] == "Harbor abc"
+        get.assert_called_once_with(dataset=DATASET_ID)
+
+    def test_version_name_routes_dataframe_to_flight(
+        self,
+        datasets_client: DatasetsClient,
+        mock_api: Mock,
+        flight_client: MagicMock,
+    ) -> None:
+        df = pd.DataFrame([{"query": "q"}])
+        _, flight_cls, _ = self._create(
+            datasets_client, flight_client, df, version_name="Harbor df"
+        )
+        mock_api.create_dataset.assert_not_called()
+        flight_cls.assert_called_once()
+        assert (
+            flight_client.create_dataset.call_args.kwargs["version_name"]
+            == "Harbor df"
+        )
+
+    def test_version_name_routes_large_list_to_flight(
+        self,
+        datasets_client: DatasetsClient,
+        mock_api: Mock,
+        flight_client: MagicMock,
+    ) -> None:
+        rows = [{"query": f"q{i}"} for i in range(1001)]
+        _, flight_cls, _ = self._create(
+            datasets_client, flight_client, rows, version_name="Harbor large"
+        )
+        mock_api.create_dataset.assert_not_called()
+        flight_cls.assert_called_once()
+        assert (
+            flight_client.create_dataset.call_args.kwargs["version_name"]
+            == "Harbor large"
+        )
+
+    def test_version_name_routes_file_path_to_flight(
+        self,
+        datasets_client: DatasetsClient,
+        mock_api: Mock,
+        flight_client: MagicMock,
+        parquet_file: Path,
+    ) -> None:
+        _, flight_cls, _ = self._create(
+            datasets_client,
+            flight_client,
+            parquet_file,
+            version_name="Harbor file",
+        )
+        mock_api.create_dataset.assert_not_called()
+        flight_cls.assert_called_once()
+        assert (
+            flight_client.create_dataset.call_args.kwargs["version_name"]
+            == "Harbor file"
+        )
+
+    def test_version_name_with_force_http_raises(
+        self,
+        datasets_client: DatasetsClient,
+    ) -> None:
+        with pytest.raises(ValueError, match="force_http"):
+            datasets_client.create(
+                name="ds",
+                space="space",
+                examples=[{"query": "q"}],
+                version_name="v1",
+                force_http=True,
+            )
+
+    def test_blank_version_name_raises(
+        self,
+        datasets_client: DatasetsClient,
+    ) -> None:
+        with pytest.raises(ValueError, match="version_name"):
+            datasets_client.create(
+                name="ds",
+                space="space",
+                examples=[{"query": "q"}],
+                version_name="   ",
+            )
+
+
+@pytest.mark.unit
+class TestDatasetsClientVersionCache:
+    def test_list_examples_cache_key_includes_version_id(
+        self, mock_sdk_config: Mock
+    ) -> None:
+        mock_sdk_config.enable_caching = True
+        with patch(
+            "arize._generated.api_client.DatasetsApi", return_value=Mock()
+        ):
+            client = DatasetsClient(
+                sdk_config=mock_sdk_config,
+                generated_client=Mock(),
+            )
+        dataset_obj = Mock(
+            updated_at="2024-01-01T00:00:00Z", space_id="space-123"
+        )
+        empty_df = pd.DataFrame(columns=["id", "input", "output"])
+        with (
+            patch.object(client, "get", return_value=dataset_obj),
+            patch(
+                "arize.datasets.client.load_cached_resource", return_value=None
+            ) as mock_load,
+            patch("arize.datasets.client.cache_resource") as mock_cache,
+            patch("arize.datasets.client.ArizeFlightClient") as mock_flight_cls,
+        ):
+            mock_flight = MagicMock()
+            mock_flight.__enter__ = Mock(return_value=mock_flight)
+            mock_flight.__exit__ = Mock(return_value=False)
+            mock_flight.get_dataset_examples.return_value = empty_df
+            mock_flight_cls.return_value = mock_flight
+
+            client.list_examples(
+                dataset=DATASET_ID, dataset_version_id="ver-2", all=True
+            )
+
+        assert (
+            mock_load.call_args.kwargs["resource_id"] == f"{DATASET_ID}_ver-2"
+        )
+        assert (
+            mock_cache.call_args.kwargs["resource_id"] == f"{DATASET_ID}_ver-2"
+        )
+
+    def test_list_examples_two_versions_do_not_share_cache_entry(
+        self, mock_sdk_config: Mock
+    ) -> None:
+        mock_sdk_config.enable_caching = True
+        with patch(
+            "arize._generated.api_client.DatasetsApi", return_value=Mock()
+        ):
+            client = DatasetsClient(
+                sdk_config=mock_sdk_config,
+                generated_client=Mock(),
+            )
+        dataset_obj = Mock(
+            updated_at="2024-01-01T00:00:00Z", space_id="space-123"
+        )
+        store: dict[str, pd.DataFrame] = {}
+
+        def fake_load(
+            *, resource_id: str, **_kwargs: object
+        ) -> pd.DataFrame | None:
+            return store.get(resource_id)
+
+        def fake_cache(
+            *,
+            resource_id: str,
+            resource_data: pd.DataFrame,
+            **_kwargs: object,
+        ) -> None:
+            store[resource_id] = resource_data
+
+        df_v1 = pd.DataFrame([{"id": "1", "input": "v1", "output": "a"}])
+        df_v2 = pd.DataFrame([{"id": "2", "input": "v2", "output": "b"}])
+        with (
+            patch.object(client, "get", return_value=dataset_obj),
+            patch(
+                "arize.datasets.client.load_cached_resource",
+                side_effect=fake_load,
+            ),
+            patch(
+                "arize.datasets.client.cache_resource", side_effect=fake_cache
+            ),
+            patch("arize.datasets.client.ArizeFlightClient") as mock_flight_cls,
+        ):
+            mock_flight = MagicMock()
+            mock_flight.__enter__ = Mock(return_value=mock_flight)
+            mock_flight.__exit__ = Mock(return_value=False)
+            mock_flight.get_dataset_examples.side_effect = [df_v1, df_v2]
+            mock_flight_cls.return_value = mock_flight
+
+            res_v1 = client.list_examples(
+                dataset=DATASET_ID, dataset_version_id="ver-1", all=True
+            )
+            res_v2 = client.list_examples(
+                dataset=DATASET_ID, dataset_version_id="ver-2", all=True
+            )
+            res_v1_cached = client.list_examples(
+                dataset=DATASET_ID, dataset_version_id="ver-1", all=True
+            )
+
+        assert mock_flight.get_dataset_examples.call_count == 2
+        assert [e.id for e in res_v1.examples] == ["1"]
+        assert [e.id for e in res_v2.examples] == ["2"]
+        assert [e.id for e in res_v1_cached.examples] == ["1"]

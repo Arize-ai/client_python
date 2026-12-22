@@ -192,6 +192,7 @@ class ExperimentsClient:
         name: str,
         dataset: str | None = None,
         space: str | None = None,
+        dataset_version_id: str | None = None,
         experiment_runs: builtins.list[dict[str, object]]
         | pd.DataFrame
         | str
@@ -225,6 +226,9 @@ class ExperimentsClient:
             - File paths always stream via gRPC + Flight one record batch at a
               time, so the runs are never fully loaded in memory. They require
               `dataset`, and `force_http=True` raises ValueError.
+            - Pinning a specific version via `dataset_version_id` always uploads
+              via gRPC + Flight. It requires `dataset`, and `force_http=True`
+              raises `ValueError`.
             - More than 1000 runs always upload via gRPC + Flight. REST accepts
               at most 1000 runs per request, so `force_http=True` raises
               `ValueError` in that case.
@@ -245,6 +249,10 @@ class ExperimentsClient:
                 name or ID used to resolve `dataset` by name. For an experiment
                 not associated with a dataset, the space name or ID to create it in;
                 required when `dataset` is not provided.
+            dataset_version_id: Optional dataset version ID to pin the
+                experiment to. When omitted, the server uses the dataset's
+                latest version. Requires `dataset` and cannot be combined with
+                `force_http=True`.
             experiment_runs: Experiment runs either as:
                 - a list of JSON-like dicts,
                 - a :class:`pandas.DataFrame`, or
@@ -258,14 +266,16 @@ class ExperimentsClient:
                 task results (e.g. `example_id`, output fields).
             evaluator_columns: Optional mapping describing evaluator result columns.
             force_http: If True, force REST upload even if the payload exceeds the
-                configured REST payload threshold. Not allowed with more than
-                1000 runs.
+                configured REST payload threshold. Not allowed with file paths,
+                `dataset_version_id`, or more than 1000 runs.
 
         Returns:
             The created experiment object.
 
         Raises:
-            ValueError: If neither `dataset` nor `space` is provided, if a column
+            ValueError: If neither `dataset` nor `space` is provided, if
+                `dataset_version_id` is empty/whitespace-only, combined with
+                `force_http=True`, or provided without `dataset`, if a column
                 named by `task_fields` is missing, if more than 1000 runs must go
                 over REST (`force_http=True`, or an experiment not associated with
                 a dataset), or, for file paths, if `dataset` is not provided,
@@ -279,6 +289,21 @@ class ExperimentsClient:
             ApiException: If the REST API
                 returns an error response (e.g. 400/401/403/409/429).
         """
+        if dataset_version_id is not None:
+            if not dataset_version_id.strip():
+                raise ValueError(
+                    "dataset_version_id must be a non-empty string"
+                )
+            if dataset is None:
+                raise ValueError(
+                    "dataset_version_id requires `dataset`; standalone "
+                    "experiments are not associated with a dataset"
+                )
+            if force_http:
+                raise ValueError(
+                    "force_http=True cannot be used with dataset_version_id; "
+                    "pinning a dataset version uploads via gRPC + Flight"
+                )
         if is_path_input(experiment_runs):
             if force_http:
                 raise ValueError(
@@ -301,6 +326,7 @@ class ExperimentsClient:
                 experiment_runs=experiment_runs,
                 task_fields=task_fields,
                 evaluator_columns=evaluator_columns,
+                dataset_version_id=dataset_version_id or "",
             )
 
         space_id: str | None = None
@@ -349,7 +375,10 @@ class ExperimentsClient:
                 space_id=space_id,
                 runs=to_json_records(experiment_df),
             )
-        if row_count <= REST_MAX_ITEMS_PER_REQUEST:
+        if (
+            dataset_version_id is None
+            and row_count <= REST_MAX_ITEMS_PER_REQUEST
+        ):
             data = to_json_records_within(
                 experiment_df, self._sdk_config.max_http_payload_size_mb
             )
@@ -361,19 +390,20 @@ class ExperimentsClient:
                     runs=data,
                 )
 
-        # If we have too many examples, try to convert to a dataframe
-        # and log via gRPC + flight
-        logger.info(
-            f"Uploading {len(experiment_df)} experiment runs via REST may be slow. "
-            "Trying for more efficient upload via gRPC + Flight."
-        )
+        if dataset_version_id is None:
+            logger.info(
+                f"Uploading {len(experiment_df)} experiment runs via REST may be slow. "
+                "Trying for more efficient upload via gRPC + Flight."
+            )
 
         space_id = self._dataset_space_id(dataset_id)
-        self._init_experiment_via_flight(
+        experiment_id, _ = self._init_experiment_via_flight(
             space_id=space_id,
             dataset_id=dataset_id,
             experiment_name=name,
+            dataset_version_id=dataset_version_id or "",
         )
+        self._check_dataset_version(experiment_id, dataset_version_id or "")
         pa_table = _experiment_table(experiment_df)
         return self._post_experiment_runs_via_flight(
             name=name,
@@ -393,6 +423,8 @@ class ExperimentsClient:
         | Sequence[str | os.PathLike[str]],
         task_fields: ExperimentTaskFieldNames,
         evaluator_columns: dict[str, EvaluationResultFieldNames] | None,
+        *,
+        dataset_version_id: str = "",
     ) -> Experiment:
         """Stream run files through Flight without loading them into memory.
 
@@ -413,11 +445,13 @@ class ExperimentsClient:
             f"file(s) ({size_mb:.1f} MB on disk) via gRPC + Flight."
         )
         space_id = self._dataset_space_id(dataset_id)
-        self._init_experiment_via_flight(
+        experiment_id, _ = self._init_experiment_via_flight(
             space_id=space_id,
             dataset_id=dataset_id,
             experiment_name=name,
+            dataset_version_id=dataset_version_id,
         )
+        self._check_dataset_version(experiment_id, dataset_version_id)
         return self._post_experiment_runs_via_flight(
             name=name,
             dataset_id=dataset_id,
@@ -1114,6 +1148,8 @@ class ExperimentsClient:
         space_id: str,
         dataset_id: str,
         experiment_name: str,
+        *,
+        dataset_version_id: str = "",
     ) -> tuple[str, str]:
         with ArizeFlightClient(sdk_config=self._sdk_config) as flight_client:
             response = None
@@ -1122,6 +1158,7 @@ class ExperimentsClient:
                     space_id=space_id,
                     dataset_id=dataset_id,
                     experiment_name=experiment_name,
+                    dataset_version_id=dataset_version_id,
                 )
             except Exception as e:
                 msg = f"Error during request: {e!s}"
@@ -1136,6 +1173,19 @@ class ExperimentsClient:
                 raise RuntimeError(msg)
             experiment_id, trace_project_name = response
             return experiment_id, trace_project_name
+
+    def _check_dataset_version(
+        self, experiment_id: str, dataset_version_id: str
+    ) -> None:
+        if not dataset_version_id:
+            return
+        actual = self.get(experiment=experiment_id).dataset_version_id
+        if actual != dataset_version_id:
+            raise RuntimeError(
+                f"The Flight server ignored dataset_version_id. The experiment "
+                f"should be on version {dataset_version_id} but is on {actual}. "
+                f"The server predates this feature and needs upgrading."
+            )
 
     def _get_dataset_examples_via_http(
         self,

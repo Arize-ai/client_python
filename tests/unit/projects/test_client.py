@@ -135,12 +135,12 @@ class TestProjectsClientList:
 
         assert result is expected
 
-    def test_list_emits_beta_prerelease_warning(
+    def test_list_does_not_emit_prerelease_warning(
         self,
         projects_client: ProjectsClient,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """First call should emit the BETA prerelease warning."""
+        """Stable Projects calls should not emit a prerelease warning."""
         from arize import pre_releases
 
         pre_releases._WARNED.clear()
@@ -148,7 +148,7 @@ class TestProjectsClientList:
 
         projects_client.list()
 
-        assert any(
+        assert not any(
             "BETA" in record.message and "projects.list" in record.message
             for record in caplog.records
         )
@@ -276,30 +276,6 @@ class TestProjectsClientUpdate:
             )
 
         assert result is expected
-
-    def test_update_emits_beta_prerelease_warning(
-        self,
-        projects_client: ProjectsClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        with (
-            patch("arize.projects.client._find_project_id", return_value="pid"),
-            patch("arize._generated.api_client.UpdateProjectRequest"),
-        ):
-            projects_client.update(
-                project="proj", space="space-id", name="new-name"
-            )
-
-        assert any(
-            "BETA" in record.message and "projects.update" in record.message
-            for record in caplog.records
-        )
 
 
 @pytest.mark.unit

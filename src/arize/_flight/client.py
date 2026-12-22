@@ -322,6 +322,8 @@ class ArizeFlightClient:
         space_id: str,
         dataset_name: str,
         reader: pa.RecordBatchReader,
+        *,
+        version_name: str = "",
     ) -> str | None:
         """Create a new dataset via Flight DoPut.
 
@@ -330,6 +332,8 @@ class ArizeFlightClient:
             dataset_name: Name for the new dataset.
             reader: Record batches of dataset examples, written to the
                 stream one at a time in iteration order.
+            version_name: Optional name for the initial dataset version. When
+                empty, the server assigns a default timestamp name.
 
         Returns:
             The created dataset ID as a string.
@@ -342,6 +346,7 @@ class ArizeFlightClient:
                 space_id=space_id,
                 dataset_name=dataset_name,
                 dataset_type=flight_pb2.GENERATIVE,
+                version_name=version_name,
             )
         )
         descriptor = flight.FlightDescriptor.for_command(
@@ -540,6 +545,8 @@ class ArizeFlightClient:
         space_id: str,
         dataset_id: str,
         experiment_name: str,
+        *,
+        dataset_version_id: str = "",
     ) -> tuple[str, str] | None:
         """Initialize a new experiment via Flight DoAction.
 
@@ -550,6 +557,7 @@ class ArizeFlightClient:
             space_id: Space ID where the experiment will be created.
             dataset_id: Dataset ID the experiment will run against.
             experiment_name: Name for the new experiment.
+            dataset_version_id: Dataset version ID to pin. Defaults to the latest version.
 
         Returns:
             A tuple of (experiment_id, trace_model_name) if successful, None if the
@@ -563,6 +571,7 @@ class ArizeFlightClient:
                 space_id=space_id,
                 dataset_id=dataset_id,
                 experiment_name=experiment_name,
+                dataset_version_id=dataset_version_id,
             )
         )
         action = flight.Action(

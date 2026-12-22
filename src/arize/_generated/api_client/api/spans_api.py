@@ -338,7 +338,7 @@ class SpansApi:
     @validate_call
     def delete_spans(
         self,
-        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body containing span IDs to delete")],
+        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body selecting the spans to delete, by span ID or by time range")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -354,9 +354,9 @@ class SpansApi:
     ) -> DeleteSpansResponse:
         """Delete spans
 
-        Permanently deletes spans by their span IDs. This operation is irreversible.  Accepts between 1 and 5000 span IDs per request. Only spans within the searched time window are considered; spans outside that window are not affected.  The optional `start_time` and `end_time` fields scope the search to a specific time window. Each bound is independent: omitting `start_time` defaults to two years ago; omitting `end_time` defaults to now. You may provide either or both. Providing them when the approximate timestamp of the target spans is known significantly reduces the amount of span data the server must search.  If the search covers too much span data, the server can return `422` before any deletes start. Use a narrower time range and try again.  A `200 OK` response always includes: - `completed` — `true` if the operation finished and no retry is needed;   `false` if the operation could not fully complete. - `deleted_span_ids` — span IDs confirmed deleted in this request. - `not_deleted_span_ids` — requested IDs without a confirmed deletion. If   `completed` is `false`, some spans may already have been deleted.  The delete operation is idempotent — re-submitting already-deleted IDs is safe. If `completed` is `false` or a timeout returns `503` or `502`, some spans may already have been deleted. If you know when the spans started, retry with narrower time ranges. You can also try fewer span IDs per request. To finish the original delete, cover all original IDs and the original time range across the smaller requests.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Permanently deletes spans from a project. This cannot be undone.  Delete spans by ID or by time range. Set `delete_by` to pick one: - `SPAN_IDS`: up to 5000 span IDs from the last two years. - `TIME_RANGE`: every span Arize received for the project from   `start_time` up to, but not including, `end_time`. Both must be   midnight UTC, so only full days are deleted, and the range can't   include the last 7 days.  Days are counted by when Arize received each span, not when it started.  Spans older than 30 days are queued and deleted by a daily background job; their IDs are returned in `queued_for_deletion_span_ids`.  Deletes are idempotent. If `completed` is `false` or the request times out (`502`/`503`), some spans may already be deleted: retry, or send fewer span IDs per request.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
-        :param delete_spans_request: Body containing span IDs to delete (required)
+        :param delete_spans_request: Body selecting the spans to delete, by span ID or by time range (required)
         :type delete_spans_request: DeleteSpansRequest
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -412,7 +412,7 @@ class SpansApi:
     @validate_call
     def delete_spans_with_http_info(
         self,
-        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body containing span IDs to delete")],
+        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body selecting the spans to delete, by span ID or by time range")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -428,9 +428,9 @@ class SpansApi:
     ) -> ApiResponse[DeleteSpansResponse]:
         """Delete spans
 
-        Permanently deletes spans by their span IDs. This operation is irreversible.  Accepts between 1 and 5000 span IDs per request. Only spans within the searched time window are considered; spans outside that window are not affected.  The optional `start_time` and `end_time` fields scope the search to a specific time window. Each bound is independent: omitting `start_time` defaults to two years ago; omitting `end_time` defaults to now. You may provide either or both. Providing them when the approximate timestamp of the target spans is known significantly reduces the amount of span data the server must search.  If the search covers too much span data, the server can return `422` before any deletes start. Use a narrower time range and try again.  A `200 OK` response always includes: - `completed` — `true` if the operation finished and no retry is needed;   `false` if the operation could not fully complete. - `deleted_span_ids` — span IDs confirmed deleted in this request. - `not_deleted_span_ids` — requested IDs without a confirmed deletion. If   `completed` is `false`, some spans may already have been deleted.  The delete operation is idempotent — re-submitting already-deleted IDs is safe. If `completed` is `false` or a timeout returns `503` or `502`, some spans may already have been deleted. If you know when the spans started, retry with narrower time ranges. You can also try fewer span IDs per request. To finish the original delete, cover all original IDs and the original time range across the smaller requests.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Permanently deletes spans from a project. This cannot be undone.  Delete spans by ID or by time range. Set `delete_by` to pick one: - `SPAN_IDS`: up to 5000 span IDs from the last two years. - `TIME_RANGE`: every span Arize received for the project from   `start_time` up to, but not including, `end_time`. Both must be   midnight UTC, so only full days are deleted, and the range can't   include the last 7 days.  Days are counted by when Arize received each span, not when it started.  Spans older than 30 days are queued and deleted by a daily background job; their IDs are returned in `queued_for_deletion_span_ids`.  Deletes are idempotent. If `completed` is `false` or the request times out (`502`/`503`), some spans may already be deleted: retry, or send fewer span IDs per request.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
-        :param delete_spans_request: Body containing span IDs to delete (required)
+        :param delete_spans_request: Body selecting the spans to delete, by span ID or by time range (required)
         :type delete_spans_request: DeleteSpansRequest
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -486,7 +486,7 @@ class SpansApi:
     @validate_call
     def delete_spans_without_preload_content(
         self,
-        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body containing span IDs to delete")],
+        delete_spans_request: Annotated[DeleteSpansRequest, Field(description="Body selecting the spans to delete, by span ID or by time range")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -502,9 +502,9 @@ class SpansApi:
     ) -> RESTResponseType:
         """Delete spans
 
-        Permanently deletes spans by their span IDs. This operation is irreversible.  Accepts between 1 and 5000 span IDs per request. Only spans within the searched time window are considered; spans outside that window are not affected.  The optional `start_time` and `end_time` fields scope the search to a specific time window. Each bound is independent: omitting `start_time` defaults to two years ago; omitting `end_time` defaults to now. You may provide either or both. Providing them when the approximate timestamp of the target spans is known significantly reduces the amount of span data the server must search.  If the search covers too much span data, the server can return `422` before any deletes start. Use a narrower time range and try again.  A `200 OK` response always includes: - `completed` — `true` if the operation finished and no retry is needed;   `false` if the operation could not fully complete. - `deleted_span_ids` — span IDs confirmed deleted in this request. - `not_deleted_span_ids` — requested IDs without a confirmed deletion. If   `completed` is `false`, some spans may already have been deleted.  The delete operation is idempotent — re-submitting already-deleted IDs is safe. If `completed` is `false` or a timeout returns `503` or `502`, some spans may already have been deleted. If you know when the spans started, retry with narrower time ranges. You can also try fewer span IDs per request. To finish the original delete, cover all original IDs and the original time range across the smaller requests.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
+        Permanently deletes spans from a project. This cannot be undone.  Delete spans by ID or by time range. Set `delete_by` to pick one: - `SPAN_IDS`: up to 5000 span IDs from the last two years. - `TIME_RANGE`: every span Arize received for the project from   `start_time` up to, but not including, `end_time`. Both must be   midnight UTC, so only full days are deleted, and the range can't   include the last 7 days.  Days are counted by when Arize received each span, not when it started.  Spans older than 30 days are queued and deleted by a daily background job; their IDs are returned in `queued_for_deletion_span_ids`.  Deletes are idempotent. If `completed` is `false` or the request times out (`502`/`503`), some spans may already be deleted: retry, or send fewer span IDs per request.    <Note>This endpoint is in beta, read more [here](https://arize.com/docs/ax/rest-reference#api-version-stages).</Note> 
 
-        :param delete_spans_request: Body containing span IDs to delete (required)
+        :param delete_spans_request: Body selecting the spans to delete, by span ID or by time range (required)
         :type delete_spans_request: DeleteSpansRequest
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

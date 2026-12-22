@@ -19,6 +19,7 @@ class SpaceSettingsSerializationTest(unittest.TestCase):
         space = Space.from_dict(
             {
                 "id": "space-1",
+                "organization_id": "QWNjb3VudE9yZ2FuaXphdGlvbjox",
                 "name": "space",
                 "description": "",
                 "created_at": "2026-10-12T00:00:00Z",
@@ -44,6 +45,7 @@ class SpaceSettingsSerializationTest(unittest.TestCase):
         space = Space.from_dict(
             {
                 "id": "space-1",
+                "organization_id": "QWNjb3VudE9yZ2FuaXphdGlvbjox",
                 "name": "space",
                 "description": "",
                 "created_at": "2026-10-12T00:00:00Z",
@@ -53,6 +55,10 @@ class SpaceSettingsSerializationTest(unittest.TestCase):
                     "model_name": "claude-sonnet-4",
                     "future_field": "future-value",
                 },
+                "ml_models_enabled": False,
+                "gradient_start_color": "#123456",
+                "gradient_end_color": "#abcdef",
+                "default_agent_runtime": None,
             }
         )
 

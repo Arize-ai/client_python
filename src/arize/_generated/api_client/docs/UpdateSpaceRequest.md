@@ -7,7 +7,7 @@ Fields to update on a space. Omitted fields keep their current value, `null` cle
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **str** | Updated name of the space | [optional] 
-**description** | **str** | Updated description of the space. Set to &#x60;null&#x60; to clear it. An empty string is rejected. | [optional] 
+**description** | **str** | Updated description of the space. Set to &#x60;null&#x60; to clear it. | [optional] 
 **is_private** | **bool** | Updated visibility for the space. Set to &#x60;true&#x60; to make the space private (visible only to members and admins), or &#x60;false&#x60; to make it public. When omitted, the existing visibility is preserved.  | [optional] 
 **default_llm_integration** | [**DefaultLLMIntegration**](DefaultLLMIntegration.md) |  | [optional] 
 **ml_models_enabled** | **bool** | Whether machine learning models are enabled for the space. | [optional] 

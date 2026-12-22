@@ -6,7 +6,6 @@ import logging
 from typing import TYPE_CHECKING
 
 from arize.constants.config import DEFAULT_LIST_LIMIT
-from arize.pre_releases import ReleaseStage, prerelease_endpoint
 from arize.utils.resolve import (
     _find_project_id,
     _find_space_id,
@@ -50,7 +49,6 @@ class ProjectsClient:
         self._api = gen.ProjectsApi(generated_client)
         self._spaces_api = gen.SpacesApi(generated_client)
 
-    @prerelease_endpoint(key="projects.list", stage=ReleaseStage.BETA)
     def list(
         self,
         *,
@@ -91,7 +89,6 @@ class ProjectsClient:
             project_type=project_type,
         )
 
-    @prerelease_endpoint(key="projects.create", stage=ReleaseStage.BETA)
     def create(
         self,
         *,
@@ -123,7 +120,6 @@ class ProjectsClient:
         )
         return self._api.create_project(create_project_request=body)
 
-    @prerelease_endpoint(key="projects.get", stage=ReleaseStage.BETA)
     def get(self, *, project: str, space: str | None = None) -> Project:
         """Get a project by ID or name.
 
@@ -146,7 +142,6 @@ class ProjectsClient:
         )
         return self._api.get_project(project_id=project_id)
 
-    @prerelease_endpoint(key="projects.delete", stage=ReleaseStage.BETA)
     def delete(self, *, project: str, space: str | None = None) -> None:
         """Delete a project by ID or name.
 
@@ -171,7 +166,6 @@ class ProjectsClient:
         )
         return self._api.delete_project(project_id=project_id)
 
-    @prerelease_endpoint(key="projects.update", stage=ReleaseStage.BETA)
     def update(
         self,
         *,

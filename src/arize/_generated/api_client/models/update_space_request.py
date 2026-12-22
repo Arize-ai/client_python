@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from arize._generated.api_client.models.default_agent_runtime import DefaultAgentRuntime
@@ -30,14 +30,34 @@ class UpdateSpaceRequest(BaseModel):
     Fields to update on a space. Omitted fields keep their current value, `null` clears a clearable field, and an object value replaces the existing setting. 
     """ # noqa: E501
     name: Optional[Annotated[str, Field(strict=True, max_length=255)]] = Field(default=None, description="Updated name of the space")
-    description: Optional[Annotated[str, Field(strict=True, max_length=1000)]] = Field(default=None, description="Updated description of the space. Set to `null` to clear it. An empty string is rejected.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=1000)]] = Field(default=None, description="Updated description of the space. Set to `null` to clear it.")
     is_private: Optional[StrictBool] = Field(default=None, description="Updated visibility for the space. Set to `true` to make the space private (visible only to members and admins), or `false` to make it public. When omitted, the existing visibility is preserved. ")
     default_llm_integration: Optional[DefaultLLMIntegration] = None
     ml_models_enabled: Optional[StrictBool] = Field(default=None, description="Whether machine learning models are enabled for the space.")
-    gradient_start_color: Optional[StrictStr] = Field(default=None, description="The starting color of the space's visual gradient.")
-    gradient_end_color: Optional[StrictStr] = Field(default=None, description="The ending color of the space's visual gradient.")
+    gradient_start_color: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The starting color of the space's visual gradient.")
+    gradient_end_color: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The ending color of the space's visual gradient.")
     default_agent_runtime: Optional[DefaultAgentRuntime] = None
     __properties: ClassVar[List[str]] = ["name", "description", "is_private", "default_llm_integration", "ml_models_enabled", "gradient_start_color", "gradient_end_color", "default_agent_runtime"]
+
+    @field_validator('gradient_start_color')
+    def gradient_start_color_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$", value):
+            raise ValueError(r"must validate the regular expression /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$/")
+        return value
+
+    @field_validator('gradient_end_color')
+    def gradient_end_color_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$", value):
+            raise ValueError(r"must validate the regular expression /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3}|[A-Fa-f0-9]{8})$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

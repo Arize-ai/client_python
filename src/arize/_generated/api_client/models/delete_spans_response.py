@@ -18,18 +18,21 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
+from arize._generated.api_client.models.deleted_span_interval import DeletedSpanInterval
 from typing import Optional, Set
 from typing_extensions import Self
 
 class DeleteSpansResponse(BaseModel):
     """
-    Result of a DELETE /v2/spans request.  `deleted_span_ids` lists every span ID confirmed deleted. `not_deleted_span_ids` lists every requested span ID without a confirmed deletion.  `completed` indicates whether the server fully processed all data for the request — **not** whether all spans were found and deleted. A span may appear in `not_deleted_span_ids` even when `completed` is `true` if it was not found in the system (never ingested or already deleted).  When `completed` is `true`, every requested ID appears in exactly one of `deleted_span_ids` or `not_deleted_span_ids`. No retry is needed.  When `completed` is `false`, the server could not fully process all data. Some spans may already have been deleted. The delete is idempotent. If you know when the spans started, retry with narrower time ranges. You can also try fewer IDs per request. To finish the original delete, cover all original IDs and the original time range across the smaller requests. 
+    Result of a DELETE /v2/spans request. Which fields are set depends on `delete_by`.  **`SPAN_IDS`**: when `completed` is `true`, each requested ID appears in exactly one list: - `deleted_span_ids`: deleted. - `queued_for_deletion_span_ids`: older spans that a daily background run will   delete. - `not_deleted_span_ids`: not found (never ingested or already deleted).  When `completed` is `false`, the server could not process every ID, and some spans may already be deleted. Retry the same request, or split the IDs across smaller requests.  **`TIME_RANGE`**: deletes whole UTC days. The response has `completed: true` and the deleted range in `deleted_intervals`. 
     """ # noqa: E501
-    completed: Optional[StrictBool] = Field(default=None, description="`true` when the server fully processed all data for the request — both lists are complete and no retry is needed. `false` when processing could not fully complete and you need to retry. Note: `completed` reflects whether all data was processed, not whether all requested spans existed. ")
+    completed: Optional[StrictBool] = Field(default=None, description="Whether the server processed every requested span ID. `true` does not mean every span was found. ")
     deleted_span_ids: Optional[List[StrictStr]] = Field(default=None, description="Span IDs confirmed deleted in this request.")
     not_deleted_span_ids: Optional[List[StrictStr]] = Field(default=None, description="Requested span IDs without a confirmed deletion. If `completed` is `true`, these IDs were not found. If `completed` is `false`, some of these spans may already have been deleted. ")
-    __properties: ClassVar[List[str]] = ["completed", "deleted_span_ids", "not_deleted_span_ids"]
+    queued_for_deletion_span_ids: Optional[List[StrictStr]] = Field(default=None, description="Span IDs already queued for deletion. A daily background run deletes them. Retrying does not speed this up. Always present, possibly empty, for `SPAN_IDS` requests; omitted for `TIME_RANGE` requests. ")
+    deleted_intervals: Optional[List[DeletedSpanInterval]] = Field(default=None, description="The range deleted by a `TIME_RANGE` request, as one entry from `start_time` to `end_time`. Omitted for `SPAN_IDS` requests. ")
+    __properties: ClassVar[List[str]] = ["completed", "deleted_span_ids", "not_deleted_span_ids", "queued_for_deletion_span_ids", "deleted_intervals"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -70,6 +73,13 @@ class DeleteSpansResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in deleted_intervals (list)
+        _items = []
+        if self.deleted_intervals:
+            for _item_deleted_intervals in self.deleted_intervals:
+                if _item_deleted_intervals:
+                    _items.append(_item_deleted_intervals.to_dict())
+            _dict['deleted_intervals'] = _items
         return _dict
 
     @classmethod
@@ -85,7 +95,9 @@ class DeleteSpansResponse(BaseModel):
         _obj = cls.model_validate({key: value for key, value in {
             "completed": obj.get("completed"),
             "deleted_span_ids": obj.get("deleted_span_ids"),
-            "not_deleted_span_ids": obj.get("not_deleted_span_ids")
+            "not_deleted_span_ids": obj.get("not_deleted_span_ids"),
+            "queued_for_deletion_span_ids": obj.get("queued_for_deletion_span_ids"),
+            "deleted_intervals": [DeletedSpanInterval.from_dict(_item) for _item in obj["deleted_intervals"]] if obj.get("deleted_intervals") is not None else None
         }.items() if key in obj})
         return _obj
 

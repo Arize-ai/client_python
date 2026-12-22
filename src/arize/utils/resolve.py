@@ -154,7 +154,8 @@ def _resolve_resource(value: str | None) -> ResolvedIdentifier:
 def _find_space_id(api: SpacesApi, space: str) -> str:
     """Resolve a space ID or name to a space ID.
 
-    If *space* is a base64-encoded identifier it is returned as-is. Otherwise,
+    If *space* looks like a base64-encoded resource identifier, it is treated
+    as an ID and returned as-is, even if a space has the same name. Otherwise,
     the list spaces endpoint is called to find an exact name match.
 
     Args:

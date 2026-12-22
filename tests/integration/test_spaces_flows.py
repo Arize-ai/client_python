@@ -6,20 +6,31 @@ cleans up after itself — even on failure.
 Run with:
     ARIZE_API_KEY=<key> ARIZE_TEST_ORG_ID=<org-id> \
         pytest tests/integration/test_spaces_flows.py -m integration -v
+
+The account isolation test also uses ARIZE_TEST_OTHER_ACCOUNT_API_KEY and
+ARIZE_TEST_USER_ID, the ID of a user in the test organization.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from arize._generated.api_client.exceptions import ApiException
+from arize.spaces.types import PredefinedSpaceRole
 from arize.utils.resolve import is_resource_id
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 API_KEY = os.environ.get("ARIZE_API_KEY", "")
 ORG_ID = os.environ.get("ARIZE_TEST_ORG_ID", "")
+OTHER_ACCOUNT_API_KEY = os.environ.get("ARIZE_TEST_OTHER_ACCOUNT_API_KEY", "")
+USER_ID = os.environ.get("ARIZE_TEST_USER_ID", "")
 
 pytestmark = [
     pytest.mark.integration,
@@ -44,6 +55,53 @@ def arize_client() -> Any:
 @pytest.fixture(scope="module")
 def spaces_client(arize_client: Any) -> Any:
     return arize_client.spaces
+
+
+@pytest.mark.skipif(
+    not OTHER_ACCOUNT_API_KEY or not USER_ID,
+    reason="Set ARIZE_TEST_OTHER_ACCOUNT_API_KEY and ARIZE_TEST_USER_ID",
+)
+def test_space_endpoints_hide_spaces_from_other_accounts(
+    spaces_client: Any,
+) -> None:
+    from arize.client import ArizeClient
+
+    outsider = ArizeClient(api_key=OTHER_ACCOUNT_API_KEY).spaces
+    assert outsider.list(limit=1) is not None
+    name = _unique("sdk-test-isolated-space")
+    space = spaces_client.create(name=name, organization_id=ORG_ID)
+    try:
+        attempts: list[tuple[str, Callable[[], object]]] = [
+            ("get", lambda: outsider.get(space=space.id)),
+            (
+                "update",
+                lambda: outsider.update(space=space.id, name=f"{name}-updated"),
+            ),
+            ("list users", lambda: outsider.list_users(space=space.id)),
+            (
+                "add user",
+                lambda: outsider.add_user(
+                    space=space.id,
+                    user_id=USER_ID,
+                    role=PredefinedSpaceRole(name="MEMBER"),
+                ),
+            ),
+            (
+                "remove user",
+                lambda: outsider.remove_user(space=space.id, user_id=USER_ID),
+            ),
+            ("delete", lambda: outsider.delete(space=space.id)),
+        ]
+        for operation, attempt in attempts:
+            with pytest.raises(ApiException) as error:
+                attempt()
+            assert error.value.status == 404, operation
+            problem = json.loads(error.value.body or "{}")
+            assert problem.get("detail") == "Space not found", operation
+
+        assert spaces_client.get(space=space.id).name == name
+    finally:
+        spaces_client.delete(space=space.id)
 
 
 class TestSpacesCRUD:

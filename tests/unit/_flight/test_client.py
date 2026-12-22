@@ -953,6 +953,36 @@ class TestCreateDataset:
         assert descriptor_json["createDataset"]["datasetName"] == "test_dataset"
 
     @patch("arize._flight.client.ArizeFlightClient.do_put")
+    def test_create_dataset_with_version_name(
+        self,
+        mock_do_put: Mock,
+        flight_client: ArizeFlightClient,
+        sample_pa_table: pa.Table,
+    ) -> None:
+        """Test that version_name is forwarded on CreateDatasetRequest."""
+        mock_writer = create_context_mock_writer()
+        mock_metadata_reader = Mock()
+        mock_response = Mock()
+
+        response = flight_pb2.CreateDatasetResponse()
+        response.dataset_id = "dataset_123"
+        mock_response.to_pybytes.return_value = response.SerializeToString()
+        mock_metadata_reader.read.return_value = mock_response
+        mock_do_put.return_value = (mock_writer, mock_metadata_reader)
+
+        result = flight_client.create_dataset(
+            space_id="test_space",
+            dataset_name="test_dataset",
+            reader=sample_pa_table.to_reader(),
+            version_name="Harbor v1",
+        )
+
+        assert result == "dataset_123"
+        descriptor = mock_do_put.call_args[0][0]
+        descriptor_json = json.loads(descriptor.command.decode("utf-8"))
+        assert descriptor_json["createDataset"]["versionName"] == "Harbor v1"
+
+    @patch("arize._flight.client.ArizeFlightClient.do_put")
     def test_create_dataset_none_response(
         self,
         mock_do_put: Mock,
@@ -2054,6 +2084,34 @@ class TestInitExperiment:
         assert entry["spaceId"] == "space_abc"
         assert entry["datasetId"] == "dataset_xyz"
         assert entry["experimentName"] == "my_experiment"
+
+    @patch("arize._flight.client.ArizeFlightClient.do_action")
+    def test_init_experiment_optional_dataset_version_id(
+        self,
+        mock_do_action: Mock,
+        flight_client: ArizeFlightClient,
+    ) -> None:
+        """Test that dataset_version_id is forwarded on CreateExperimentDBEntryRequest."""
+        mock_result = Mock()
+        response = flight_pb2.CreateExperimentDBEntryResponse()
+        response.experiment_id = "exp_123"
+        response.trace_model_name = "trace_model_456"
+        mock_result.body.to_pybytes.return_value = response.SerializeToString()
+        mock_do_action.return_value = iter([mock_result])
+
+        result = flight_client.init_experiment(
+            space_id="space_abc",
+            dataset_id="dataset_xyz",
+            experiment_name="my_experiment",
+            dataset_version_id="ver_456",
+        )
+
+        assert result == ("exp_123", "trace_model_456")
+        action = mock_do_action.call_args[0][0]
+        entry = json.loads(bytes(action.body).decode("utf-8"))[
+            "createExperimentDbEntry"
+        ]
+        assert entry["datasetVersionId"] == "ver_456"
 
     @patch("arize._flight.client.ArizeFlightClient.do_action")
     def test_init_experiment_none_response(

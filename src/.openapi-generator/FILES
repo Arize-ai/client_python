@@ -275,9 +275,12 @@ arize/_generated/api_client/docs/DeleteEvaluatorVersionsResponse.md
 arize/_generated/api_client/docs/DeleteExperimentRunsProblem.md
 arize/_generated/api_client/docs/DeleteExperimentRunsRequest.md
 arize/_generated/api_client/docs/DeleteExperimentRunsResponse.md
+arize/_generated/api_client/docs/DeleteSpansByIdsRequest.md
+arize/_generated/api_client/docs/DeleteSpansByTimeRangeRequest.md
 arize/_generated/api_client/docs/DeleteSpansProblem.md
 arize/_generated/api_client/docs/DeleteSpansRequest.md
 arize/_generated/api_client/docs/DeleteSpansResponse.md
+arize/_generated/api_client/docs/DeletedSpanInterval.md
 arize/_generated/api_client/docs/Dimension.md
 arize/_generated/api_client/docs/DimensionCategory.md
 arize/_generated/api_client/docs/DowntimeConfig.md
@@ -904,9 +907,12 @@ arize/_generated/api_client/models/delete_evaluator_versions_response.py
 arize/_generated/api_client/models/delete_experiment_runs_problem.py
 arize/_generated/api_client/models/delete_experiment_runs_request.py
 arize/_generated/api_client/models/delete_experiment_runs_response.py
+arize/_generated/api_client/models/delete_spans_by_ids_request.py
+arize/_generated/api_client/models/delete_spans_by_time_range_request.py
 arize/_generated/api_client/models/delete_spans_problem.py
 arize/_generated/api_client/models/delete_spans_request.py
 arize/_generated/api_client/models/delete_spans_response.py
+arize/_generated/api_client/models/deleted_span_interval.py
 arize/_generated/api_client/models/dimension.py
 arize/_generated/api_client/models/dimension_category.py
 arize/_generated/api_client/models/downtime_config.py
@@ -1396,7 +1402,10 @@ arize/_generated/api_client/test/test_delete_evaluator_versions_response.py
 arize/_generated/api_client/test/test_delete_experiment_runs_problem.py
 arize/_generated/api_client/test/test_delete_experiment_runs_request.py
 arize/_generated/api_client/test/test_delete_experiment_runs_response.py
+arize/_generated/api_client/test/test_delete_spans_by_ids_request.py
+arize/_generated/api_client/test/test_delete_spans_by_time_range_request.py
 arize/_generated/api_client/test/test_delete_spans_request.py
+arize/_generated/api_client/test/test_deleted_span_interval.py
 arize/_generated/api_client/test/test_downtime_config_input.py
 arize/_generated/api_client/test/test_dynamic_range_threshold_input.py
 arize/_generated/api_client/test/test_dynamic_single_threshold_input.py

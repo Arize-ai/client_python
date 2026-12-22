@@ -7,7 +7,6 @@ from urllib.parse import parse_qs, quote, urlsplit
 import pytest
 from urllib3 import HTTPResponse, PoolManager
 
-from arize import pre_releases
 from arize._generated.api_client.exceptions import ApiException
 from arize.client import ArizeClient
 from arize.exceptions.spaces import AmbiguousNameError
@@ -36,12 +35,10 @@ def _response(body: dict, status: int = 200) -> HTTPResponse:
 def test_by_id_returns_provider_outcome(
     test_api_key: str,
     error_message: str | None,
-    caplog: pytest.LogCaptureFixture,
 ) -> None:
     client = ArizeClient(api_key=test_api_key)
     success = error_message is None
     response = _response({"success": success, "error_message": error_message})
-    pre_releases._WARNED.discard("integrations.test")
     with patch.object(PoolManager, "request", return_value=response) as request:
         result = client.integrations.test(
             integration=INTEGRATION_ID, space=SPACE_ID, model="provider/model"
@@ -58,7 +55,6 @@ def test_by_id_returns_provider_outcome(
     assert isinstance(result, TriggerIntegrationTestResponse)
     assert result.success is success
     assert result.error_message == error_message
-    assert "[BETA] integrations.test" in caplog.text
 
 
 def test_resolves_llm_name_in_selected_space(test_api_key: str) -> None:

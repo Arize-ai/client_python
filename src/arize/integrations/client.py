@@ -70,7 +70,6 @@ from arize.integrations.types import (
     LlmIntegrationProvider,
     UpdateClientCertificateInput,
 )
-from arize.pre_releases import ReleaseStage, prerelease_endpoint
 from arize.utils.resolve import (
     _find_integration_id,
     _find_space_id,
@@ -391,7 +390,6 @@ class IntegrationsClient:
         self._api = gen.IntegrationsApi(generated_client)
         self._spaces_api = gen.SpacesApi(generated_client)
 
-    @prerelease_endpoint(key="integrations.list", stage=ReleaseStage.BETA)
     def list(
         self,
         *,
@@ -452,7 +450,6 @@ class IntegrationsClient:
             result, from_attributes=True
         )
 
-    @prerelease_endpoint(key="integrations.get", stage=ReleaseStage.BETA)
     def get(
         self,
         *,
@@ -488,7 +485,6 @@ class IntegrationsClient:
         result = self._api.get_integration(integration_id=integration_id)
         return unwrap_oneof(result)  # type: ignore[return-value]
 
-    @prerelease_endpoint(key="integrations.test", stage=ReleaseStage.BETA)
     def test(
         self, *, integration: str, space: str, model: str
     ) -> TriggerIntegrationTestResponse:
@@ -526,7 +522,6 @@ class IntegrationsClient:
             trigger_integration_test_request=request,
         )
 
-    @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.BETA)
     def _create_llm(
         self,
         *,
@@ -1132,7 +1127,6 @@ class IntegrationsClient:
         )
         return self._create_llm(name=name, config=config, scopings=scopings)
 
-    @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.BETA)
     def create_agent(
         self,
         *,
@@ -1188,7 +1182,6 @@ class IntegrationsClient:
         result = self._api.create_integration(create_integration_request=body)
         return unwrap_oneof(result)  # type: ignore[return-value]
 
-    @prerelease_endpoint(key="integrations.create", stage=ReleaseStage.BETA)
     def create_evaluator(
         self,
         *,
@@ -1240,7 +1233,6 @@ class IntegrationsClient:
         )
         return unwrap_oneof(result)  # type: ignore[return-value]
 
-    @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.BETA)
     def _patch_llm(
         self,
         *,
@@ -1982,7 +1974,6 @@ class IntegrationsClient:
             provider=LlmIntegrationProvider.CLOUDFLARE,
         )
 
-    @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.BETA)
     def update_agent(
         self,
         *,
@@ -2076,7 +2067,6 @@ class IntegrationsClient:
         )
         return unwrap_oneof(result)  # type: ignore[return-value]
 
-    @prerelease_endpoint(key="integrations.update", stage=ReleaseStage.BETA)
     def update_evaluator(
         self,
         *,
@@ -2159,7 +2149,6 @@ class IntegrationsClient:
         )
         return unwrap_oneof(result)  # type: ignore[return-value]
 
-    @prerelease_endpoint(key="integrations.delete", stage=ReleaseStage.BETA)
     def delete(
         self,
         *,

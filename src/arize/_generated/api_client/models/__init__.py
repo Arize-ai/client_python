@@ -250,9 +250,12 @@ from arize._generated.api_client.models.delete_evaluator_versions_response impor
 from arize._generated.api_client.models.delete_experiment_runs_problem import DeleteExperimentRunsProblem
 from arize._generated.api_client.models.delete_experiment_runs_request import DeleteExperimentRunsRequest
 from arize._generated.api_client.models.delete_experiment_runs_response import DeleteExperimentRunsResponse
+from arize._generated.api_client.models.delete_spans_by_ids_request import DeleteSpansByIdsRequest
+from arize._generated.api_client.models.delete_spans_by_time_range_request import DeleteSpansByTimeRangeRequest
 from arize._generated.api_client.models.delete_spans_problem import DeleteSpansProblem
 from arize._generated.api_client.models.delete_spans_request import DeleteSpansRequest
 from arize._generated.api_client.models.delete_spans_response import DeleteSpansResponse
+from arize._generated.api_client.models.deleted_span_interval import DeletedSpanInterval
 from arize._generated.api_client.models.dimension import Dimension
 from arize._generated.api_client.models.dimension_category import DimensionCategory
 from arize._generated.api_client.models.downtime_config import DowntimeConfig

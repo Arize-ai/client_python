@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from traceback import format_exception
 from typing import Any
 from unittest.mock import Mock, create_autospec, patch
@@ -44,6 +43,45 @@ def integrations_client(
             sdk_config=mock_sdk_config,
             generated_client=Mock(),
         )
+
+
+@pytest.mark.unit
+def test_stable_operations_do_not_warn(
+    integrations_client: IntegrationsClient, mock_api: Mock
+) -> None:
+    """All unified integration operations are stable across integration types."""
+    mock_api.list_integrations.return_value = gen.ListIntegrationsResponse(
+        integrations=[], pagination=gen.IntegrationPagination(has_more=False)
+    )
+    with (
+        patch("arize.pre_releases._WARNED", set()),
+        patch("arize.pre_releases.logger.warning") as warn,
+    ):
+        integrations_client.list()
+        integrations_client.get(integration=_INTEGRATION_ID)
+        integrations_client.test(
+            integration=_INTEGRATION_ID, space="U3BhY2U6MTIz", model="model"
+        )
+        integrations_client.create_openai_llm_integration(
+            name="Model", api_key="test-key"
+        )
+        integrations_client.update_openai_llm_integration(
+            integration=_INTEGRATION_ID, name="Updated"
+        )
+        integrations_client.create_agent(
+            name="Agent", endpoint="https://example.com/agent", input_schema={}
+        )
+        integrations_client.update_agent(
+            integration=_INTEGRATION_ID, name="Updated"
+        )
+        integrations_client.create_evaluator(
+            name="Judge", endpoint="https://example.com/score", input_schema={}
+        )
+        integrations_client.update_evaluator(
+            integration=_INTEGRATION_ID, name="Updated"
+        )
+        integrations_client.delete(integration=_INTEGRATION_ID)
+    warn.assert_not_called()
 
 
 @pytest.mark.unit
@@ -172,24 +210,6 @@ class TestIntegrationsClientList:
         result = integrations_client.list(integration_type=IntegrationType.LLM)
 
         assert result is expected
-
-    def test_list_emits_beta_prerelease_warning(
-        self,
-        integrations_client: IntegrationsClient,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """First call should emit the BETA prerelease warning."""
-        from arize import pre_releases
-
-        pre_releases._WARNED.clear()
-        caplog.set_level(logging.WARNING)
-
-        integrations_client.list(integration_type=IntegrationType.LLM)
-
-        assert any(
-            "BETA" in record.message and "integrations.list" in record.message
-            for record in caplog.records
-        )
 
 
 @pytest.mark.unit

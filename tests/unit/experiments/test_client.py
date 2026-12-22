@@ -215,6 +215,141 @@ class TestCreate:
                 task_fields=ExperimentTaskFieldNames(output="output"),
             )
 
+    def test_dataset_version_id_routes_to_flight(
+        self,
+        experiments_client: ExperimentsClient,
+        mock_api: Mock,
+        mock_sdk_config: Mock,
+    ) -> None:
+        """Pinning dataset_version_id uploads via Flight and forwards the version ID."""
+        mock_sdk_config.max_http_payload_size_mb = 100
+        mock_sdk_config.pyarrow_max_chunksize = 1000
+        experiments_client._datasets_api.get_dataset.return_value = Mock(
+            space_id="space-1"
+        )
+        expected = Mock(dataset_version_id="ver-1")
+
+        with (
+            patch(
+                "arize.experiments.client._find_dataset_id",
+                return_value="dataset-id-456",
+            ),
+            patch.object(
+                experiments_client,
+                "_init_experiment_via_flight",
+                return_value=("exp-1", "trace-project"),
+            ) as init_flight,
+            patch.object(
+                experiments_client,
+                "_post_experiment_runs_via_flight",
+                return_value=expected,
+            ) as post_flight,
+            patch.object(
+                experiments_client,
+                "get",
+                return_value=Mock(dataset_version_id="ver-1"),
+            ),
+        ):
+            result = experiments_client.create(
+                name="dataset-exp",
+                dataset="my-dataset",
+                dataset_version_id="ver-1",
+                experiment_runs=[{"example_id": "ex-1", "output": "out"}],
+                task_fields=ExperimentTaskFieldNames(
+                    example_id="example_id", output="output"
+                ),
+            )
+
+        assert result is expected
+        mock_api.create_experiment.assert_not_called()
+        init_flight.assert_called_once_with(
+            space_id="space-1",
+            dataset_id="dataset-id-456",
+            experiment_name="dataset-exp",
+            dataset_version_id="ver-1",
+        )
+        post_flight.assert_called_once()
+
+    def test_dataset_version_id_ignored_by_server_raises(
+        self,
+        experiments_client: ExperimentsClient,
+        mock_sdk_config: Mock,
+    ) -> None:
+        """An older Flight server drops the field and pins the latest version."""
+        mock_sdk_config.max_http_payload_size_mb = 100
+        mock_sdk_config.pyarrow_max_chunksize = 1000
+        experiments_client._datasets_api.get_dataset.return_value = Mock(
+            space_id="space-1"
+        )
+
+        with (
+            patch(
+                "arize.experiments.client._find_dataset_id",
+                return_value="dataset-id-456",
+            ),
+            patch.object(
+                experiments_client,
+                "_init_experiment_via_flight",
+                return_value=("exp-1", "trace-project"),
+            ),
+            patch.object(
+                experiments_client,
+                "_post_experiment_runs_via_flight",
+            ) as post_flight,
+            patch.object(
+                experiments_client,
+                "get",
+                return_value=Mock(dataset_version_id="ver-latest"),
+            ),
+            pytest.raises(RuntimeError, match="dataset_version_id"),
+        ):
+            experiments_client.create(
+                name="dataset-exp",
+                dataset="my-dataset",
+                dataset_version_id="ver-1",
+                experiment_runs=[{"example_id": "ex-1", "output": "out"}],
+                task_fields=ExperimentTaskFieldNames(
+                    example_id="example_id", output="output"
+                ),
+            )
+
+        post_flight.assert_not_called()
+
+    def test_dataset_version_id_rejects_standalone_or_force_http(
+        self,
+        experiments_client: ExperimentsClient,
+    ) -> None:
+        """dataset_version_id requires dataset and cannot use force_http."""
+        with pytest.raises(ValueError, match="requires `dataset`"):
+            experiments_client.create(
+                name="exp",
+                space="my-space",
+                dataset_version_id="ver-1",
+                experiment_runs=[{"output": "x"}],
+                task_fields=ExperimentTaskFieldNames(output="output"),
+            )
+        with pytest.raises(ValueError, match="force_http"):
+            experiments_client.create(
+                name="exp",
+                dataset="my-dataset",
+                dataset_version_id="ver-1",
+                experiment_runs=[{"example_id": "ex-1", "output": "x"}],
+                task_fields=ExperimentTaskFieldNames(
+                    example_id="example_id", output="output"
+                ),
+                force_http=True,
+            )
+        with pytest.raises(ValueError, match="dataset_version_id"):
+            experiments_client.create(
+                name="exp",
+                dataset="my-dataset",
+                dataset_version_id="   ",
+                experiment_runs=[{"example_id": "ex-1", "output": "x"}],
+                task_fields=ExperimentTaskFieldNames(
+                    example_id="example_id", output="output"
+                ),
+            )
+
 
 @pytest.mark.unit
 class TestAppendRuns:
@@ -740,7 +875,11 @@ class TestCreateTransportSelection:
         client._datasets_api.get_dataset.return_value = Mock(space_id="space-1")
         client._sdk_config.pyarrow_max_chunksize = 1000
         return (
-            patch.object(client, "_init_experiment_via_flight"),
+            patch.object(
+                client,
+                "_init_experiment_via_flight",
+                return_value=("exp-1", "trace-project"),
+            ),
             patch.object(client, "_post_experiment_runs_via_flight"),
         )
 
@@ -1164,7 +1303,10 @@ class TestCreateFromFiles:
             )
         mock_api.create_experiment.assert_not_called()
         flight_client.init_experiment.assert_called_once_with(
-            space_id="space-1", dataset_id="dataset-1", experiment_name="exp"
+            space_id="space-1",
+            dataset_id="dataset-1",
+            experiment_name="exp",
+            dataset_version_id="",
         )
         kwargs = flight_client.log_arrow_table.call_args.kwargs
         assert kwargs["dataset_id"] == "dataset-1"
@@ -1177,6 +1319,43 @@ class TestCreateFromFiles:
             '{"answer": 3}',
         ]
         get.assert_called_once_with(experiment="exp-1")
+
+    def test_file_input_forwards_dataset_version_id(
+        self,
+        experiments_client: ExperimentsClient,
+        flight_client: MagicMock,
+        runs_file: Path,
+    ) -> None:
+        with (
+            patch(
+                "arize.experiments.client._find_dataset_id",
+                return_value="dataset-1",
+            ),
+            patch(
+                "arize.experiments.client.ArizeFlightClient",
+                return_value=flight_client,
+            ),
+            # create() makes the experiment, then calls get() and raises an error
+            # if they differ, so the versions between create and get have to match
+            patch.object(
+                ExperimentsClient,
+                "get",
+                return_value=Mock(dataset_version_id="ver-1"),
+            ),
+        ):
+            experiments_client.create(
+                name="exp",
+                dataset="ds",
+                dataset_version_id="ver-1",
+                experiment_runs=runs_file,
+                task_fields=self.TASK,
+            )
+        flight_client.init_experiment.assert_called_once_with(
+            space_id="space-1",
+            dataset_id="dataset-1",
+            experiment_name="exp",
+            dataset_version_id="ver-1",
+        )
 
     def test_force_http_with_path_raises_before_resolution(
         self, experiments_client: ExperimentsClient, runs_file: Path
